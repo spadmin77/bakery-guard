@@ -1,0 +1,8 @@
+{
+  "name": "Bakery Guard",
+  "currency": "ETB",
+  "timeZone": "Africa/Addis_Ababa",
+  "cutoffHour": 0,
+  "receiptContact": "",
+  "supportEmail": ""
+}

@@ -1,0 +1,204 @@
+@import "tailwindcss";
+@font-face {font-family:'Manrope Variable'; font-weight:200 800; src:url('@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2') format('woff2'); font-display:swap}
+@font-face {font-family:'Inter Variable'; font-weight:100 900; src:url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2'); font-display:swap}
+@font-face {font-family:'Material Symbols Outlined';font-weight:100 700;src:url('material-symbols/material-symbols-outlined.woff2') format('woff2');font-display:block}
+
+@theme {
+  --font-display: 'Manrope Variable', sans-serif;
+  --font-manrope: 'Manrope Variable', sans-serif;
+  --font-inter: 'Inter Variable', sans-serif;
+
+  --color-primary: #ecb613;
+  --color-background-light: #f8f8f6;
+  --color-background-dark: #221d10;
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant light (&:where(.light, .light *));
+
+/* ─── Real CSS custom properties (accessible via var() in inline styles) ─── */
+:root {
+  --primary: #ecb613;
+  --text-muted: #94a3b8;
+}
+
+/* ─── Base ─────────────────────────────────────────────────────────────────── */
+body {
+  font-family: 'Manrope Variable', sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Light mode (default) */
+body {
+  background-color: var(--color-background-light, #f8f8f6);
+  color: #0f172a;
+}
+
+/* Dark mode — class is added to <html>, so selector must be html.dark */
+html.dark body {
+  background-color: var(--color-background-dark, #221d10);
+  color: #f8fafc;
+}
+
+/* ─── Glassmorphism ─────────────────────────────────────────────────────────── */
+.glass {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  transition: background 0.3s ease, border 0.3s ease;
+}
+
+html.dark .glass,
+.glass-dark {
+  background: rgba(34, 29, 16, 0.8);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(236, 182, 19, 0.1);
+}
+
+/* ─── Shadows ───────────────────────────────────────────────────────────────── */
+.premium-shadow {
+  box-shadow: 0 10px 30px -10px rgba(236, 182, 19, 0.15);
+}
+
+/* ─── Material Symbols — filled variant by default ──────────────────────────── */
+.material-symbols-outlined {
+  display:inline-block;
+  font-weight:400;
+  text-transform:none;
+  font-style:normal;
+  line-height:1;
+  letter-spacing:normal;
+  white-space:nowrap;
+  font-feature-settings:'liga';
+  font-family: 'Material Symbols Outlined', sans-serif;
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+/* fill-1 helper — explicitly set FILL to 1 (same as default; kept for clarity) */
+.fill-1 {
+  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+
+/* ─── Base Layout ───────────────────────────────────────────────────────────── */
+.layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.main-content {
+  flex: 1;
+  padding-bottom: 5rem;
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .main-content {
+    padding-left: 260px;
+    padding-bottom: 2rem;
+  }
+}
+
+/* Center utility used in Layout loading state */
+.center-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ─── iPhone safe-area padding for BottomNav ────────────────────────────────── */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* ─── Skeleton screen utilities ─────────────────────────────────────────────── */
+.skeleton-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem;
+  background-color: inherit;
+}
+
+@keyframes skeleton-shimmer {
+  0%   { opacity: 0.5; }
+  50%  { opacity: 1;   }
+  100% { opacity: 0.5; }
+}
+
+.skeleton-pulse {
+  border-radius: 1rem;
+  background: rgba(148, 163, 184, 0.2);
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.header-skeleton {
+  height: 3.5rem;
+  border-radius: 1rem;
+  width: 100%;
+}
+
+.card-skeleton {
+  height: 8rem;
+  border-radius: 1.5rem;
+  width: 100%;
+}
+
+/* ─── Animations ────────────────────────────────────────────────────────────── */
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+
+@keyframes slide-in-top {
+  from { opacity: 0; transform: translateY(-100%); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slide-out-top {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-100%); }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.5s ease both;
+}
+
+.animate-in {
+  animation: fade-in 0.5s ease both;
+}
+
+.animate-slide-in-top {
+  animation: slide-in-top 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-slide-out-top {
+  animation: slide-out-top 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ─── Notification Stacking Priorities ─────────────────────────────────────── */
+.z-notification-dropdown {
+  z-index: 9999 !important;
+}
+
+.z-notification-toast {
+  z-index: 100000 !important;
+}
+
+header.glass {
+  z-index: 50 !important;
+  position: sticky;
+  top: 0;
+  width: 100%;
+}
+
+@media (max-width: 767px) {
+  header.glass {
+    z-index: 60 !important; /* Above bottom nav on mobile */
+  }
+}
