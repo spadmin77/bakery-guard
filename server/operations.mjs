@@ -5,7 +5,7 @@ const fields = {
   product_menu:
     "name name_am name_om min_stock uom category base_unit_price status photo",
   production_batches:
-    "date product_type qty unit_price status submitted_by confirmed_at",
+    "date product_type qty unit_price status submitted_by confirmed_at materials",
   booked_orders:
     "customer_name customer_phone product_type qty unit_price total_price advance_payment remaining_balance additional_note delivery_date status created_by",
   sales_records: "",
@@ -86,6 +86,19 @@ export async function operation(
       ? items
       : { items, more: items.length < rows.length };
   }
+  if (table === "store_inventory" && action !== "insert") {
+    const current = (
+      await tx.query(
+        "select version from public.store_inventory where id=$1 for update",
+        [id],
+      )
+    ).rows[0];
+    check(
+      current && current.version === value?.version,
+      "Inventory changed. Reopen the item before editing.",
+      409,
+    );
+  }
   let query, params;
   if (action === "delete") {
     query = "delete from public." + table + " where id=$1 returning id";
@@ -97,7 +110,9 @@ export async function operation(
       .filter((k) => k && Object.hasOwn(value, k));
     check(cols.length > 0);
     if (action === "insert" && value.id) cols.push("id");
-    params = cols.map((k) => value[k]);
+    params = cols.map((k) =>
+      k === "materials" ? JSON.stringify(value[k]) : value[k],
+    );
     if (action === "insert") {
       query =
         "insert into public." +

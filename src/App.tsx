@@ -106,24 +106,30 @@ const DashboardWrapper: React.FC = () => {
 
 export const App: React.FC = () => {
   React.useEffect(() => {
-    const media=window.matchMedia('(prefers-color-scheme: dark)')
- const apply=()=>{
-  const setting=localStorage.getItem('theme')||'system'
-  const dark=setting==='dark'||(setting==='system'&&media.matches)
-  document.documentElement.classList.toggle('dark',dark)
-  document.documentElement.classList.toggle('light',!dark)
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#1b2a25':'#193f34')
- }
- apply()
- media.addEventListener('change',apply)
- window.addEventListener('themechange',apply)
- window.addEventListener('storage',apply)
- return ()=>{media.removeEventListener('change',apply);window.removeEventListener('themechange',apply);window.removeEventListener('storage',apply)}
- }, []);
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      const setting = localStorage.getItem("theme") || "system";
+      const dark =
+        setting === "dark" || (setting === "system" && media.matches);
+      document.documentElement.classList.toggle("dark", dark);
+      document.documentElement.classList.toggle("light", !dark);
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute("content", dark ? "#1b2a25" : "#193f34");
+    };
+    apply();
+    media.addEventListener("change", apply);
+    window.addEventListener("themechange", apply);
+    window.addEventListener("storage", apply);
+    return () => {
+      media.removeEventListener("change", apply);
+      window.removeEventListener("themechange", apply);
+      window.removeEventListener("storage", apply);
+    };
+  }, []);
 
   return (
     <>
-
       <AuthProvider>
         <LanguageProvider>
           <NotificationProvider>
@@ -166,7 +172,10 @@ export const App: React.FC = () => {
                   <Route
                     path="inventory"
                     element={
-                      <RoleRoute allowedRoles={["Owner"]} element={<Store />} />
+                      <RoleRoute
+                        allowedRoles={["Owner", "Baker"]}
+                        element={<Store />}
+                      />
                     }
                   />
                   <Route
@@ -197,9 +206,7 @@ export const App: React.FC = () => {
                   />
                   <Route
                     path="store"
-                    element={
-                      <RoleRoute allowedRoles={["Baker"]} element={<Store />} />
-                    }
+                    element={<Navigate to="/inventory" replace />}
                   />
                   <Route
                     path="production"
@@ -214,7 +221,7 @@ export const App: React.FC = () => {
                     path="orders"
                     element={
                       <RoleRoute
-                        allowedRoles={["Salesperson", "Baker"]}
+                        allowedRoles={["Owner", "Salesperson", "Baker"]}
                         element={<PendingOrders />}
                       />
                     }
@@ -239,21 +246,11 @@ export const App: React.FC = () => {
                   />
                   <Route
                     path="sales/expenses"
-                    element={
-                      <RoleRoute
-                        allowedRoles={["Salesperson"]}
-                        element={<Expenses />}
-                      />
-                    }
+                    element={<Navigate to="/expenses" replace />}
                   />
                   <Route
                     path="sales/stock"
-                    element={
-                      <RoleRoute
-                        allowedRoles={["Salesperson", "Baker"]}
-                        element={<ProductionList />}
-                      />
-                    }
+                    element={<Navigate to="/stock" replace />}
                   />
                   <Route path="stock" element={<ProductionList />} />
                   <Route

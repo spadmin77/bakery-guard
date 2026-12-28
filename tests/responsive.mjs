@@ -101,6 +101,29 @@ try {
       window.dispatchEvent(new PopStateEvent("popstate"));
     }, path);
     await page.waitForTimeout(550);
+    if (path === "inventory") {
+      await page.locator(".page-bar button.action").click();
+      const form = page.locator("form:has(input[name=item_name])");
+      await form.locator("[name=item_name]").fill("Flour");
+      await form.locator("[name=price]").fill("32.50");
+      await form.locator("[name=qty]").fill("10.5");
+      await form.locator("button[type=submit]").click();
+      await expect(page.getByText("Flour", { exact: true })).toBeVisible();
+      await page.locator('button[aria-label*="Flour"]').click();
+      await form.locator("[name=qty]").fill("12.5");
+      await form.locator("button[type=submit]").click();
+      await expect
+        .poll(async () =>
+          Number(
+            (
+              await sql(
+                "select qty from store_inventory where item_name='Flour'",
+              )
+            ).qty,
+          ),
+        )
+        .toBe(12.5);
+    }
     if (path === "products") {
       await page
         .locator(".photo-editor input")
@@ -124,6 +147,12 @@ try {
       await page.setViewportSize({ width, height: 850 });
       await page.evaluate(() => document.fonts.ready);
       await expect(page.locator(".page-bar h1")).toBeVisible();
+      await expect(page.locator(".rail nav a.active")).toHaveAttribute(
+        "href",
+        "/" + path,
+      );
+      await expect(page.locator(".dock .active")).toHaveCount(1);
+      await expect(page.locator(".rail:visible, .dock:visible")).toHaveCount(1);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - innerWidth,
       );
@@ -159,6 +188,50 @@ try {
       await page.getByRole("button", { name: "Light", exact: true }).click();
     }
     console.log(path, "checked");
+  }
+  if (!routes.length || routes.join(",") === "inventory,production") {
+    await page.setViewportSize({ width: 1366, height: 900 });
+    const rail = page.locator(".rail nav");
+    await rail.locator('a[href="/production"]').click();
+    const product = page
+      .locator(".product-picker")
+      .filter({ hasText: "Sesame rolls" });
+    await product.click();
+    await product.locator(".material-picker summary").click();
+    await product.locator(".material-picker input").fill("2.25");
+    await product.locator('input[inputmode="numeric"]').fill("24");
+    await product.locator("button").filter({ hasText: "add_task" }).click();
+    await expect
+      .poll(async () =>
+        Number(
+          (
+            await sql(
+              "select count(*) as n from production_batches where materials<>'[]'::jsonb",
+            )
+          ).n,
+        ),
+      )
+      .toBe(1);
+    await rail.locator('a[href="/dashboard"]').click();
+    const row = page.locator(".batch-row").filter({ hasText: "Flour" });
+    await row.locator("button.action").click();
+    await expect
+      .poll(async () =>
+        Number(
+          (await sql("select qty from store_inventory where item_name='Flour'"))
+            .qty,
+        ),
+      )
+      .toBe(10.25);
+    await rail.locator('a[href="/stock"]').click();
+    await expect(
+      page
+        .locator(".glass")
+        .filter({ hasText: "Sesame rolls" })
+        .filter({ hasText: "24" })
+        .first(),
+    ).toBeVisible();
+    console.log("Inventory to production, approval and finished stock passed");
   }
   expect(errors).toEqual([]);
 } finally {

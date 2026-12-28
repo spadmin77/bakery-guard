@@ -9,10 +9,10 @@
   --tint: #e3f1e9;
   --rust: #98491f;
   --peach: #fff1da;
-  --gutter: clamp(16px, 3vw, 40px);
-  --rail: 232px;
+  --gutter: clamp(12px, 2vw, 24px);
+  --rail: 218px;
   --radius: 16px;
-  --gap: 16px;
+  --gap: 12px;
   --color-primary: #196049;
   --primary: #196049;
   --color-background-light: var(--paper);
@@ -176,13 +176,13 @@ h3.truncate,
 }
 .main-content main {
   padding-inline: var(--gutter);
-  padding-block: 24px;
+  padding-block: 14px;
   max-width: 1376px;
   margin-inline: auto;
 }
 .main-content main.space-y-10 > *,
 .main-content main.space-y-8 > * {
-  margin-block-end: 24px;
+  margin-block-end: 14px;
 }
 .main-content :is(.font-black, .font-extrabold) {
   font-weight: 700;
@@ -228,7 +228,7 @@ html.dark .glass,
   scale: 1;
 }
 .main-content .glass:is(.p-8, .p-10, .p-6) {
-  padding: clamp(16px, 2vw, 24px);
+  padding: clamp(12px, 1.4vw, 16px);
 }
 .main-content .grid:not(.grid-cols-7) {
   gap: var(--gap);
@@ -294,12 +294,12 @@ html.dark :is(button.bg-primary, .bg-primary.text-white) .text-primary {
 .signout,
 .menu-sheet nav a {
   color: var(--muted);
-  min-height: 46px;
+  min-height: 44px;
   border-radius: 10px;
   font-size: 14px;
   font-weight: 580;
   padding: 10px 12px;
-  margin-bottom: 3px;
+  margin-bottom: 1px;
 }
 .rail a:hover,
 .signout:hover,
@@ -360,11 +360,11 @@ html.dark :is(button.bg-primary, .bg-primary.text-white) .text-primary {
   background: var(--panel);
   color: var(--ink);
   border-bottom: 1px solid var(--edge);
-  padding: max(env(safe-area-inset-top), 14px) var(--gutter) 14px;
+  padding: max(env(safe-area-inset-top), 8px) var(--gutter) 8px;
   position: sticky;
   top: 0;
   z-index: 45;
-  min-height: 78px;
+  min-height: 62px;
 }
 .page-bar h1 {
   font-size: 26px;
@@ -472,7 +472,7 @@ html.dark :is(button.bg-primary, .bg-primary.text-white) .text-primary {
 .panel,
 .staff-list > section,
 .staff-list > details {
-  padding: clamp(16px, 1.7vw, 24px);
+  padding: clamp(12px, 1.4vw, 16px);
   text-align: left;
 }
 .metric > div {
@@ -735,8 +735,8 @@ html.dark :is(button.bg-primary, .bg-primary.text-white) .text-primary {
 @media (max-width: 959px) {
   :root {
     --rail: 0px;
-    --gutter: clamp(16px, 4vw, 30px);
-    --gap: 14px;
+    --gutter: clamp(12px, 3vw, 20px);
+    --gap: 10px;
   }
   .rail {
     display: none;
@@ -1283,3 +1283,19 @@ body,
     overflow-wrap: anywhere;
   }
 }
+
+.main-content main :is(.space-y-10,.space-y-8,.space-y-6) > :not(:last-child) {margin-block-end:var(--gap)}
+.main-content main :is(.gap-8,.gap-6) {gap:var(--gap)}
+.main-content main :is(.mb-8,.mb-6) {margin-bottom:12px}
+.main-content main :is(.mt-8,.mt-6) {margin-top:12px}
+.main-content main .glass:is(.p-10,.p-8,.p-6) {padding:clamp(12px,1.3vw,16px)}
+.rail nav a {padding:8px 10px}
+.rail nav {padding-block:6px}
+.main-content .page-bar {min-height:60px;padding-block:max(8px,env(safe-area-inset-top)) 8px}
+.main-content main {padding-block:14px}
+
+.material-picker {min-width:0;font-size:14px}
+.material-picker summary {cursor:pointer;padding:10px 0}
+.material-picker label {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-block:4px;overflow-wrap:anywhere}
+.material-picker input {width:85px;min-height:44px;border-radius:8px;padding:6px;background:var(--panel);color:var(--ink)}
+.material-picker input:invalid {outline:2px solid #fca5a5}

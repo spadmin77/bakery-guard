@@ -31,13 +31,17 @@ export function Sidebar() {
       : [home, ["cashier", "point_of_sale", t("pointOfSale")], orders, stock];
   const secondary = owner
     ? [
-        ["inventory", "inventory_2", t("inventory")],
+        ["inventory", "storefront", t("inventory")],
+        stock,
+        ["production", "oven", t("production")],
+        ["cashier", "point_of_sale", t("pointOfSale")],
+        ["expenses", "payments", t("expenses")],
         waste,
         ["financials", "receipt_long", t("financials")],
         ["staff", "group", t("staff")],
       ]
     : baker
-      ? [catalog, ["store", "storefront", t("store")], stock]
+      ? [catalog, ["inventory", "storefront", t("inventory")], stock]
       : [waste, ["expenses", "receipt_long", t("expenses")]];
   const tools = [
     ["dailyhub", "forum", t("dailyHub")],

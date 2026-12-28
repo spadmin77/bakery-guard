@@ -107,8 +107,8 @@ export const storage = {
     await api("update", value, { table: table(key), id });
     await changed(table(key));
   },
-  async delete(key: TableKey, id: string) {
-    await api("delete", null, { table: table(key), id });
+  async delete(key: TableKey, id: string, version?: number) {
+    await api("delete", {version}, { table: table(key), id });
     await changed(table(key));
   },
   async rpc(name: string, args: Record<string, unknown>) {

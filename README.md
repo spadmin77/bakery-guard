@@ -1,8 +1,8 @@
 # Bakery Guard
 
-A Vite and React app with a Node.js function at /api/guard and persistent PostgreSQL. One Vercel project and one dedicated PostgreSQL project per bakery. The repository has no live database, deployment credentials, or initial accounts.
+A Vite and React app with a Node.js API at /api/guard and persistent PostgreSQL. Use a separate deployment and dedicated PostgreSQL project per bakery. The repository has no live database, deployment credentials, or initial accounts.
 
-## First deployment
+## Shared preparation and Vercel deployment
 
 1. Choose a new dedicated PostgreSQL project with TLS, connection pooling, backups, and a database owner with permission to create roles and schemas. Use a fresh cluster because PostgreSQL roles are cluster-wide. Do not point this project at an existing client's database. The migration creates bg_authenticated and bg_anon roles and uses the auth and bakery_private schemas.
 2. Configure business.json before building. The defaults are ETB, Africa/Addis_Ababa, and a midnight cutoff. Set receipt contact and support email as needed. Replace public/bakery.svg and run npm run icons with Chrome installed to change the app icon.
@@ -18,11 +18,17 @@ Generate a setup secret locally with `node -p "require('node:crypto').randomByte
 
 5. Visit /api/guard on the deployment. Expect a JSON object with required set to true. Open /login and create the first owner. Confirm required is now false. Remove OWNER_SETUP_CODE and redeploy. Verify direct navigation to /dashboard and login, then create staff and run the checks in [UserGuide.md](UserGuide.md) on a separate test deployment before entering real records.
 
+## Node.js or Docker deployment
+
+Use steps 1–3 above for any host. For a normal Node service install with `npm ci`, build with `npm run build` and start with `npm start`. Include development dependencies at build time. For container hosting build the included Dockerfile and run the resulting image. The server binds to 0.0.0.0 on PORT (default 3000). Serve the app and /api/guard on the same domain at the site root. Static file hosting alone cannot run the API.
+
+Set DATABASE_URL and OWNER_SETUP_CODE as described above, plus PUBLIC_ORIGIN set to the external HTTPS origin, for example `https://bakery.example.com`. Terminate HTTPS at the hosting provider or a reverse proxy. Only set TRUST_PROXY_HOPS if the service is accessible exclusively through a known fixed number of trusted proxies which sanitize forwarded headers. Otherwise login attempts share the connecting proxy's rate limit. Check /api/guard, create the owner and remove the setup code as in step 5. Include business.json and server/migrations in release jobs. On upgrade back up the database and run npm run migrate before starting the new code.
+
 ## Operations
 
 The function uses a small connection pool per instance. Use a pooled endpoint in a nearby region and monitor database connections and function usage. User sessions are revocable in PostgreSQL and expire after eight hours. Refreshing a tab requires sign-in. Browsers cache static files only through the service worker. All operations require connectivity. Keep a secure copy of the owner credentials because there is no email recovery.
 
-Take a database snapshot before upgrades. Test restoring to a separate project. Add new SQL files in server/migrations in filename order, run npm run migrate against the intended environment, then deploy compatible code. A Vercel rollback alone does not undo schema changes. Rerun migrations and rebuild after changing business settings.
+Take a database snapshot before upgrades. Test restoring to a separate project. Add new SQL files in server/migrations in filename order, run npm run migrate against the intended environment, then deploy compatible code. A code rollback alone does not undo schema changes. Rerun migrations and rebuild after changing business settings.
 
 ## Verification
 

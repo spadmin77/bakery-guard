@@ -9,11 +9,12 @@ export interface User {
 
 export interface StoreItem {
   id: string;
-  name: string;
+  item_name: string;
+  tag: string;
+  uom: string;
+  price: number;
   qty: number;
-  unit: string;
-  tag: 'Ingredient' | 'Packaging' | 'Other';
-  unitPrice: number;
+  version: number;
 }
 
 export interface HubMessage {

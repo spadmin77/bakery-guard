@@ -127,7 +127,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
             message: `${o.customer_name}: ${o.product_bundle || o.product_type}`,
             timestamp: new Date().toISOString(),
             read: false,
-            link: '/sales/orders'
+            link: '/orders'
           });
           processedIds.add(alertId);
           saveProcessedIds();
@@ -210,7 +210,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
             message: `${w.product_type} (${w.qty} units) recorded`,
             timestamp: w.created_at,
             read: false,
-            link: '/inventory'
+            link: '/waste'
           });
           processedIds.add(alertId);
           saveProcessedIds();
@@ -239,7 +239,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
                 message: `${prodName}: ${currentStock} units left`,
                 timestamp: new Date().toISOString(),
                 read: false,
-                link: user.role === 'Owner' ? '/inventory' : '/sales/stock'
+                link: '/stock'
               });
               processedIds.add(alertId);
               saveProcessedIds();

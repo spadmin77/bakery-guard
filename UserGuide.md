@@ -34,3 +34,11 @@ Check the warning banner and reconnect. Verify the transaction history before re
 - Try an order worth 15 with 4 paid in advance. Collect 11 on delivery. Verify one sale of 15, no outstanding balance and no counter stock change.
 - Confirm a closed day rejects new sales, expenses and waste. Test the clock at the configured cutoff.
 - Confirm suspended staff lose access and a baker cannot approve a batch or view financial records.
+
+## Supplies and finished stock
+
+Use Inventory to enter supplies in their purchase units. Price is the cost per unit. Owners can correct or delete entries. Bakers can add supplies. The value shown covers all supplies, including items outside the current filter.
+
+In Production select a product, expand Inventory and enter ingredient and packaging quantities for that batch. Leave unused supplies blank. This is optional for batches without tracked materials. The owner sees these amounts before approval. Approval posts the quantities once and adds finished units to Stock. Pending or rejected batches do not consume inventory. If supplies run short, replenish them and retry approval or reject and resubmit the corrected batch.
+
+Stock shows confirmed saleable units. Sales and finished-product waste reduce those units. Reversing a counter sale restores units. None of these actions consumes ingredients again. Special orders remain separate from counter stock. Inventory purchases do not automatically create expenses.

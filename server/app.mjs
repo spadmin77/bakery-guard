@@ -46,13 +46,22 @@ async function newAccount(tx, input, role) {
 const digestKey = (key) => createHash("sha256").update(key).digest("hex");
 export function createApp(db, setupCode, hosted = false) {
   const app = express();
+  const portable = typeof hosted === "string";
+  if (portable && process.env.TRUST_PROXY_HOPS) {
+    const hops = Number(process.env.TRUST_PROXY_HOPS);
+    if (!Number.isInteger(hops) || hops < 0)
+      throw Error("Invalid TRUST_PROXY_HOPS");
+    app.set("trust proxy", hops);
+  }
   app.disable("x-powered-by");
   app.use((req, res, next) => {
     if (
       (!hosted && req.headers.host !== "127.0.0.1:" + req.socket.localPort) ||
       (req.headers.origin &&
         req.headers.origin !==
-          (hosted ? "https://" : "http://") + req.headers.host)
+          (portable
+            ? hosted
+            : (hosted ? "https://" : "http://") + req.headers.host))
     )
       return res.sendStatus(403);
     res.set("X-Content-Type-Options", "nosniff");
@@ -79,9 +88,11 @@ export function createApp(db, setupCode, hosted = false) {
     check(req.is("application/json") && req.body);
     const { action, value } = req.body;
     if (action === "login" || action === "setup") {
-      const address = hosted
-        ? req.headers["x-vercel-forwarded-for"]?.split(",")[0].trim()
-        : req.socket.remoteAddress;
+      const address = portable
+        ? req.ip
+        : hosted
+          ? req.headers["x-vercel-forwarded-for"]?.split(",")[0].trim()
+          : req.socket.remoteAddress;
       const bucket = digestKey(address || "unknown");
       const count = await db.transaction(async (tx) => {
         await tx.query(
@@ -187,7 +198,8 @@ export function createApp(db, setupCode, hosted = false) {
     res.json(result);
   });
   app.use("/api/guard", (_req, res) => res.sendStatus(404));
-  if (!hosted) {
+  if (hosted !== true) {
+    app.use("/api", (_req, res) => res.sendStatus(404));
     app.use(express.static(resolve("dist")));
     app.get(/.*/, (_req, res) => res.sendFile(resolve("dist/index.html")));
   }

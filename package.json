@@ -6,12 +6,13 @@
   "scripts": {
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "test": "node tests/database.mjs",
+    "test": "node tests/database.mjs && node tests/inventory.mjs",
     "test:browser": "npm run build && node tests/browser.mjs",
     "verify": "npm run lint && npm test && npm run test:browser",
     "test:responsive": "npm run build && node tests/responsive.mjs",
     "icons": "node tests/icons.mjs",
-    "migrate": "node server/migrate.mjs"
+    "migrate": "node server/migrate.mjs",
+    "start": "node server/start.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",
