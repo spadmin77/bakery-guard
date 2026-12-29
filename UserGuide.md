@@ -2,7 +2,7 @@
 
 ## Sign in
 
-First owner only — choose Set up owner account. Enter the private setup code from the installer, the reserved email and a password of at least 12 characters. Existing owners sign in normally.
+The project administrator creates the first owner in Supabase as described in ACCOUNT-SETUP.md. Sign in with your email and password.
 
 Open Staff → Add staff. Enter the employee's name, email, role and a unique temporary password of at least 12 characters. Select Create account. Deliver the password privately. No registration email is sent.
 

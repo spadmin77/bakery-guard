@@ -44,23 +44,21 @@ revoke all on function public.prepare_staff(text,text,text) from public,anon,aut
 grant execute on function public.prepare_staff(text,text,text) to authenticated;
 
 -- Called only in SQL Editor. Never expose the private schema to the Data API.
-create function bakery_private.prepare_owner(owner_email text, owner_name text)
-returns uuid language plpgsql security definer set search_path='' as $$
-declare address text:=lower(trim(owner_email)); code uuid:=gen_random_uuid();
+-- Never grant ownership by email alone. Bind the dashboard-created UID explicitly.
+create function bakery_private.activate_owner(owner_id uuid)
+returns void language plpgsql security definer set search_path='' as $$
+declare address text; display_name text;
 begin
  lock table bakery_private.registrations in share row exclusive mode;
- if exists(select from public.profiles where role='Owner') or
-    exists(select from bakery_private.registrations where role='Owner' and email<>address) or
-    exists(select from auth.users where lower(email)=address)
- then raise exception 'Owner already exists, another address is reserved, or this email already has an Auth account'; end if;
- insert into bakery_private.registrations as r(email,name,role,setup_token,expires_at)
- values(address,trim(owner_name),'Owner',code,now()+interval '24 hours')
- on conflict(email) do update set name=excluded.name,setup_token=excluded.setup_token,
- expires_at=excluded.expires_at where r.role='Owner';
- if not found then raise exception 'Address reserved for staff'; end if;
- return code;
+ if exists(select from public.profiles where role='Owner') then raise exception 'Owner already exists'; end if;
+ select lower(email) into address from auth.users where id=owner_id
+   and email_confirmed_at is not null and coalesce(encrypted_password,'')<>'' for update;
+ select name into display_name from bakery_private.registrations where email=address and role='Owner';
+ if display_name is null then raise exception 'Check the reserved email and dashboard-created user ID'; end if;
+ insert into public.profiles(id,name,role) values(owner_id,display_name,'Owner');
+ delete from bakery_private.registrations where email=address;
 end $$;
-revoke all on function bakery_private.prepare_owner(text,text) from public,anon,authenticated;
+revoke all on function bakery_private.activate_owner(uuid) from public,anon,authenticated;
 
 create or replace function bakery_private.register_member() returns trigger
 language plpgsql security definer set search_path='' as $$
@@ -68,6 +66,8 @@ declare reservation bakery_private.registrations;
 begin
  if tg_op='UPDATE' and (old.email_confirmed_at is not null or new.email_confirmed_at is null) then return new; end if;
  select * into reservation from bakery_private.registrations where email=lower(new.email) for update;
+ -- The reserved address can create an Auth identity only. No profile or access until activation.
+ if reservation.role='Owner' then return new; end if;
  if not found or reservation.setup_token is null or reservation.expires_at is null or reservation.expires_at<=now()
     or reservation.setup_token::text is distinct from (new.raw_user_meta_data->>'bakery_code')
     or coalesce(new.encrypted_password,'')=''

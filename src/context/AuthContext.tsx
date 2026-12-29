@@ -32,7 +32,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       const { data, error } = await supabase
         .from("profiles")
-        .select("id,name,role,avatar_url,must_change_password")
+        .select("*")
         .eq("id", id)
         .eq("active", true)
         .maybeSingle();
@@ -66,7 +66,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (error) throw error;
     const profile = await supabase
       .from("profiles")
-      .select("id,name,role,avatar_url,must_change_password")
+      .select("*")
       .eq("id", data.user.id)
       .eq("active", true)
       .maybeSingle();

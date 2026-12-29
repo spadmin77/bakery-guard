@@ -9,17 +9,40 @@ await db.exec(
 );
 const owner = "owner@example.invalid",
   staff = "employee@example.invalid";
-const { code } = await query(
-  "select bakery_private.prepare_owner($1,'Owner') code",
+const ownerPassword = crypto.randomUUID();
+await query(
+  "insert into bakery_private.registrations(email,name,role) values($1,'Owner','Owner')",
   owner,
 );
+const { id: ownerId } = await query(
+  "insert into auth.users(email,encrypted_password,email_confirmed_at) values($1,'fixture',now()) returning id",
+  owner,
+);
+expect(
+  await query("select id from profiles where id=$1", ownerId),
+).toBeUndefined();
+for (const role of ["anon", "authenticated"]) {
+  await expect(
+    db.transaction(async (tx) => {
+      await tx.exec("set local role " + role);
+      await tx.query("select bakery_private.activate_owner($1)", [ownerId]);
+    }),
+  ).rejects.toThrow(/permission denied/);
+}
+await expect(
+  query("select bakery_private.activate_owner($1)", crypto.randomUUID()),
+).rejects.toThrow(/reserved email/);
+await query("select bakery_private.activate_owner($1)", ownerId);
+await expect(
+  query("select bakery_private.activate_owner($1)", ownerId),
+).rejects.toThrow(/Owner already exists/);
 await expect(
   query(
     "insert into auth.users(email,encrypted_password,email_confirmed_at) values($1,'fake',now())",
-    owner,
+    "unknown@example.invalid",
   ),
 ).rejects.toThrow(/Invalid or expired/);
-const server = createApp(db, crypto.randomUUID()).listen(5189, "127.0.0.1");
+const server = createApp(db, ownerPassword).listen(5189, "127.0.0.1");
 const origin = "http://127.0.0.1:5189";
 const browser = await chromium.launch({
   channel: process.env.BROWSER_CHANNEL || "chrome",
@@ -38,11 +61,10 @@ try {
   const initial = crypto.randomUUID(),
     changed = crypto.randomUUID();
   await page.goto(origin);
-  await click("Set up owner account");
-  await fill("code", code);
+  await expect(page.locator("[name=code]")).toHaveCount(0);
   await fill("email", owner);
-  await fill("password", crypto.randomUUID());
-  await click("Create owner account");
+  await fill("password", ownerPassword);
+  await click("Sign in");
   await page.waitForURL(origin + "/dashboard", { timeout: 10000 });
   await page.locator('.rail a[href="/staff"]').click();
   await page.locator("summary").first().click();

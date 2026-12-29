@@ -687,9 +687,6 @@ html.dark :is(button.bg-primary, .bg-primary.text-white) .text-primary {
   .login-form img {
     width: 46px;
   }
-  .login-box:has([name="code"]) .bread-photo {
-    display: none;
-  }
 }
 
 .login-form > button:first-child {

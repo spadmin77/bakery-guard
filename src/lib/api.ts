@@ -49,6 +49,10 @@ export async function api(
       staff_email: value.email,
       staff_role: value.role,
     });
+    if (error?.code === "PGRST202")
+      throw Error(
+        "The staff account upgrade is pending. Ask the administrator to apply the password setup migration.",
+      );
     if (error) throw Error(error.message);
     // A separate, memory-only client keeps the owner's session intact.
     const temporary = createClient(url, key, {

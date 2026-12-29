@@ -22,15 +22,25 @@ Use the project ID and matching publishable key as described in README.md. Deplo
 
 ## 4. Set up the first owner only
 
-Skip this step for a registered owner. In Supabase SQL Editor replace the sample email and name. If the address was reserved earlier use that same address.
+Skip this step if a registered owner already has a profile. No owner registration is available in the app.
 
-```sql
-select bakery_private.prepare_owner('owner@example.com','Owner') as setup_code;
-```
+1. In SQL Editor, reserve the owner email if it was not already reserved. Replace the example values.
 
-Give the returned code only to the intended owner through a private channel. It expires after 24 hours. Rerun the query for the same address before registration to replace an expired code. The code alone cannot create another owner once registration succeeds.
+~~~sql
+insert into bakery_private.registrations(email,name,role)
+select lower('owner@example.com'),'Owner','Owner'
+where not exists(select from public.profiles where role='Owner')
+and not exists(select from bakery_private.registrations where role='Owner');
+~~~
 
-Choose **Set up owner account**, enter the code, reserved email and a unique password. No confirmation link is needed.
+2. In Authentication → Users → Add user → Create new user, use the reserved address, a private password of at least 12 characters and Auto Confirm. Copy the User UID of the account you just created. If the email already exists, stop and verify the account independently before activation. Never grant ownership based on an email match alone.
+3. In SQL Editor replace the placeholder with the verified User UID and run this statement. Only a database administrator can activate the first owner.
+
+~~~sql
+select bakery_private.activate_owner('REPLACE_WITH_VERIFIED_USER_UUID'::uuid);
+~~~
+
+4. Sign in normally with the owner's email and password. No email link or setup code is required.
 
 ## 5. Check first login
 
