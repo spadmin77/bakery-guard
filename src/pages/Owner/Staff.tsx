@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { PageHeader } from "../../components/PageHeader";
 import { api } from "../../lib/api";
 import { useRealtime } from "../../hooks/useRealtime";
@@ -6,6 +7,7 @@ import { useLanguage } from "../../hooks/useLanguage";
 import { storage } from "../../lib/storage";
 type Member = User & { active: boolean };
 export function Staff() {
+  const [saving, setSaving] = useState(false);
   const staff = useRealtime<Member[]>("staff_members");
   const { t } = useLanguage();
   async function edit(s: Member, toggle: boolean) {
@@ -36,16 +38,20 @@ export function Staff() {
             className="space-y-3 mt-4"
             onSubmit={async (e) => {
               e.preventDefault();
+              if (saving) return;
+              setSaving(true);
               const form = e.currentTarget;
               try {
                 await api("account", Object.fromEntries(new FormData(form)));
                 form.reset();
                 alert(
-                  "Email approved. Ask the staff member to register on the sign-in page and verify their email.",
+                  "Account created. Share the temporary password privately. Staff must change it before accessing the bakery.",
                 );
                 await storage.changed("profiles");
               } catch (e) {
                 alert(e instanceof Error ? e.message : t("syncError"));
+              } finally {
+                setSaving(false);
               }
             }}
           >
@@ -74,8 +80,26 @@ export function Staff() {
                 <option>Salesperson</option>
               </select>
             </label>
-            <button className="bg-amber-400 text-black p-3 rounded-lg font-bold">
-              Approve registration
+            <label className="block">
+              Temporary password
+              <input
+                className="block w-full border rounded p-2"
+                name="password"
+                type="password"
+                autoComplete="new-password"
+                required
+                minLength={12}
+              />
+            </label>
+            <p>
+              Use at least 12 characters. Share it privately with this person
+              only.
+            </p>
+            <button
+              disabled={saving}
+              className="bg-amber-400 text-black p-3 rounded-lg font-bold"
+            >
+              {saving ? "Creating…" : "Create account"}
             </button>
           </form>
         </details>
@@ -84,7 +108,9 @@ export function Staff() {
             <div className="flex justify-between">
               <strong>{s.name}</strong>
               <span>
-                {s.role} {!s.active && "(inactive)"}
+                {s.role}{" "}
+                {s.must_change_password && "(Password change required)"}{" "}
+                {!s.active && "(inactive)"}
               </span>
             </div>
             {s.role !== "Owner" && (

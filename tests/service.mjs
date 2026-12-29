@@ -4,7 +4,8 @@ import { resolve } from "node:path";
 import { operation, check } from "./operations.mjs";
 export function createApp(db, password) {
   const app = express(),
-    sessions = new Map();
+    sessions = new Map(),
+    passwords = new Map();
   app.use(express.json({ limit: "512kb" }));
   async function register(email, name, role) {
     await db.transaction(async (tx) => {
@@ -24,9 +25,17 @@ export function createApp(db, password) {
         value.email,
       ])
     ).rows[0];
-    check(user && value.password === password, "Sign in failed", 401);
+    check(
+      user && value.password === (passwords.get(user.id) ?? password),
+      "Sign in failed",
+      401,
+    );
     const token = crypto.randomUUID();
     sessions.set(token, user.id);
+    await db.query("insert into auth.sessions(id,user_id) values($1,$2)", [
+      token,
+      user.id,
+    ]);
     return {
       user,
       token,
@@ -36,6 +45,32 @@ export function createApp(db, password) {
       expires_in: 3600,
     };
   }
+  app.post("/auth/v1/signup", async (req, res) => {
+    const { email, password: initial, data } = req.body;
+    const user = (
+      await db.query(
+        "insert into auth.users(email,encrypted_password,raw_user_meta_data,email_confirmed_at) values(lower($1),$2,$3,now()) returning id",
+        [email, crypto.randomUUID(), JSON.stringify(data)],
+      )
+    ).rows[0];
+    passwords.set(user.id, initial);
+    res.json(await login(req.body));
+  });
+  app.put("/auth/v1/user", async (req, res) => {
+    const uid = sessions.get(req.headers.authorization?.slice(7));
+    check(
+      uid && req.body.password && req.body.password !== passwords.get(uid),
+      "Choose a different password",
+    );
+    const user = (
+      await db.query(
+        "update auth.users set encrypted_password=$1 where id=$2 returning id,email",
+        [crypto.randomUUID(), uid],
+      )
+    ).rows[0];
+    passwords.set(uid, req.body.password);
+    res.json(user);
+  });
   app.post("/auth/v1/token", async (req, res) =>
     res.json(await login(req.body)),
   );
@@ -84,6 +119,7 @@ export function createApp(db, password) {
     const result = await db.transaction(async (tx) => {
       await tx.exec("set local role authenticated");
       await tx.query("select set_config('bakery.user_id',$1,true)", [uid]);
+      await tx.query("select set_config('bakery.session_id',$1,true)", [key]);
       return operation(tx, {
         action,
         table,

@@ -10,7 +10,6 @@ export function Login() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [register, setRegister] = useState(false);
-  const [notice, setNotice] = useState("");
   const labels =
     language === "am"
       ? ["ኢሜይል", "የይለፍ ቃል", "ግባ", "መግባት አልተቻለም"]
@@ -37,18 +36,15 @@ export function Login() {
             setError("");
             try {
               if (register) {
-                const { error } = await supabase.auth.signUp({
+                const { data, error } = await supabase.auth.signUp({
                   email: String(form.get("email")).trim(),
                   password: String(form.get("password")),
                   options: {
-                    emailRedirectTo: window.location.origin + "/login",
+                    data: { bakery_code: String(form.get("code")).trim() },
                   },
                 });
                 if (error) throw error;
-                setNotice(
-                  "Check your email to verify your address, then sign in.",
-                );
-                setRegister(false);
+                if (!data.session) throw Error("No session");
                 return;
               }
               await login(
@@ -58,7 +54,7 @@ export function Login() {
             } catch {
               setError(
                 register
-                  ? "Registration failed. Check your approved email with the owner."
+                  ? "Owner setup failed. Check your reserved email, setup code and Supabase settings."
                   : labels[3],
               );
             } finally {
@@ -72,12 +68,20 @@ export function Login() {
             {import.meta.env.VITE_BUSINESS_NAME}
           </h1>
           {register && (
-            <p>
-              Use the email address approved by the bakery. Choose at least 12
-              characters.
-            </p>
+            <label>
+              Owner setup code
+              <input
+                type="password"
+                name="code"
+                required
+                autoComplete="off"
+                className="block border rounded-lg w-full"
+              />
+              <small>
+                Use the reserved email and a password of at least 12 characters.
+              </small>
+            </label>
           )}
-          {notice && <p role="status">{notice}</p>}
           {!configured && (
             <p role="alert">Supabase configuration is missing.</p>
           )}
@@ -106,18 +110,17 @@ export function Login() {
             disabled={busy || !configured}
             className="rounded-xl bg-amber-400 w-full p-3 font-bold"
           >
-            {busy ? "…" : register ? "Register" : labels[2]}
+            {busy ? "…" : register ? "Create owner account" : labels[2]}
           </button>
           <button
             type="button"
             disabled={busy}
             onClick={() => {
               setRegister(!register);
-              setNotice("");
               setError("");
             }}
           >
-            {register ? "Back to sign in" : "Register an approved email"}
+            {register ? "Back to sign in" : "Set up owner account"}
           </button>
         </form>
       </section>

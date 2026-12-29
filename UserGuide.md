@@ -2,9 +2,11 @@
 
 ## Sign in
 
-Open the bakery URL and choose Register an approved email. Use the address your administrator reserved and a unique password of at least 12 characters. Follow the email verification link. Sign in again if prompted.
+First owner only — choose Set up owner account. Enter the private setup code from the installer, the reserved email and a password of at least 12 characters. Existing owners sign in normally.
 
-To onboard staff, open Staff and approve the employee's name, email and role. Share the bakery URL with them. They register and verify their own email. Never ask staff for their passwords. Approved addresses appear in the staff list after verification.
+Open Staff → Add staff. Enter the employee's name, email, role and a unique temporary password of at least 12 characters. Select Create account. Deliver the password privately. No registration email is sent.
+
+Staff use Sign in with their email and temporary password. Choose and confirm a different private password before accessing any bakery records. Sign in again with the new password. Never share it with the owner.
 
 Sign out before sharing a device. Signing in and saving changes require a connection. If connectivity drops, refresh and verify the transaction before trying again.
 

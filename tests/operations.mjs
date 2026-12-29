@@ -19,6 +19,7 @@ const fields = {
   day_locks: "date locked_by",
 };
 const functions = {
+  prepare_staff: "staff_email staff_name staff_role",
   record_stock:
     "op product units expected_price category_name note business_day",
   reverse_sale: "sale_id",

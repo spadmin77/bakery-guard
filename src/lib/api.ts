@@ -44,12 +44,32 @@ export async function api(
 ) {
   const { table = "", id, filter, offset = 0 } = options;
   if (action === "account") {
-    const { error } = await supabase.rpc("allow_staff", {
+    const { data: code, error } = await supabase.rpc("prepare_staff", {
       staff_name: value.name,
       staff_email: value.email,
       staff_role: value.role,
     });
     if (error) throw Error(error.message);
+    // A separate, memory-only client keeps the owner's session intact.
+    const temporary = createClient(url, key, {
+      auth: {
+        storageKey: "staff-" + crypto.randomUUID(),
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+      },
+    });
+    const result = await temporary.auth.signUp({
+      email: value.email.trim(),
+      password: value.password,
+      options: { data: { bakery_code: code } },
+    });
+    if (result.error) throw Error(result.error.message);
+    if (!result.data.session)
+      throw Error(
+        "No session issued. Check Supabase email confirmation settings and the staff address.",
+      );
+    await temporary.auth.signOut({ scope: "local" });
     return true;
   }
   if (action === "call") {

@@ -1,3 +1,4 @@
+import { FirstPassword } from "../pages/FirstPassword";
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { api, supabase } from "../lib/api";
 export type Role = "Owner" | "Baker" | "Salesperson";
@@ -5,6 +6,7 @@ export interface User {
   id: string;
   name: string;
   role: Role;
+  must_change_password?: boolean;
   avatar_url?: string | null;
 }
 interface Auth {
@@ -30,7 +32,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       const { data, error } = await supabase
         .from("profiles")
-        .select("id,name,role,avatar_url")
+        .select("id,name,role,avatar_url,must_change_password")
         .eq("id", id)
         .eq("active", true)
         .maybeSingle();
@@ -64,7 +66,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (error) throw error;
     const profile = await supabase
       .from("profiles")
-      .select("id,name,role,avatar_url")
+      .select("id,name,role,avatar_url,must_change_password")
       .eq("id", data.user.id)
       .eq("active", true)
       .maybeSingle();
@@ -88,7 +90,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
   return (
     <Context.Provider value={{ user, login, logout, updateProfile, isLoading }}>
-      <React.Fragment key={user?.id || "guest"}>{children}</React.Fragment>
+      <React.Fragment key={user?.id || "guest"}>
+        {user?.must_change_password ? (
+          <FirstPassword logout={logout} />
+        ) : (
+          children
+        )}
+      </React.Fragment>
     </Context.Provider>
   );
 }
