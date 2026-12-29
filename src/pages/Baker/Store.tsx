@@ -184,7 +184,7 @@ export const Store: React.FC = () => {
         </div>
 
         {/* Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,220px),1fr))] gap-2">
           {filtered.map((item) => (
             <div
               key={item.id}
@@ -194,7 +194,7 @@ export const Store: React.FC = () => {
                 <button
                   aria-label={t("edit") + " " + item.item_name}
                   onClick={() => openEdit(item)}
-                  className="absolute top-4 right-4 p-2 text-slate-400 hover:text-primary hover:bg-primary/10 rounded-full transition-colors opacity-100 focus:outline-none"
+                  className="absolute top-1 right-1 p-2 text-slate-400 hover:text-primary hover:bg-primary/10 rounded-full transition-colors opacity-100 focus:outline-none"
                 >
                   <span className="material-symbols-outlined text-[20px]">
                     edit
@@ -202,18 +202,18 @@ export const Store: React.FC = () => {
                 </button>
               )}
 
-              <div className="mb-6">
-                <span className="inline-block px-3 py-1 rounded-full text-[10px] uppercase font-extrabold tracking-widest mb-3 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+              <div className="mb-2 pr-10">
+                <span className="inline-block px-3 py-1 rounded-full text-[10px] uppercase font-extrabold tracking-widest mb-1 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
                   {item.tag}
                 </span>
-                <h3 className="text-xl font-extrabold text-slate-900 dark:text-slate-100 leading-tight pr-8">
+                <h3 className="text-xl font-extrabold text-slate-900 dark:text-slate-100 leading-tight">
                   {item.item_name}
                 </h3>
               </div>
 
-              <div className="pt-4 border-t border-slate-100 dark:border-slate-800/50">
-                <div className="flex items-baseline gap-1 mb-1">
-                  <p className="text-3xl font-extrabold text-slate-900 dark:text-slate-100">
+              <div className="flex flex-wrap items-baseline justify-between gap-1 pt-1 border-t border-slate-100 dark:border-slate-800/50">
+                <div className="flex items-baseline gap-1 min-w-0 break-all">
+                  <p className="text-xl font-extrabold text-slate-900 dark:text-slate-100">
                     {item.qty}
                   </p>
                   <span className="text-sm font-bold text-slate-500">
@@ -221,7 +221,7 @@ export const Store: React.FC = () => {
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <p className="text-xs font-semibold text-primary">
+                  <p className="text-xs font-semibold text-primary break-words">
                     {t("etb")} {Number(item.price).toFixed(2)}{" "}
                     <span className="text-slate-400">/ {item.uom}</span>
                   </p>

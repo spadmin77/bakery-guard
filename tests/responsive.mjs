@@ -147,6 +147,17 @@ try {
       await page.setViewportSize({ width, height: 850 });
       await page.evaluate(() => document.fonts.ready);
       await expect(page.locator(".page-bar h1")).toBeVisible();
+      if (path === "dashboard" && (width === 1366 || width === 390)) {
+        const sizes = await page.evaluate(() => ({
+          header: document.querySelector(".page-bar").offsetHeight,
+          card: document.querySelector(".metrics .metric").offsetHeight,
+          gap: getComputedStyle(document.querySelector(".metrics")).rowGap,
+        }));
+        console.log("Dashboard", width, sizes);
+        expect(sizes.header).toBeLessThanOrEqual(56);
+        expect(sizes.card).toBeLessThanOrEqual(92);
+        expect(sizes.gap).toBe("8px");
+      }
       await expect(page.locator(".rail nav a.active")).toHaveAttribute(
         "href",
         "/" + path,
