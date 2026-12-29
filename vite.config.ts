@@ -12,9 +12,22 @@ if (
 )
   throw Error("Check business.json");
 new Intl.DateTimeFormat("en", { timeZone: business.timeZone });
-export default defineConfig({
-  envDir: false,
+export default defineConfig(({ mode }) => ({
+  build: {
+    rollupOptions: {
+      output: { manualChunks: { supabase: ["@supabase/supabase-js"] } },
+    },
+  },
   define: {
+    ...(mode === "fixture"
+      ? {
+          "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(
+            "http://127.0.0.1:5189",
+          ),
+          "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY":
+            JSON.stringify("fixture-only"),
+        }
+      : {}),
     "import.meta.env.VITE_BUSINESS_NAME": JSON.stringify(name),
     "import.meta.env.VITE_TIME_ZONE": JSON.stringify(business.timeZone),
     "import.meta.env.VITE_CUTOFF_HOUR": JSON.stringify(
@@ -54,12 +67,11 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: "/index.html",
-        navigateFallbackDenylist: [/^\/api/],
+
         cleanupOutdatedCaches: true,
         globPatterns: ["**/*.{js,html,css,jpg,png,woff2,svg,webmanifest}"],
         maximumFileSizeToCacheInBytes: 5000000,
       },
     }),
   ],
-
-});
+}));

@@ -1,4 +1,4 @@
-import {PageHeader} from '../../components/PageHeader'
+import { PageHeader } from "../../components/PageHeader";
 import { api } from "../../lib/api";
 import { useRealtime } from "../../hooks/useRealtime";
 import type { User } from "../../context/AuthContext";
@@ -27,91 +27,85 @@ export function Staff() {
     }
   }
   return (
-    <div><PageHeader title={t("staff")}/><main className="staff-list">
-
-      <details className="p-4 border rounded-xl">
-        <summary className="cursor-pointer font-bold">Add staff</summary>
-        <form
-          className="space-y-3 mt-4"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            const form = e.currentTarget;
-            try {
-              await api("account", Object.fromEntries(new FormData(form)));
-              form.reset();
-              await storage.changed("profiles");
-            } catch (e) {
-              alert(e instanceof Error ? e.message : t("syncError"));
-            }
-          }}
-        >
-          <label className="block">
-            Name
-            <input
-              className="block w-full border rounded p-2"
-              name="name"
-              required
-              maxLength={100}
-            />
-          </label>
-          <label className="block">
-            Email
-            <input
-              className="block w-full border rounded p-2"
-              name="email"
-              type="email"
-              required
-            />
-          </label>
-          <label className="block">
-            Password (12+ characters)
-            <input
-              className="block w-full border rounded p-2"
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              required
-              minLength={12}
-            />
-          </label>
-          <label className="block">
-            Role
-            <select name="role" className="block w-full border rounded p-2">
-              <option>Baker</option>
-              <option>Salesperson</option>
-            </select>
-          </label>
-          <button className="bg-amber-400 text-black p-3 rounded-lg font-bold">
-            Create account
-          </button>
-        </form>
-      </details>
-      {staff?.map((s) => (
-        <section key={s.id} className="border-b py-4 space-y-3">
-          <div className="flex justify-between">
-            <strong>{s.name}</strong>
-            <span>
-              {s.role} {!s.active && "(inactive)"}
-            </span>
-          </div>
-          {s.role !== "Owner" && (
-            <div className="flex gap-4">
-              <button
-                className="border rounded-lg p-2"
-                onClick={() => edit(s, false)}
-              >
-                Rename
-              </button>
-              <button
-                className="border rounded-lg p-2"
-                onClick={() => edit(s, true)}
-              >
-                {s.active ? "Suspend" : "Reactivate"}
-              </button>
+    <div>
+      <PageHeader title={t("staff")} />
+      <main className="staff-list">
+        <details className="p-4 border rounded-xl">
+          <summary className="cursor-pointer font-bold">Add staff</summary>
+          <form
+            className="space-y-3 mt-4"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const form = e.currentTarget;
+              try {
+                await api("account", Object.fromEntries(new FormData(form)));
+                form.reset();
+                alert(
+                  "Email approved. Ask the staff member to register on the sign-in page and verify their email.",
+                );
+                await storage.changed("profiles");
+              } catch (e) {
+                alert(e instanceof Error ? e.message : t("syncError"));
+              }
+            }}
+          >
+            <label className="block">
+              Name
+              <input
+                className="block w-full border rounded p-2"
+                name="name"
+                required
+                maxLength={100}
+              />
+            </label>
+            <label className="block">
+              Email
+              <input
+                className="block w-full border rounded p-2"
+                name="email"
+                type="email"
+                required
+              />
+            </label>
+            <label className="block">
+              Role
+              <select name="role" className="block w-full border rounded p-2">
+                <option>Baker</option>
+                <option>Salesperson</option>
+              </select>
+            </label>
+            <button className="bg-amber-400 text-black p-3 rounded-lg font-bold">
+              Approve registration
+            </button>
+          </form>
+        </details>
+        {staff?.map((s) => (
+          <section key={s.id} className="border-b py-4 space-y-3">
+            <div className="flex justify-between">
+              <strong>{s.name}</strong>
+              <span>
+                {s.role} {!s.active && "(inactive)"}
+              </span>
             </div>
-          )}
-        </section>
-      ))}
-    </main></div>
+            {s.role !== "Owner" && (
+              <div className="flex gap-4">
+                <button
+                  className="border rounded-lg p-2"
+                  onClick={() => edit(s, false)}
+                >
+                  Rename
+                </button>
+                <button
+                  className="border rounded-lg p-2"
+                  onClick={() => edit(s, true)}
+                >
+                  {s.active ? "Suspend" : "Reactivate"}
+                </button>
+              </div>
+            )}
+          </section>
+        ))}
+      </main>
+    </div>
   );
 }

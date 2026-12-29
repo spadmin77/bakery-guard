@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { storage } from "../lib/storage";
-import { api } from "../lib/api";
+import { supabase } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 export function RealtimeManager() {
   const { user } = useAuth();
@@ -15,46 +15,36 @@ export function RealtimeManager() {
     }
     window.addEventListener("bakery-sync", sync);
     window.addEventListener("online", storage.refreshAll);
-    let previous = -1;
-    let active = true;
-    let checking = false;
-    async function check() {
-      if (checking || document.hidden) return;
-      checking = true;
-      try {
-        const revision = await api("revision");
-        if (!active) return;
-        setFailed((old) =>
-          old.includes("server") ? old.filter((k) => k !== "server") : old,
-        );
-        if (previous !== revision) {
-          previous = revision;
-          await storage.refreshAll();
-        }
-      } catch {
-        if (active)
-          setFailed((old) =>
-            old.includes("server") ? old : [...old, "server"],
-          );
-      } finally {
-        checking = false;
-      }
-    }
-    const poll = setInterval(check, 10000);
-    const full = setInterval(() => {
-      if (!document.hidden) void storage.refreshAll();
-    }, 60000);
-    document.addEventListener("visibilitychange", check);
-    void check();
+    let timer: number | undefined;
+    const refresh = () => {
+      if (document.hidden) return;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        window.dispatchEvent(new Event("check-member"));
+        void storage.refreshAll();
+      }, 180);
+    };
+    const channel = supabase
+      .channel("bakery-updates")
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "bakery_changes" },
+        refresh,
+      )
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") refresh();
+      });
+    const fallback = window.setInterval(refresh, 60000);
+    document.addEventListener("visibilitychange", refresh);
     return () => {
-      document.removeEventListener("visibilitychange", check);
-      clearInterval(poll);
+      window.clearTimeout(timer);
+      window.clearInterval(fallback);
+      document.removeEventListener("visibilitychange", refresh);
       window.removeEventListener("bakery-sync", sync);
       window.removeEventListener("online", storage.refreshAll);
-      active = false;
-      clearInterval(full);
+      void supabase.removeChannel(channel);
     };
-  }, [user]);
+  }, [user?.id]);
   return failed.length ? (
     <button
       className="fixed top-0 left-0 z-[9999] bg-red-800 text-white w-full"

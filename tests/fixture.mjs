@@ -6,12 +6,12 @@ const owner = crypto.randomUUID(),
   baker = crypto.randomUUID(),
   sales = crypto.randomUUID();
 await assert.rejects(db.exec(migrations[1].sql), /empty project/);
-await db.exec(`insert into auth.users(id,email,salt,password_hash) values('${owner}','a','x','x'),('${baker}','b','x','x'),('${sales}','c','x','x');
-insert into profiles(id,name,role) values ('${owner}','A','Owner'),('${sales}','S','Salesperson'),('${baker}','B','Baker');
-set role bg_anon;`);
+await db.exec(`insert into bakery_private.registrations values('owner@test','A','Owner'),('sales@test','S','Salesperson'),('baker@test','B','Baker');
+insert into auth.users values('${owner}','owner@test',now()),('${baker}','baker@test',now()),('${sales}','sales@test',now());
+set role anon;`);
 await assert.rejects(sql("select * from profiles"), /permission denied/);
 const login = (id) =>
-  db.exec("reset role;set role bg_authenticated;set bakery.user_id='" + id + "'");
+  db.exec("reset role;set role authenticated;set bakery.user_id='" + id + "'");
 await login(owner);
 await sql(
   "insert into product_menu(name,base_unit_price,status) values('Bread',5,'Confirmed')",

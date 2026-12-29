@@ -1,28 +1,16 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { LanguageToggle } from "../components/ui/LanguageToggle";
 import { useLanguage } from "../hooks/useLanguage";
-import { api } from "../lib/api";
+import { configured, supabase } from "../lib/api";
 export function Login() {
   const { login, user } = useAuth();
   const { language } = useLanguage();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [setup, setSetup] = useState<boolean>();
-  useEffect(() => {
-    fetch("/api/guard")
-      .then((r) => r.json())
-      .then((r) => {
-        if (typeof r.required !== "boolean") throw Error();
-        setSetup(r.required);
-      })
-      .catch(() =>
-        setError(
-          "Service unavailable. Check the deployment configuration and retry.",
-        ),
-      );
-  }, []);
+  const [register, setRegister] = useState(false);
+  const [notice, setNotice] = useState("");
   const labels =
     language === "am"
       ? ["ኢሜይል", "የይለፍ ቃል", "ግባ", "መግባት አልተቻለም"]
@@ -48,16 +36,32 @@ export function Login() {
             setBusy(true);
             setError("");
             try {
-              if (setup) {
-                await api("setup", Object.fromEntries(form));
-                setSetup(false);
+              if (register) {
+                const { error } = await supabase.auth.signUp({
+                  email: String(form.get("email")).trim(),
+                  password: String(form.get("password")),
+                  options: {
+                    emailRedirectTo: window.location.origin + "/login",
+                  },
+                });
+                if (error) throw error;
+                setNotice(
+                  "Check your email to verify your address, then sign in.",
+                );
+                setRegister(false);
+                return;
               }
               await login(
                 String(form.get("email")).trim(),
                 String(form.get("password")),
               );
-            } catch (e) {
-              setError(setup && e instanceof Error ? e.message : labels[3]);
+            } catch {
+              setError(
+                register
+                  ? "Registration failed. Check your approved email with the owner."
+                  : labels[3],
+              );
+            } finally {
               setBusy(false);
             }
           }}
@@ -67,33 +71,15 @@ export function Login() {
           <h1 className="font-bold text-2xl">
             {import.meta.env.VITE_BUSINESS_NAME}
           </h1>
-          {setup && (
-            <>
-              <h2 className="font-bold">Create the first owner</h2>
-              <label className="block">
-                Private owner setup code
-                <input
-                  name="code"
-                  type="password"
-                  className="block border rounded-lg p-3 w-full"
-                  autoComplete="off"
-                  required
-                />
-              </label>
-              <label className="block">
-                Owner name
-                <input
-                  name="name"
-                  className="block border rounded-lg p-3 w-full"
-                  required
-                  maxLength={100}
-                />
-              </label>
-              <p className="text-sm">
-                Choose a password with at least 12 characters. Keep your
-                password safe.
-              </p>
-            </>
+          {register && (
+            <p>
+              Use the email address approved by the bakery. Choose at least 12
+              characters.
+            </p>
+          )}
+          {notice && <p role="status">{notice}</p>}
+          {!configured && (
+            <p role="alert">Supabase configuration is missing.</p>
           )}
           {["email", "password"].map((name, i) => (
             <label className="block" key={name}>
@@ -103,19 +89,35 @@ export function Login() {
                 className="block border rounded-lg p-3 w-full"
                 name={name}
                 type={name}
-                minLength={setup && i ? 12 : undefined}
+                minLength={register && i ? 12 : undefined}
                 autoComplete={
-                  i ? (setup ? "new-password" : "current-password") : "username"
+                  i
+                    ? register
+                      ? "new-password"
+                      : "current-password"
+                    : "username"
                 }
               />
             </label>
           ))}
           {error && <p role="alert">{error}</p>}
           <button
-            disabled={busy || setup === undefined}
+            type="submit"
+            disabled={busy || !configured}
             className="rounded-xl bg-amber-400 w-full p-3 font-bold"
           >
-            {busy ? "…" : setup ? "Create owner" : labels[2]}
+            {busy ? "…" : register ? "Register" : labels[2]}
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setRegister(!register);
+              setNotice("");
+              setError("");
+            }}
+          >
+            {register ? "Back to sign in" : "Register an approved email"}
           </button>
         </form>
       </section>

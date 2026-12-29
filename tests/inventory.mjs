@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { db, sql, owner, baker, sales, login } from "./fixture.mjs";
-import { operation } from "../server/operations.mjs";
+import { operation } from "./operations.mjs";
 try {
   const id = crypto.randomUUID();
   const material = {

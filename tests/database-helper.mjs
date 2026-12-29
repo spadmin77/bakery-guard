@@ -1,13 +1,12 @@
 import { PGlite } from "@electric-sql/pglite";
-import { migrate, migrations } from "../server/schema.mjs";
-export { migrations };
-export async function openDatabase(path) {
-  const db = new PGlite(path);
-  try {
-    await migrate(db);
-    return db;
-  } catch (e) {
-    await db.close();
-    throw e;
-  }
+import { readFileSync } from "node:fs";
+const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
+export const migrations = [
+  { sql: read("./supabase-stub.sql") },
+  { sql: read("../supabase/migrations/20261228000100_bakery.sql") },
+];
+export async function openDatabase() {
+  const db = new PGlite();
+  for (const m of migrations) await db.exec(m.sql);
+  return db;
 }

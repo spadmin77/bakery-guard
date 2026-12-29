@@ -1,5 +1,5 @@
 import { chromium, expect } from "@playwright/test";
-import { createApp } from "../server/app.mjs";
+import { createApp } from "./service.mjs";
 import { openDatabase } from "./database-helper.mjs";
 
 import { tmpdir } from "node:os";
@@ -8,13 +8,13 @@ import { join } from "node:path";
 let db = await openDatabase();
 const sql = async (q) => (await db.query(q)).rows[0];
 const code = crypto.randomUUID();
-const server = createApp(db, code).listen(0, "127.0.0.1");
+const server = createApp(db, code).listen(5189, "127.0.0.1");
 await new Promise((ok) => server.once("listening", ok));
 const origin = "http://127.0.0.1:" + server.address().port;
-const password = crypto.randomUUID();
+const password = code;
 const product = { name: "Bread", base_unit_price: 5, status: "Confirmed" };
 async function post(action, value, token, table) {
-  return fetch(origin + "/api/guard", {
+  return fetch(origin + "/fixture", {
     method: "POST",
     headers: {
       "content-type": "application/json",

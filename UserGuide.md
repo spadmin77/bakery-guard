@@ -2,7 +2,9 @@
 
 ## Sign in
 
-Open the deployment URL supplied by your administrator. The first owner needs the private setup code. Owners can create staff logins under Staff. Use a unique password and store it securely. There is no email recovery service.
+Open the bakery URL and choose Register an approved email. Use the address your administrator reserved and a unique password of at least 12 characters. Follow the email verification link. Sign in again if prompted.
+
+To onboard staff, open Staff and approve the employee's name, email and role. Share the bakery URL with them. They register and verify their own email. Never ask staff for their passwords. Approved addresses appear in the staff list after verification.
 
 Sign out before sharing a device. Signing in and saving changes require a connection. If connectivity drops, refresh and verify the transaction before trying again.
 

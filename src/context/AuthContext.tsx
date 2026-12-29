@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { api, setSession } from "../lib/api";
+import { api, supabase } from "../lib/api";
 export type Role = "Owner" | "Baker" | "Salesperson";
 export interface User {
   id: string;
@@ -17,24 +17,67 @@ interface Auth {
 const Context = createContext<Auth | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setLoading] = useState(true);
   useEffect(() => {
-    function end() {
-      setUser(null);
+    let current = 0;
+    async function load(id?: string) {
+      const version = ++current;
+      if (!id) {
+        setUser(null);
+        setLoading(false);
+        window.dispatchEvent(new Event("session-ended"));
+        return;
+      }
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("id,name,role,avatar_url")
+        .eq("id", id)
+        .eq("active", true)
+        .maybeSingle();
+      if (version !== current) return;
+      setUser(error ? null : data);
+      setLoading(false);
+      if (!error && !data) void supabase.auth.signOut({ scope: "local" });
     }
-    window.addEventListener("session-ended", end);
-    return () => window.removeEventListener("session-ended", end);
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      void load(session?.user.id);
+    });
+    const recheck = () => {
+      void supabase.auth.getSession().then(({ data }) => {
+        if (data.session) void load(data.session.user.id);
+      });
+    };
+    window.addEventListener("check-member", recheck);
+    return () => {
+      current++;
+      subscription.unsubscribe();
+      window.removeEventListener("check-member", recheck);
+    };
   }, []);
   async function login(email: string, password: string) {
-    const result = await api("login", { email, password });
-    setSession(result.token);
-    setUser(result.user);
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+    if (error) throw error;
+    const profile = await supabase
+      .from("profiles")
+      .select("id,name,role,avatar_url")
+      .eq("id", data.user.id)
+      .eq("active", true)
+      .maybeSingle();
+    if (!profile.data) {
+      await supabase.auth.signOut({ scope: "local" });
+      throw Error("Account inactive");
+    }
+    setUser(profile.data);
   }
   async function logout() {
-    const request = api("logout");
-    setSession("");
-    window.dispatchEvent(new Event("session-ended"));
     setUser(null);
-    await request.catch(() => {});
+    window.dispatchEvent(new Event("session-ended"));
+    await supabase.auth.signOut({ scope: "local" });
   }
   async function updateProfile({ avatar_url }: Partial<User>) {
     if (!user) return;
@@ -44,9 +87,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     );
   }
   return (
-    <Context.Provider
-      value={{ user, login, logout, updateProfile, isLoading: false }}
-    >
+    <Context.Provider value={{ user, login, logout, updateProfile, isLoading }}>
       <React.Fragment key={user?.id || "guest"}>{children}</React.Fragment>
     </Context.Provider>
   );

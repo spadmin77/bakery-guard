@@ -1,20 +1,16 @@
 import { chromium, expect } from "@playwright/test";
-import { createApp } from "../server/app.mjs";
+import { createApp } from "./service.mjs";
 import { openDatabase } from "./database-helper.mjs";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-const dir = mkdtempSync(join(tmpdir(), "bakery-test-"));
-let db = await openDatabase(dir);
+const db = await openDatabase();
 const sql = async (q) => (await db.query(q)).rows[0];
 const code = crypto.randomUUID();
-const server = createApp(db, code).listen(0, "127.0.0.1");
+const server = createApp(db, code).listen(5189, "127.0.0.1");
 await new Promise((ok) => server.once("listening", ok));
 const origin = "http://127.0.0.1:" + server.address().port;
-const password = crypto.randomUUID();
+const password = code;
 const product = { name: "Bread", base_unit_price: 5, status: "Confirmed" };
 async function post(action, value, token, table) {
-  return fetch(origin + "/api/guard", {
+  return fetch(origin + "/fixture", {
     method: "POST",
     headers: {
       "content-type": "application/json",
@@ -32,29 +28,11 @@ const browser = await chromium.launch({
   channel: process.env.BROWSER_CHANNEL || "chrome",
 });
 try {
-  const setup = await browser.newPage();
-  await setup.goto(origin);
-  await setup.locator("[name=code]").fill(code);
-  await setup.locator("[name=name]").fill("Owner");
-  await setup.locator("[name=email]").fill("Owner@example.invalid");
-  await setup.locator("[name=password]").fill(password);
-  await setup.getByRole("button", { name: "Create owner" }).click();
-  await expect(setup).toHaveURL(origin + "/dashboard");
-  await setup.close();
-  await expect.poll(async () => await setupCount()).toBe(1);
-  async function setupCount() {
-    return (await sql("select count(*)::int as n from profiles")).n;
-  }
-  expect(
-    (
-      await post("setup", {
-        code,
-        name: "second",
-        email: "other@example.invalid",
-        password,
-      })
-    ).status,
-  ).toBe(403);
+  await post("setup", {
+    name: "Owner",
+    email: "Owner@example.invalid",
+    password,
+  });
   expect(
     (await post("login", { email: "Owner@example.invalid", password: "wrong" }))
       .status,
@@ -155,7 +133,14 @@ try {
         ).toBe(10);
         expect((await sql("select qty from production_batches")).qty).toBe(3);
       }
+      const pathBeforeRefresh = page.url();
       await page.reload();
+      await expect(page.locator(".rail nav .active")).toHaveCount(1);
+      await expect(page).toHaveURL(pathBeforeRefresh);
+      if (await page.locator(".dock").isVisible()) {
+        await page.locator(".dock button[aria-haspopup]").click();
+        await page.locator(".menu-sheet .signout").click();
+      } else await page.locator(".rail .signout").click();
       await expect(page).toHaveURL(origin + "/login");
       expect(errors).toEqual([]);
       console.log(role, "passed");
@@ -241,8 +226,3 @@ try {
   await new Promise((ok) => server.close(ok));
   await db.close();
 }
-db = await openDatabase(dir);
-expect((await sql("select count(*)::int as n from sales_records")).n).toBe(3);
-await db.close();
-rmSync(dir, { recursive: true });
-console.log("Reopen passed");

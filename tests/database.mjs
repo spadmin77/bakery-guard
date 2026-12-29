@@ -1,5 +1,46 @@
 import assert from "node:assert/strict";
 import { db, sql, owner, baker, sales, login } from "./fixture.mjs";
+// Supabase owns credentials. Only approved email addresses get profiles.
+await db.exec("reset role");
+await assert.rejects(
+  sql("insert into auth.users(email) values('unknown@example.invalid')"),
+  /not been approved/,
+);
+await login(baker);
+await assert.rejects(
+  sql("select allow_staff('new@example.invalid','New','Baker')"),
+  /Owner/,
+);
+await login(owner);
+await assert.rejects(
+  sql("select allow_staff('new@example.invalid','New','Owner')"),
+  /Owner/,
+);
+await sql("select allow_staff('new@example.invalid','New','Salesperson')");
+await db.exec("reset role");
+const pending = (
+  await sql(
+    "insert into auth.users(email) values('new@example.invalid') returning id",
+  )
+).id;
+assert.equal(
+  await sql(`select role from profiles where id='${pending}'`),
+  undefined,
+);
+await sql(
+  `update auth.users set email_confirmed_at=now() where id='${pending}'`,
+);
+assert.equal(
+  (await sql(`select role from profiles where id='${pending}'`)).role,
+  "Salesperson",
+);
+assert.equal(
+  await sql(
+    "select role from bakery_private.registrations where email='new@example.invalid'",
+  ),
+  undefined,
+);
+console.log("Approval and verified-email activation passed");
 await login(baker);
 await assert.rejects(
   sql("update profiles set role='Owner'"),
