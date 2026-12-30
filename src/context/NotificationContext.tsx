@@ -1,4 +1,4 @@
-import { managesOperations } from "../types";
+import { canReviewBatches, managesOperations } from "../types";
 import { getLogo } from "../lib/branding";
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { get, set } from 'idb-keyval';
@@ -179,8 +179,8 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       }
     });
 
-    // --- D. New Production Batches (Owner) ---
-    if (managesOperations(user.role)) {
+    // --- D. New Production Batches ---
+    if (canReviewBatches(user)) {
       pendingBatches.forEach(b => {
         const alertId = `batch-${b.id}`;
         if (b.submitted_by !== user.id && !processedIds.has(alertId)) {

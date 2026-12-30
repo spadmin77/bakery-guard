@@ -12,6 +12,20 @@ export function Staff() {
   const [saving, setSaving] = useState(false);
   const staff = useRealtime<Member[]>("staff_members");
   const { t } = useLanguage();
+  const [changing, setChanging] = useState(false);
+  async function toggleReview(s: Member) {
+    setChanging(true);
+    try {
+      await storage.rpc("set_batch_permission", {
+        member: s.id,
+        enabled: !s.can_review_batches,
+      });
+    } catch {
+      alert(t("syncError"));
+    } finally {
+      setChanging(false);
+    }
+  }
   async function edit(s: Member, toggle: boolean) {
     const name = toggle ? s.name : window.prompt("Staff name", s.name)?.trim();
     if (
@@ -122,7 +136,20 @@ export function Staff() {
         {staff?.map((s) => (
           <section key={s.id} className="staff-member">
             <div className="staff-name">
-              <strong>{s.name}</strong>
+              <div>
+                <strong>{s.name}</strong>
+                {s.role === "Manager" && (
+                  <label className="batch-permission">
+                    <input type="checkbox" role="switch"
+                      aria-label={t("reviewBatches") + " · " + s.name}
+                      checked={s.can_review_batches !== false}
+                      disabled={changing || s.can_review_batches === undefined}
+                      onChange={() => toggleReview(s)}
+                    />
+                    {t("reviewBatches")}
+                  </label>
+                )}
+              </div>
               <span>
                 {s.role}{" "}
                 {s.must_change_password && "(Password change required)"}{" "}

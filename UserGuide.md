@@ -22,7 +22,7 @@ Choose **Manager** in Staff → Add staff to delegate daily operations, financia
 | View inventory and add materials | Yes | Yes | Yes | No |
 | Edit existing materials | Yes | Yes | No | No |
 | Submit production batches | Yes | Yes | Yes | No |
-| Approve or reject batches | Yes | Yes | No | No |
+| Approve or reject batches | Yes | If enabled | No | No |
 | Start orders and mark them ready | Yes | Yes | Yes | No |
 | Take orders, collect payments and use checkout | Yes | Yes | No | Yes |
 | Record expenses | Yes | Yes | No | Yes |
@@ -31,6 +31,12 @@ Choose **Manager** in Staff → Add staff to delegate daily operations, financia
 | Post petty cash entries | Yes | No | No | No |
 | Reverse direct sales or delete unused confirmed batches | Yes | No | No | No |
 | Manage staff accounts or change the business logo | Yes | No | No | No |
+
+## Batch approval
+
+In **Staff**, the owner can switch **Approve or decline batches** on or off for each manager. It starts on. Only an authorized manager or the owner can review a pending batch from **Dashboard → Approvals**.
+
+When a baker submits a batch, the salesperson sees only previously approved units in Stock and Checkout. Approval adds the new units to available stock. Declining the batch leaves the available quantity unchanged. Advance orders for custom production use a separate menu.
 
 ## Finding your tools
 

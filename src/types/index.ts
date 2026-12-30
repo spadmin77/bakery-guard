@@ -30,3 +30,7 @@ export interface HubMessage {
 export function managesOperations(role?: string) {
   return role === 'Owner' || role === 'Manager';
 }
+
+export function canReviewBatches(user?: { role: UserRole; can_review_batches?: boolean } | null) {
+  return user?.role === 'Owner' || (user?.role === 'Manager' && user.can_review_batches !== false);
+}

@@ -14,6 +14,8 @@ Back up existing installations. Check the project reference in the SQL editor be
 
 - Run `supabase/migrations/20270101000100_manager.sql` once after branding. If the other migrations are installed, run only this file. Existing accounts retain their roles. Deploy the updated app before adding managers.
 
+- After the Manager migration, run `supabase/migrations/20270102000100_batch_permissions.sql` once. This enables per-manager batch review controls and hides unapproved batches from sales staff.
+
 ## 2. Configure Authentication after the migration
 
 Under Supabase Authentication, enable email/password signups, turn **Confirm email** off and keep anonymous sign-ins off. Set a minimum password length of 6. Use the deployed HTTPS origin as Site URL. Do not disable email confirmation on the old schema. It relies on verified email addresses.

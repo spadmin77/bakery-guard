@@ -1,3 +1,4 @@
+import { useAuth } from "../../context/AuthContext";
 import { ProductPhoto } from "../../components/ProductPhoto";
 import { PageHeader } from "../../components/PageHeader";
 import React, { useState, useEffect } from "react";
@@ -6,6 +7,7 @@ import { useRealtime } from "../../hooks/useRealtime";
 import { aggregateProduction, getProductName } from "../../lib/productUtils";
 
 export const ProductionList: React.FC = () => {
+  const salesOnly = useAuth().user?.role === "Salesperson";
   const { t, language } = useLanguage();
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -17,7 +19,7 @@ export const ProductionList: React.FC = () => {
   useEffect(() => {
     if (realtimeConfirmed !== undefined && realtimeMenu !== undefined) {
       const aggregated = aggregateProduction(realtimeConfirmed || []);
-      for (const product of realtimeMenu) {
+      for (const product of salesOnly ? [] : realtimeMenu) {
         if (
           product.status === "Confirmed" &&
           !aggregated.some((b) => b.product_type === product.name)
@@ -44,10 +46,10 @@ export const ProductionList: React.FC = () => {
           uom: productInfo?.uom || "",
         };
       });
-      setProducts(enriched);
+      setProducts(salesOnly ? enriched.filter((item) => item.qty > 0) : enriched);
       setLoading(false);
     }
-  }, [realtimeConfirmed, realtimeMenu, language]);
+  }, [realtimeConfirmed, realtimeMenu, language, salesOnly]);
 
   const [search, setSearch] = useState("");
 

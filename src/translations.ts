@@ -278,6 +278,7 @@ export interface TranslationContent {
   shopClosed: string;
   at: string;
   items: string;
+  reviewBatches: string;
   pendingApprovals: string;
   noPendingApprovals: string;
   lowStockAlerts: string;
@@ -623,6 +624,7 @@ export const translations: Record<Language, TranslationContent> = {
     shopClosed: "Shop closed",
     at: "at",
     items: "items",
+    reviewBatches: "Approve or decline batches",
     pendingApprovals: "Approvals",
     noPendingApprovals: "No pending approvals.",
     lowStockAlerts: "Low Stock Alerts",
@@ -966,6 +968,7 @@ export const translations: Record<Language, TranslationContent> = {
     shopClosed: "ሱቅ ተዘግቷል",
     at: "በ",
     items: "ምርቶች",
+    reviewBatches: "የምርት ዙሮችን አጽድቅ ወይም ውድቅ አድርግ",
     pendingApprovals: "እንዲረጋገጡ የሚጠብቁ",
     noPendingApprovals: "ምንም የሚረጋገጥ የለም።",
     lowStockAlerts: "ዝቅተኛ ክምችት ማሳወቂያ",
@@ -1309,6 +1312,7 @@ export const translations: Record<Language, TranslationContent> = {
     shopClosed: "Shop closed",
     at: "tti",
     items: "Meeshaalee",
+    reviewBatches: "Oomisha mirkaneessi ykn didi",
     pendingApprovals: "Mirkaneessa Eeggachaa",
     noPendingApprovals: "Mirkaneessa Eeggachaa Hin Jiru",
     lowStockAlerts: "Kuusaa Xiqqaa",

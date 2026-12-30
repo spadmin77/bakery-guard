@@ -1,4 +1,4 @@
-import { managesOperations } from "../../types";
+import { canReviewBatches, managesOperations } from "../../types";
 import {PageHeader} from '../../components/PageHeader'
 import {businessDate} from '../../lib/business'
 import React, { useState, useEffect } from 'react';
@@ -327,8 +327,8 @@ export const Dashboard: React.FC = () => {
  ) : approvals.map(batch => <div key={batch.id} className="batch-row">
  <div><h3>{batch.product_type}</h3><p>{batch.qty} {t('units')} · {staffMap[batch.submitted_by] || t('staff')}</p>
  {batch.materials?.map((m:{id:string;item_name:string;qty:number;uom:string})=><small key={m.id} className="block">{m.item_name} · −{m.qty} {m.uom}</small>)}</div>
- <div className="batch-buttons"><button className="secondary" onClick={()=>handleDecline(batch.id)}>{t('decline')}</button>
- <button className="action" onClick={()=>handleApprove(batch)}>{t('approve')}</button></div>
+ {canReviewBatches(user) && <div className="batch-buttons"><button className="secondary" onClick={()=>handleDecline(batch.id)}>{t('decline')}</button>
+ <button className="action" onClick={()=>handleApprove(batch)}>{t('approve')}</button></div>}
  </div>)}</div></section>
  {/* Business Rules & Alerts */}
           <section className="space-y-4">

@@ -11,6 +11,7 @@ export interface User {
   id: string;
   name: string;
   role: Role;
+  can_review_batches?: boolean;
   must_change_password?: boolean;
   avatar_url?: string | null;
 }

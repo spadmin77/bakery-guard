@@ -14,6 +14,7 @@ await db.exec(
   ),
 );
 await db.exec(readFileSync("supabase/migrations/20270101000100_manager.sql", "utf8"));
+await db.exec(readFileSync("supabase/migrations/20270102000100_batch_permissions.sql", "utf8"));
 const owner = "owner@example.invalid",
   staff = "251912345678@phone.invalid";
 const ownerPassword = crypto.randomUUID();
@@ -100,6 +101,12 @@ try {
   await fill("password", initial);
   await click("Create account");
   await expect(page.getByText("Email baker", { exact: true })).toBeVisible();
+  await page.locator('select[name=role]').selectOption("Salesperson");
+  await fill("email", "sales@example.invalid");
+  await fill("name", "Sales clerk");
+  await fill("password", initial);
+  await click("Create account");
+  await expect(page.getByText("Sales clerk", {exact:true})).toBeVisible();
   await page.getByLabel("Sign in with").selectOption("phone");
   await page.locator('select[name=role]').selectOption("Manager");
   await fill("phone", "0912 345 678");
@@ -107,7 +114,11 @@ try {
   await fill("password", initial);
   await click("Create account");
   await expect(page.getByText("New manager", { exact: true })).toBeVisible();
-  await expect(page.getByText(/Password change required/)).toHaveCount(2);
+  await expect(page.getByText(/Password change required/)).toHaveCount(3);
+  const admin = await browser.newPage({storageState: await page.context().storageState(), serviceWorkers:"block"});
+  await admin.goto(origin + "/staff");
+  const toggle = admin.getByRole("switch", {name:/New manager/});
+  await expect(toggle).toBeChecked();
   const { id } = await query("select id from auth.users where email=$1", staff);
   await query(
     "insert into product_menu(name,status,base_unit_price) values('Bread','Confirmed',5)",
@@ -212,6 +223,7 @@ try {
         .rows,
     ).toHaveLength(0);
   });
+  const managerState = await page.context().storageState();
   await asManager();
   await expect(asManager("insert into petty_cash(type,amount) values('In',5)")).rejects.toThrow(/row-level security/);
   await expect(asManager("select reverse_sale(gen_random_uuid())")).rejects.toThrow(/Access denied/);
@@ -222,6 +234,75 @@ try {
   await fill("password", initial);
   await click("Sign in");
   await expect(gate).toBeVisible();
+  async function finishSetup(email) {
+    await fill("password", changed);
+    await fill("repeat", changed);
+    await click("Save password");
+    await fill("email", email);
+    await fill("password", changed);
+    await click("Sign in");
+    await page.waitForURL(origin + "/dashboard");
+  }
+  await finishSetup("employee@example.invalid");
+  await page.goto(origin + "/production");
+  await page.getByText("Bread", {exact:true}).first().click();
+  await page.locator('input[type=number]').fill("5");
+  await page.getByRole("button", {name:/add_task/i}).click();
+  const bread = () => query("select status,qty from production_batches where product_type='Bread'");
+  await expect.poll(bread).toMatchObject({status:"Pending",qty:5});
+  await toggle.click();
+  await expect(toggle).not.toBeChecked();
+  await expect(asManager("select set_batch_permission(auth.uid(),true)")).rejects.toThrow(/Owner/);
+  await expect(asManager("update profiles set can_review_batches=true where id=auth.uid()")).rejects.toThrow(/permission denied/);
+  for (const status of ["Confirmed","Rejected"]) {
+    expect((await asManager("update production_batches set status='"+status+"' where product_type='Bread' returning id")).rows).toHaveLength(0);
+  }
+  const manager = await browser.newPage({storageState: managerState, serviceWorkers:"block"});
+  await manager.goto(origin + "/dashboard");
+  const row = manager.locator(".batch-row").filter({hasText:"Bread"});
+  await expect(row).toBeVisible();
+  await expect(row.locator("button")).toHaveCount(0);
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(origin + "/login");
+  await fill("email","sales@example.invalid");
+  await fill("password",initial);
+  await click("Sign in");
+  await expect(gate).toBeVisible();
+  await finishSetup("sales@example.invalid");
+  const salesSession = await query("select s.id, s.user_id from auth.sessions s join auth.users u on u.id=s.user_id where u.email='sales@example.invalid' order by s.created_at desc limit 1");
+  const asSales = (sql) => db.transaction(async (tx) => {
+    await tx.exec("set local role authenticated");
+    await tx.query("select set_config('bakery.user_id',$1,true),set_config('bakery.session_id',$2,true)",[salesSession.user_id,salesSession.id]);
+    return tx.query(sql);
+  });
+  expect((await asSales("select bakery_private.staff_role() as role")).rows[0].role).toBe("Salesperson");
+  expect((await asSales("select id from production_batches where product_type='Bread'")).rows).toHaveLength(0);
+  expect((await asSales("update production_batches set status='Confirmed' where product_type='Bread' returning id")).rows).toHaveLength(0);
+  const sellBread = (units) => asSales("select record_stock(gen_random_uuid(),'Bread',"+units+",5,null,null,bakery_private.today())");
+  await expect(sellBread(1)).rejects.toThrow(/no rows|insufficient stock/i);
+  const loaf = page.getByText("Bread",{exact:true});
+  for (const path of ["/stock","/cashier"]) {
+    await page.goto(origin + path);
+    await expect(page.getByText("Roll",{exact:true}).first()).toBeVisible();
+    await expect(loaf).toHaveCount(0);
+  }
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+  await manager.reload();
+  await row.locator("button.action").click();
+  await expect.poll(bread).toMatchObject({status:"Confirmed",qty:5});
+  await page.reload();
+  await loaf.first().click();
+  await page.locator('input[type=number]').fill("2");
+  await page.getByRole("button",{name:/Sell/i}).last().click();
+  await expect(page.getByText("Receipt",{exact:true})).toBeVisible();
+  await expect.poll(bread).toMatchObject({qty:3});
+  await asManager("insert into production_batches(product_type,qty,status,submitted_by) values('Bread',7,'Pending',auth.uid())");
+  await expect(sellBread(4)).rejects.toThrow(/insufficient stock/i);
+  expect((await asSales("select qty from production_batches where product_type='Bread'")).rows).toEqual([{qty:3}]);
+  await asManager("update production_batches set status='Rejected' where product_type='Bread' and status='Pending'");
+  expect((await asSales("select qty from production_batches where product_type='Bread'")).rows).toEqual([{qty:3}]);
+  console.log("Baker submission, owner switch, manager approval and salesperson checkout passed");
   console.log(
     "Manager permissions, light default, owner logo, public visibility, staff phone and six-character passwords passed",
   );
