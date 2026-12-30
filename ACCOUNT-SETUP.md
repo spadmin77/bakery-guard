@@ -27,27 +27,19 @@ Use a three-letter uppercase currency and an integer cutoff from 0 to 23. The su
 
 Create an empty Supabase project for this bakery. Record its name and reference. Leave Authentication → Users empty until step 4. Keep bakery_private outside the exposed API schemas.
 
-Open SQL Editor → New query. For each link below, open the file, copy its entire SQL content, run it in the correct project and check for success before continuing. Record each completed filename. Stop on the first error.
+**Run one SQL file for a fresh installation.** It includes the database, password setup, business logo, Manager role and batch approval permissions.
 
-| Order | SQL file | Purpose |
-| --- | --- | --- |
-| 1 | [20261228000100_bakery.sql](supabase/migrations/20261228000100_bakery.sql) | Empty projects only. Creates tables, access policies and stock operations |
-| 2 | [20261230000100_password_setup.sql](supabase/migrations/20261230000100_password_setup.sql) | Owner activation and staff password change |
-| 3 | [20261231000100_business_branding.sql](supabase/migrations/20261231000100_business_branding.sql) | Shared logo |
-| 4 | [20270101000100_manager.sql](supabase/migrations/20270101000100_manager.sql) | Manager role |
-| 5 | [20270102000100_batch_permissions.sql](supabase/migrations/20270102000100_batch_permissions.sql) | Per-manager review switch and salesperson stock isolation |
+1. Open [new-client.sql](supabase/new-client.sql). On GitHub choose **Raw** and copy the entire file.
+2. In the new Supabase project, open **SQL Editor → New query** and paste the file.
+3. If you changed the business day in business.json, find **insert into bakery_private.settings(zone,cutoff)** in the pasted SQL. Replace only the values 'Africa/Addis_Ababa' and 0 with your matching time zone and cutoff. Otherwise leave them unchanged.
+4. Check the project reference. Run the whole query once with no text selected. Wait for success. Record the installed release or commit.
+5. Continue to step 3. Do not run the five individual files as well. Creating the owner in step 4 remains separate because it requires the verified Auth user UID.
 
-If the business uses different time settings, replace the example values below with the exact time zone and cutoff in business.json and run once before entering transactions. With the defaults you can skip this query.
-
-~~~sql
-update bakery_private.settings
-set zone = 'Africa/Addis_Ababa', cutoff = 0
-where singleton;
-~~~
+The installer runs as a single transaction. If it fails, stop and inspect the error before retrying. It refuses projects with existing public tables or Auth users. For an existing bakery, follow the [upgrade checklist](#existing-client).
 
 ### 3. Configure authentication
 
-After the password migration succeeds, open Authentication settings. Enable the email/password provider and new user signups. Turn off Confirm email and anonymous sign-ins. Set the password minimum to 6. Leave the phone provider off. Save changes. Set the Site URL to the final HTTPS address once available.
+After the combined installation succeeds, open Authentication settings. Enable the email/password provider and new user signups. Turn off Confirm email and anonymous sign-ins. Set the password minimum to 6. Leave the phone provider off. Save changes. Set the Site URL to the final HTTPS address once available.
 
 The owner creates staff accounts inside the app. A database trigger requires an authorized registration. Email confirmation and SMS are not used. Phone login maps normalized digits to an internal address ending in @phone.invalid. It cannot verify phone ownership or receive password recovery email. Verify identities before sharing credentials.
 
@@ -102,6 +94,16 @@ Use the [user guide](UserGuide.md) to set up products, supplies and targets. Ver
 
 ## Existing client
 
+**Never run new-client.sql on an existing bakery.** Use the following list to identify missing upgrades. File 1 is shown for reference only. A successful combined installation already includes all five files.
+
+| Order | SQL file | Purpose |
+| --- | --- | --- |
+| 1 | [20261228000100_bakery.sql](supabase/migrations/20261228000100_bakery.sql) | Empty projects only. Creates tables, access policies and stock operations |
+| 2 | [20261230000100_password_setup.sql](supabase/migrations/20261230000100_password_setup.sql) | Owner activation and staff password change |
+| 3 | [20261231000100_business_branding.sql](supabase/migrations/20261231000100_business_branding.sql) | Shared logo |
+| 4 | [20270101000100_manager.sql](supabase/migrations/20270101000100_manager.sql) | Manager role |
+| 5 | [20270102000100_batch_permissions.sql](supabase/migrations/20270102000100_batch_permissions.sql) | Per-manager review switch and salesperson stock isolation |
+
 1. Verify the project reference and site, take a backup, record the running commit and confirm the applied SQL filenames. If uncertain, inspect the project before proceeding. Do not run the first migration, reset the database or delete Auth users.
 2. Check for pending unconfirmed users before upgrading older authentication. Confirm their identities with the administrator. The old schema relies on email verification. Change Auth settings only after the password migration succeeds.
 3. Apply only missing migrations in the table’s order. A bakery with the Manager migration already installed needs only file 5 for the review switch. Existing active accounts keep their roles. Create no new owner if one is already active.
@@ -111,10 +113,10 @@ Use the [user guide](UserGuide.md) to set up products, supplies and targets. Ver
 
 | Symptom | Check |
 | --- | --- |
-| Requires an empty project | The base file detected existing public tables or Auth users. Stop. Check the selected project and migration history. Use a new empty project for a new bakery. |
+| Requires an empty project | The installer detected existing public tables or Auth users. Stop. Check the selected project and migration history. Use a new empty project for a new bakery. |
 | Build fails or login is blank | Check the deployment log, root directory, Node version, production variables, project reference and publishable key. Redeploy after edits. Verify the browser loaded the current bundle. |
 | Refresh returns 404 | Check the site root, dist output and SPA fallback. |
 | Owner cannot sign in | Verify the reserved email, confirmed Auth user, matching active profile UID and deployed project. Do not activate an unknown account. |
 | Add staff fails | Check the password migration, allowed signups, email confirmation setting, password minimum and duplicate identifiers. Retry only after checking whether the account exists. |
-| Manager switch unavailable | Verify files 4 and 5 ran in this project and that the newest frontend is deployed. |
+| Manager switch unavailable | Verify the combined installation or the Manager and batch permission upgrades succeeded and that the newest frontend is deployed. |
 | Another device is stale | Check connectivity, the Supabase Realtime publication for bakery_changes and business_branding, and WebSocket access. Refresh and verify history before repeating a sale. |
