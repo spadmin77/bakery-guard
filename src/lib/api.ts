@@ -1,3 +1,4 @@
+import { loginAddress } from "./loginAddress";
 import { createClient } from "@supabase/supabase-js";
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
@@ -44,9 +45,13 @@ export async function api(
 ) {
   const { table = "", id, filter, offset = 0 } = options;
   if (action === "account") {
+    const email = loginAddress(
+      value.phone ?? value.email,
+      value.phone !== undefined ? "phone" : "email",
+    );
     const { data: code, error } = await supabase.rpc("prepare_staff", {
       staff_name: value.name,
-      staff_email: value.email,
+      staff_email: email,
       staff_role: value.role,
     });
     if (error?.code === "PGRST202")
@@ -64,7 +69,7 @@ export async function api(
       },
     });
     const result = await temporary.auth.signUp({
-      email: value.email.trim(),
+      email,
       password: value.password,
       options: { data: { bakery_code: code } },
     });

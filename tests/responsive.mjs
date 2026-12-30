@@ -128,7 +128,7 @@ try {
       await page
         .locator(".photo-editor input")
         .first()
-        .setInputFiles("public/bread.jpg");
+        .setInputFiles("tests/bread.jpg");
       await expect(page.locator(".photo-editor img")).toHaveCount(1);
       await expect
         .poll(async () =>

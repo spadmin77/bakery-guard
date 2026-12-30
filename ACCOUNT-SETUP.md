@@ -10,11 +10,13 @@ Back up existing installations. Check the project reference in the SQL editor be
 - **Existing Bakery Guard project** — skip the base migration. Never reset an existing database. Check Authentication → Users for pending unconfirmed signups. Changing confirmation settings does not fix those accounts. Resolve them before upgrading. If the intended owner already signed up but has no profile, verify their identity and resolve their account with the project administrator before proceeding. Do not delete user records to retry.
 - **Both** — run `supabase/migrations/20261230000100_password_setup.sql` once. Existing active accounts keep their passwords. Existing unused staff approvals must be replaced through Add staff. Keep bakery_private outside exposed schemas.
 
+- Run `supabase/migrations/20261231000100_business_branding.sql` once to enable shared business logos. If the base and password migrations are already installed, run only the branding migration. Its single logo is visible to signed-out visitors. Only the active owner can update it.
+
 ## 2. Configure Authentication after the migration
 
-Under Supabase Authentication, enable email/password signups, turn **Confirm email** off and keep anonymous sign-ins off. Set a minimum password length of 12. Use the deployed HTTPS origin as Site URL. Do not disable email confirmation on the old schema. It relies on verified email addresses.
+Under Supabase Authentication, enable email/password signups, turn **Confirm email** off and keep anonymous sign-ins off. Set a minimum password length of 6. Use the deployed HTTPS origin as Site URL. Do not disable email confirmation on the old schema. It relies on verified email addresses.
 
-The email field is now a sign-in identifier. The app does not verify mailbox ownership. Check the spelling and the person's identity before sharing credentials. Password recovery by email would still require working mail delivery.
+The owner signs in with email. For each new employee choose email or phone in Staff. A phone is a login identifier only. We normalize Ethiopian 09/07 mobile numbers to +251 and accept international numbers with a + prefix. Supabase stores the digits as an internal address ending in @phone.invalid. Keep the phone provider off. This flow requires neither SMS nor a working mailbox and cannot verify phone ownership. Phone users cannot receive password recovery email. Existing email accounts retain email login. Use a long unique password even though the minimum is six. The app does not verify mailbox ownership. Check the spelling and the person's identity before sharing credentials. Password recovery by email would still require working mail delivery.
 
 ## 3. Deploy the updated frontend
 
@@ -33,7 +35,7 @@ where not exists(select from public.profiles where role='Owner')
 and not exists(select from bakery_private.registrations where role='Owner');
 ~~~
 
-2. In Authentication → Users → Add user → Create new user, use the reserved address, a private password of at least 12 characters and Auto Confirm. Copy the User UID of the account you just created. If the email already exists, stop and verify the account independently before activation. Never grant ownership based on an email match alone.
+2. In Authentication → Users → Add user → Create new user, use the reserved address, a private password of at least 6 characters and Auto Confirm. Copy the User UID of the account you just created. If the email already exists, stop and verify the account independently before activation. Never grant ownership based on an email match alone.
 3. In SQL Editor replace the placeholder with the verified User UID and run this statement. Only a database administrator can activate the first owner.
 
 ~~~sql

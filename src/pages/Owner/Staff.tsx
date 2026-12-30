@@ -8,6 +8,7 @@ import { useLanguage } from "../../hooks/useLanguage";
 import { storage } from "../../lib/storage";
 type Member = User & { active: boolean };
 export function Staff() {
+  const [phone, setPhone] = useState(false);
   const [saving, setSaving] = useState(false);
   const staff = useRealtime<Member[]>("staff_members");
   const { t } = useLanguage();
@@ -44,6 +45,7 @@ export function Staff() {
               try {
                 await api("account", Object.fromEntries(new FormData(form)));
                 form.reset();
+                setPhone(false);
                 alert(
                   "Account created. Share the temporary password privately. Staff must change it before accessing the bakery.",
                 );
@@ -65,11 +67,24 @@ export function Staff() {
               />
             </label>
             <label className="block">
-              Email
-              <input
+              Sign in with
+              <select
                 className="block w-full border rounded p-2"
-                name="email"
-                type="email"
+                value={phone ? "phone" : "email"}
+                onChange={(e) => setPhone(e.target.value === "phone")}
+              >
+                <option value="email">Email</option>
+                <option value="phone">Phone number</option>
+              </select>
+            </label>
+            <label className="block">
+              {phone ? "Phone number" : "Email"}
+              <input
+                key={phone ? "phone" : "email"}
+                placeholder={phone ? "0912345678 or +251912345678" : undefined}
+                className="block w-full border rounded p-2"
+                name={phone ? "phone" : "email"}
+                type={phone ? "tel" : "email"}
                 required
               />
             </label>
@@ -88,11 +103,11 @@ export function Staff() {
                 type="password"
                 autoComplete="new-password"
                 required
-                minLength={12}
+                minLength={6}
               />
             </label>
             <p>
-              Use at least 12 characters. Share it privately with this person
+              Use at least 6 characters. Share it privately with this person
               only.
             </p>
             <button

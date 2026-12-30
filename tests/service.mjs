@@ -74,6 +74,32 @@ export function createApp(db, password) {
   app.post("/auth/v1/token", async (req, res) =>
     res.json(await login(req.body)),
   );
+  app.get("/rest/v1/business_branding", async (_req, res) => {
+    const installed = (
+      await db.query("select to_regclass('public.business_branding') as name")
+    ).rows[0].name;
+    if (!installed) return res.json({ logo: null });
+    const row = await db.transaction(async (tx) => {
+      await tx.exec("set local role anon");
+      return (await tx.query("select logo from business_branding")).rows[0];
+    });
+    res.json(row);
+  });
+  app.patch("/rest/v1/business_branding", async (req, res) => {
+    const uid = sessions.get(req.headers.authorization?.slice(7));
+    check(uid, "Sign in", 401);
+    const row = await db.transaction(async (tx) => {
+      await tx.exec("set local role authenticated");
+      await tx.query("select set_config('bakery.user_id',$1,true)", [uid]);
+      return (
+        await tx.query("update business_branding set logo=$1 returning logo", [
+          req.body.logo,
+        ])
+      ).rows[0];
+    });
+    check(row, "Owner required", 403);
+    res.json(row);
+  });
   app.use(async (req, res, next) => {
     if (
       !req.path.startsWith("/rest/v1/") &&

@@ -1,3 +1,4 @@
+import { BusinessLogo, LogoEditor } from "../components/BusinessLogo";
 import { ActionPanel } from "../components/ui/ActionPanel";
 import { squarePhoto } from "../lib/photo";
 import React, { useState } from "react";
@@ -18,7 +19,7 @@ export const Settings: React.FC = () => {
   const navigate = useNavigate();
   const { notificationPermission, requestPermission } = useNotifications();
   const [theme, setThemeState] = useState<Theme>(() => {
-    return (localStorage.getItem("theme") as Theme) || "system";
+    return (localStorage.getItem("theme") as Theme) || "light";
   });
   const [reportType, setReportType] = useState("Bug");
   const [reportMessage, setReportMessage] = useState("");
@@ -217,7 +218,8 @@ export const Settings: React.FC = () => {
               {import.meta.env.VITE_TIME_ZONE} · {t("etb")}
             </p>
           </div>
-          <img src="/bakery.svg" alt="" />
+          <BusinessLogo />
+          {user?.role === "Owner" && <LogoEditor />}
         </section>
       </main>
     </div>

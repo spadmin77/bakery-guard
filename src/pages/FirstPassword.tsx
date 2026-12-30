@@ -1,3 +1,4 @@
+import { BusinessLogo } from "../components/BusinessLogo";
 import { useState } from "react";
 import { supabase } from "../lib/api";
 
@@ -7,7 +8,6 @@ export function FirstPassword({ logout }: { logout: () => Promise<void> }) {
   return (
     <main className="login-view">
       <section className="login-box">
-        <img className="bread-photo" src="/bread.jpg" alt="" />
         <form
           className="login-form"
           onSubmit={async (e) => {
@@ -35,10 +35,11 @@ export function FirstPassword({ logout }: { logout: () => Promise<void> }) {
             }
           }}
         >
+          <BusinessLogo />
           <h1>Change your password</h1>
           <p>
-            Replace your temporary password with a unique password of at least
-            12 characters. Then sign in again.
+            Replace your temporary password with a unique password of at least 6
+            characters. Then sign in again.
           </p>
           <label>
             New password
@@ -47,7 +48,7 @@ export function FirstPassword({ logout }: { logout: () => Promise<void> }) {
               name="password"
               type="password"
               required
-              minLength={12}
+              minLength={6}
               autoComplete="new-password"
             />
           </label>
@@ -58,7 +59,7 @@ export function FirstPassword({ logout }: { logout: () => Promise<void> }) {
               name="repeat"
               type="password"
               required
-              minLength={12}
+              minLength={6}
               autoComplete="new-password"
             />
           </label>

@@ -1,3 +1,4 @@
+import { BusinessLogo } from "./BusinessLogo";
 import { preloadPage } from "../pages";
 import { useRef, useEffect } from "react";
 import { NavLink, useLocation } from "react-router-dom";
@@ -86,7 +87,7 @@ export function Sidebar() {
     <>
       <aside className="rail">
         <div className="brand">
-          <img src="/bakery.svg" width="40" height="40" alt="" />
+          <BusinessLogo />
           <strong>{t("bakeryGuard")}</strong>
         </div>
         <nav>
@@ -140,7 +141,7 @@ export function Sidebar() {
       >
         <div>
           <div className="brand">
-            <img src="/bakery.svg" alt="" width="36" />
+            <BusinessLogo />
             <strong>{user.name}</strong>
             <button
               onClick={() => modal.current?.close()}

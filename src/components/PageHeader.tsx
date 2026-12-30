@@ -1,3 +1,4 @@
+import { BusinessLogo } from "./BusinessLogo";
 import type { ReactNode } from "react";
 import { LanguageToggle } from "./ui/LanguageToggle";
 import { NotificationButton } from "./NotificationButton";
@@ -14,6 +15,7 @@ export function PageHeader({
   const date = new Date(businessDate() + "T12:00:00");
   return (
     <header className="page-bar">
+      <BusinessLogo className="mobile-logo" />
       <h1 title={title}>{title}</h1>
       <time dateTime={businessDate()}>
         {date.toLocaleDateString(language === "en" ? "en-GB" : language, {

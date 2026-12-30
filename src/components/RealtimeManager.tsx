@@ -1,3 +1,4 @@
+import { refreshLogo } from "../lib/branding";
 import { useEffect, useState } from "react";
 import { storage } from "../lib/storage";
 import { supabase } from "../lib/api";
@@ -30,6 +31,11 @@ export function RealtimeManager() {
         "postgres_changes",
         { event: "UPDATE", schema: "public", table: "bakery_changes" },
         refresh,
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "business_branding" },
+        () => void refreshLogo(),
       )
       .subscribe((status) => {
         if (status === "SUBSCRIBED") refresh();

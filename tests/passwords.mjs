@@ -7,8 +7,14 @@ const query = async (q, ...params) => (await db.query(q, params)).rows[0];
 await db.exec(
   readFileSync("supabase/migrations/20261230000100_password_setup.sql", "utf8"),
 );
+await db.exec(
+  readFileSync(
+    "supabase/migrations/20261231000100_business_branding.sql",
+    "utf8",
+  ),
+);
 const owner = "owner@example.invalid",
-  staff = "employee@example.invalid";
+  staff = "251912345678@phone.invalid";
 const ownerPassword = crypto.randomUUID();
 await query(
   "insert into bakery_private.registrations(email,name,role) values($1,'Owner','Owner')",
@@ -58,22 +64,48 @@ try {
   const fill = (key, v) => page.locator("[name=" + key + "]").fill(v);
   const click = (name) =>
     page.getByRole("button", { name, exact: true }).click();
-  const initial = crypto.randomUUID(),
-    changed = crypto.randomUUID();
+  const initial = "Test42",
+    changed = "Next53";
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.goto(origin);
   await expect(page.locator("[name=code]")).toHaveCount(0);
+  await expect(page.locator("html")).toHaveClass(/light/);
+  await expect(page.locator(".login-box img")).toHaveCount(1);
   await fill("email", owner);
   await fill("password", ownerPassword);
   await click("Sign in");
   await page.waitForURL(origin + "/dashboard", { timeout: 10000 });
+  await page.locator('.rail nav a[href="/settings"]').click();
+  await page
+    .getByLabel("Business logo", { exact: true })
+    .setInputFiles("tests/bread.jpg");
+  await expect(page.getByText("Logo updated.")).toBeVisible();
+  await expect(page.locator("link[rel=manifest]")).toHaveAttribute(
+    "href",
+    /^blob:/,
+  );
+  await expect(page.locator("link[rel=icon]")).toHaveAttribute(
+    "href",
+    /^data:image\/png/,
+  );
+  await expect(page.locator(".rail .business-logo")).toHaveAttribute(
+    "src",
+    /^data:image\/png/,
+  );
   await page.locator('.rail a[href="/staff"]').click();
   await page.getByRole("button", { name: "Add staff" }).click();
-  await fill("email", staff);
+  await fill("email", "employee@example.invalid");
+  await fill("name", "Email baker");
+  await fill("password", initial);
+  await click("Create account");
+  await expect(page.getByText("Email baker", { exact: true })).toBeVisible();
+  await page.getByLabel("Sign in with").selectOption("phone");
+  await fill("phone", "0912 345 678");
   await fill("name", "New baker");
   await fill("password", initial);
   await click("Create account");
   await expect(page.getByText("New baker", { exact: true })).toBeVisible();
-  await expect(page.getByText(/Password change required/)).toBeVisible();
+  await expect(page.getByText(/Password change required/)).toHaveCount(2);
   const { id } = await query("select id from auth.users where email=$1", staff);
   await query(
     "insert into product_menu(name,status,base_unit_price) values('Bread','Confirmed',5)",
@@ -113,8 +145,12 @@ try {
   ).rejects.toThrow(/Owner/);
   await page.evaluate(() => localStorage.clear());
   await page.goto(origin + "/login");
+  await expect(page.locator(".login-form .business-logo")).toHaveAttribute(
+    "src",
+    /^data:image\/png/,
+  );
   async function login(pass) {
-    await fill("email", staff);
+    await fill("email", "+251 912 345 678");
     await fill("password", pass);
     await click("Sign in");
   }
@@ -139,6 +175,33 @@ try {
     (await query("select must_change_password from profiles where id=$1", id))
       .must_change_password,
   ).toBe(false);
+  const latest = await query(
+    "select id from auth.sessions where user_id=$1 order by created_at desc limit 1",
+    id,
+  );
+  await db.transaction(async (tx) => {
+    await tx.exec("set local role authenticated");
+    await tx.query(
+      "select set_config('bakery.user_id',$1,true),set_config('bakery.session_id',$2,true)",
+      [id, latest.id],
+    );
+    expect(
+      (await tx.query("select * from product_menu")).rows.length,
+    ).toBeGreaterThan(0);
+    expect(
+      (await tx.query("update business_branding set logo=null returning logo"))
+        .rows,
+    ).toHaveLength(0);
+  });
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(origin + "/login");
+  await fill("email", "employee@example.invalid");
+  await fill("password", initial);
+  await click("Sign in");
+  await expect(gate).toBeVisible();
+  console.log(
+    "Light default, owner logo, public visibility, staff phone and six-character passwords passed",
+  );
   console.log(
     "Owner setup, staff creation, first login, session lockout and new password passed",
   );

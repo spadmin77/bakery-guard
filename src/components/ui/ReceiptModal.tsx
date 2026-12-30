@@ -1,3 +1,4 @@
+import {BusinessLogo} from "../BusinessLogo";
 import {displayDate} from '../../lib/business'
 import React from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
@@ -31,7 +32,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ isOpen, onClose, dat
         {/* Receipt Header */}
         <div className="bg-primary p-8 text-white relative">
           <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <span className="material-symbols-outlined text-4xl">receipt_long</span>
+            <BusinessLogo className="receipt-logo"/>
           </div>
           <h2 className="text-2xl font-black tracking-tight">{t('bakeryGuard')}</h2>
           <p>{import.meta.env.VITE_RECEIPT_CONTACT}</p>

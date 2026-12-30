@@ -4,9 +4,9 @@
 
 The project administrator creates the first owner in Supabase as described in ACCOUNT-SETUP.md. Sign in with your email and password.
 
-Open Staff → Add staff. Enter the employee's name, email, role and a unique temporary password of at least 12 characters. Select Create account. Deliver the password privately. No registration email is sent.
+Open Staff → Add staff. Enter the employee's name, email or phone number, role and a unique temporary password of at least 6 characters. Select Create account. Deliver the password privately. No registration email is sent.
 
-Staff use Sign in with their email and temporary password. Choose and confirm a different private password before accessing any bakery records. Sign in again with the new password. Never share it with the owner.
+Staff use Sign in with their chosen email or phone number and temporary password. Choose and confirm a different private password before accessing any bakery records. Sign in again with the new password. Never share it with the owner.
 
 Sign out before sharing a device. Signing in and saving changes require a connection. If connectivity drops, refresh and verify the transaction before trying again.
 
@@ -46,3 +46,7 @@ Use Inventory to enter supplies in their purchase units. Price is the cost per u
 In Production select a product, expand Inventory and enter ingredient and packaging quantities for that batch. Leave unused supplies blank. This is optional for batches without tracked materials. The owner sees these amounts before approval. Approval posts the quantities once and adds finished units to Stock. Pending or rejected batches do not consume inventory. If supplies run short, replenish them and retry approval or reject and resubmit the corrected batch.
 
 Stock shows confirmed saleable units. Sales and finished-product waste reduce those units. Reversing a counter sale restores units. None of these actions consumes ingredients again. Special orders remain separate from counter stock. Inventory purchases do not automatically create expenses.
+
+## Business logo
+
+The owner can open Settings → Business logo → Upload logo and choose a PNG, JPEG or WebP up to 10 MB. The logo is public and shared across devices. Changing a personal profile photo only affects that person. Reset logo restores the original bakery icon.

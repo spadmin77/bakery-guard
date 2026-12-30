@@ -69,7 +69,7 @@ export const App: React.FC = () => {
   React.useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const apply = () => {
-      const setting = localStorage.getItem("theme") || "system";
+      const setting = localStorage.getItem("theme") || "light";
       const dark =
         setting === "dark" || (setting === "system" && media.matches);
       document.documentElement.classList.toggle("dark", dark);

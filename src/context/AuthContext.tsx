@@ -1,3 +1,4 @@
+import { loginAddress } from "../lib/loginAddress";
 import { FirstPassword } from "../pages/FirstPassword";
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { api, supabase } from "../lib/api";
@@ -65,7 +66,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
   async function login(email: string, password: string) {
     const { data, error } = await supabase.auth.signInWithPassword({
-      email,
+      email: loginAddress(email),
       password,
     });
     if (error) throw error;

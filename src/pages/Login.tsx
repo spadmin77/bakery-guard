@@ -1,3 +1,4 @@
+import { BusinessLogo } from "../components/BusinessLogo";
 import { useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -11,11 +12,16 @@ export function Login() {
   const [error, setError] = useState("");
   const labels =
     language === "am"
-      ? ["ኢሜይል", "የይለፍ ቃል", "ግባ", "መግባት አልተቻለም"]
+      ? ["ኢሜይል ወይም ስልክ ቁጥር", "የይለፍ ቃል", "ግባ", "መግባት አልተቻለም"]
       : language === "om"
-        ? ["Imeelii", "Jecha icciitii", "Seeni", "Seenuun hin danda’amne"]
+        ? [
+            "Imeelii ykn lakkoofsa bilbilaa",
+            "Jecha icciitii",
+            "Seeni",
+            "Seenuun hin danda’amne",
+          ]
         : [
-            "Email",
+            "Email or phone number",
             "Password",
             "Sign in",
             "Unable to sign in. Check your account and connection.",
@@ -24,7 +30,6 @@ export function Login() {
   return (
     <main className="login-view">
       <section className="login-box">
-        <img className="bread-photo" src="/bread.jpg" alt="" />
         <form
           className="login-form"
           onSubmit={async (e) => {
@@ -46,7 +51,7 @@ export function Login() {
           }}
         >
           <LanguageToggle />
-          <img className="w-16" src="/bakery.svg" alt="" />
+          <BusinessLogo />
           <h1 className="font-bold text-2xl">
             {import.meta.env.VITE_BUSINESS_NAME}
           </h1>
@@ -60,7 +65,8 @@ export function Login() {
                 required
                 className="block border rounded-lg p-3 w-full"
                 name={name}
-                type={name}
+                type={i ? "password" : "text"}
+                autoCapitalize="none"
                 autoComplete={i ? "current-password" : "username"}
               />
             </label>

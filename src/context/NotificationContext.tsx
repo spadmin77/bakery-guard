@@ -1,3 +1,4 @@
+import { getLogo } from "../lib/branding";
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { get, set } from 'idb-keyval';
 import { useRealtime } from '../hooks/useRealtime';
@@ -62,7 +63,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
   }, []);
 
   // 3. Browser Notification Helper
-  const showBrowserNotification = (title: string, body: string, icon = '/bakery.svg') => {
+  const showBrowserNotification = (title: string, body: string, icon = getLogo()) => {
     if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && document.visibilityState !== 'visible') {
       try {
         new Notification(title, { body, icon });
@@ -77,7 +78,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     showBrowserNotification(title, body);
 
     // 2. In-App Toast
-    setActiveToast({ title, body, icon: '/bakery.svg' });
+    setActiveToast({ title, body, icon: getLogo() });
     vibrateConfirm();
     setTimeout(() => setActiveToast(null), 5000);
 
@@ -287,11 +288,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
         >
           <div className="w-full max-w-sm glass-dark rounded-2xl p-4 shadow-2xl border border-primary/20 flex items-center gap-4 pointer-events-auto cursor-pointer active:scale-95 transition-transform backdrop-blur-xl">
             <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center shrink-0">
-              {activeToast.icon.includes('logo') ? (
-                <img src={activeToast.icon} alt="Logo" className="w-6 h-6 object-contain" />
-              ) : (
-                <span className="material-symbols-outlined text-primary text-2xl">notifications</span>
-              )}
+              <img src={activeToast.icon} alt="" className="w-8 h-8 object-contain" />
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-white font-extrabold text-sm truncate">{activeToast.title}</p>

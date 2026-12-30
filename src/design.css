@@ -647,22 +647,14 @@ html.dark :is(button.bg-primary, .bg-primary.text-white) .text-primary {
   padding: 24px 16px;
 }
 .login-box {
-  width: min(100%, 660px);
+  width: min(100%, 400px);
   border-radius: 24px;
   box-shadow: 0 12px 48px #193f3410;
   overflow: hidden;
   display: grid;
-  grid-template-columns: 40% 1fr;
+  grid-template-columns: minmax(0, 1fr);
   background: var(--panel);
   border: 1px solid var(--edge);
-}
-.bread-photo {
-  object-fit: cover;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  max-height: 100%;
-  align-self: stretch;
 }
 .login-form {
   padding: clamp(16px, 2vw, 24px);
@@ -676,16 +668,10 @@ html.dark :is(button.bg-primary, .bg-primary.text-white) .text-primary {
     max-width: 440px;
     grid-template-columns: 1fr;
   }
-  .bread-photo {
-    height: clamp(64px, 11dvh, 96px);
-    object-position: 50% 64%;
-  }
   .login-form {
     gap: 8px;
   }
-  .login-form img {
-    width: 46px;
-  }
+
 }
 
 .login-form > button:first-child {
@@ -1290,7 +1276,7 @@ body,
 .login-form > button[type=button]:last-child {color:var(--ink);background:transparent;text-decoration:underline;font-size:14px}
 
 /* Shared density for utility-based screens and custom components. */
-.login-form img { width: 40px; }
+.login-form img { width: auto; max-width: 70%; height: 54px; object-fit: contain; }
 .login-form input { margin-top: 3px; }
 .login-form input, .login-form button[type=submit] { padding: 7px 10px; }
 .login-form button[type=submit] { min-height: 40px; }
@@ -1404,4 +1390,19 @@ body,
   .settings-list .theme-list button { padding-inline: 12px; }
   .settings-list textarea { min-height: 100px; }
   .main-content .action-panel > .action { min-height: 40px; }
+}
+
+img.business-logo { object-fit: contain; }
+.brand img.business-logo { width: 36px; height: 36px; }
+.settings-business img.business-logo { width: 76px; height: 52px; object-fit: contain; border-radius: 0; }
+.logo-editor { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; padding-top: 10px; border-top: 1px solid var(--edge); }
+.logo-editor p { width: 100%; }
+.mobile-logo { display: none; }
+.receipt-logo { width: 100%; height: 100%; }
+@media (max-width: 959px) {
+  .mobile-logo { display: block; width: 28px; height: 28px; }
+}
+@media (max-width: 380px) {
+  .page-bar { gap: 4px; }
+  .mobile-logo { width: 22px; height: 22px; }
 }
