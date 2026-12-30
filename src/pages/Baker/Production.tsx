@@ -467,10 +467,10 @@ export const Production: React.FC = () => {
               </span>
             </div>
             <h3 className="font-manrope font-black text-xl text-slate-900 dark:text-slate-100 leading-tight">
-              {t("efficiencyRedefined")}
+              {t("batchReviewTitle")}
             </h3>
             <p className="text-sm text-slate-600 dark:text-slate-400 max-w-xs leading-relaxed">
-              {t("efficiencyDesc")}
+              {t("batchReviewHelp")}
             </p>
           </div>
         </section>

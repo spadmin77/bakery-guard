@@ -1,12 +1,5 @@
 export type UserRole = 'Owner' | 'Manager' | 'Baker' | 'Salesperson';
 
-export interface User {
-  id: string;
-  name: string;
-  role: UserRole;
-  pin: string;
-}
-
 export interface StoreItem {
   id: string;
   item_name: string;

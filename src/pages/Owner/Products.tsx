@@ -26,6 +26,7 @@ const categories = [
 
 export const Products: React.FC = () => {
   const { user } = useAuth();
+  const canManage = managesOperations(user?.role);
   const { t, language } = useLanguage();
   const location = useLocation();
   const [searchTerm, setSearchTerm] = useState('');
@@ -72,21 +73,20 @@ export const Products: React.FC = () => {
 
   const handleAddProduct = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newName) return;
-    if (managesOperations(user?.role) && !newPrice) return;
+    if (!canManage || !newName.trim() || !newPrice) return;
 
     try {
       vibrateConfirm();
       const product: LocalizedProduct = {
         id: crypto.randomUUID(),
-        name: newName,
+        name: newName.trim(),
         name_am: newNameAm || null,
         name_om: newNameOm || null,
-        base_unit_price: parseFloat(newPrice || '0'),
+        base_unit_price: parseFloat(newPrice),
         min_stock: parseFloat(newMinStock),
         uom: newUom || null,
         category: newCategory || 'Other',
-        status: managesOperations(user?.role) ? 'Confirmed' : 'Pending'
+        status: 'Confirmed'
       };
 
       await storage.add('product_menu', product);
@@ -105,7 +105,7 @@ export const Products: React.FC = () => {
   };
 
   const handleUpdateProduct = async (id: string) => {
-    if (!managesOperations(user?.role)) return;
+    if (!canManage) return;
     try {
       vibrateConfirm();
       await storage.update('product_menu', id, {
@@ -154,7 +154,6 @@ export const Products: React.FC = () => {
     }
   };
 
-  const canManage = managesOperations(user?.role);
 
   const filteredProducts = products.filter(p => {
     if (activeCategory !== 'All' && p.category !== activeCategory) return false;
@@ -220,7 +219,7 @@ export const Products: React.FC = () => {
           ))}
         </div>
 
-        {isAdding && managesOperations(user?.role) && (
+        {isAdding && canManage && (
           <div className="glass rounded-3xl p-6 md:p-8 premium-shadow animate-slide-up sm:animate-zoom-in border-t-4 border-t-primary">
             <h2 className="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-6">
               {t('addProduct')}
@@ -250,20 +249,18 @@ export const Products: React.FC = () => {
                     className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:border-primary focus:outline-none transition-colors"
                   />
                 </div>
-                {managesOperations(user?.role) && (
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('price')}</label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      placeholder="0.00"
-                      value={newPrice}
-                      onChange={(e) => setNewPrice(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:border-primary focus:outline-none transition-colors"
-                      required
-                    />
-                  </div>
-                )}
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('price')}</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    placeholder="0.00"
+                    value={newPrice}
+                    onChange={(e) => setNewPrice(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:border-primary focus:outline-none transition-colors"
+                    required
+                  />
+                </div>
                 <div className="space-y-2">
                   <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('uom')} <span className="text-[10px] font-normal normal-case text-slate-400 ml-1">{t('optional')}</span></label>
                   <input
@@ -446,7 +443,7 @@ export const Products: React.FC = () => {
                           )}
                         </p>
                       </div>
-                      {managesOperations(user?.role) && (
+                      {canManage && (
                         <div className="text-left">
                           <p className="text-[9px] font-bold text-slate-400 uppercase tracking-normal mb-1">{t('minStock')}</p>
                           <input
@@ -470,7 +467,7 @@ export const Products: React.FC = () => {
                         <span className="material-symbols-outlined text-[20px]">check_circle</span>
                       </button>
                     )}
-                    {managesOperations(user?.role) && (
+                    {canManage && (
                       <>
                         <button
                           onClick={() => {

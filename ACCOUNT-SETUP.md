@@ -1,55 +1,120 @@
-# Account setup without confirmation email
+# Client installation and upgrades
 
-Use one dedicated Supabase project per bakery. This release uses Supabase Auth with email and password, no SMTP or server keys in the browser.
+Use a dedicated Supabase project and a separate hosting project per bakery. Check the project reference before every SQL operation. Use a private client-specific checkout or branch for business settings. Keep the shared repository generic.
 
-## 1. Prepare the database
+## New client
 
-Back up existing installations. Check the project reference in the SQL editor before running anything.
+### 1. Prepare the files
 
-- **New empty project** — run `supabase/migrations/20261228000100_bakery.sql` once.
-- **Existing Bakery Guard project** — skip the base migration. Never reset an existing database. Check Authentication → Users for pending unconfirmed signups. Changing confirmation settings does not fix those accounts. Resolve them before upgrading. If the intended owner already signed up but has no profile, verify their identity and resolve their account with the project administrator before proceeding. Do not delete user records to retry.
-- **Both** — run `supabase/migrations/20261230000100_password_setup.sql` once. Existing active accounts keep their passwords. Existing unused staff approvals must be replaced through Add staff. Keep bakery_private outside exposed schemas.
+Start with the current repository root containing package.json, business.json, public, src and supabase. Keep the hidden .npmrc file. Do not copy another bakery’s .env.local, .vercel directory, build output or account records.
 
-- Run `supabase/migrations/20261231000100_business_branding.sql` once to enable shared business logos. Its single logo is visible to signed-out visitors. Only the active owner can update it.
+Edit business.json for this client. Here is an example with midnight as the start of the business day.
 
-- Run `supabase/migrations/20270101000100_manager.sql` once after branding. If the other migrations are installed, run only this file. Existing accounts retain their roles. Deploy the updated app before adding managers.
+~~~json
+{
+  "name": "Example Bakery",
+  "currency": "ETB",
+  "timeZone": "Africa/Addis_Ababa",
+  "cutoffHour": 0,
+  "receiptContact": "",
+  "supportEmail": ""
+}
+~~~
 
-- After the Manager migration, run `supabase/migrations/20270102000100_batch_permissions.sql` once. This enables per-manager batch review controls and hides unapproved batches from sales staff.
+Use a three-letter uppercase currency and an integer cutoff from 0 to 23. The support address enables Report Issue, which opens a mail draft. Use public contact information only. A Git-connected host builds the files on the selected branch, so a change saved only on your computer will not appear there.
 
-## 2. Configure Authentication after the migration
+### 2. Create the database
 
-Under Supabase Authentication, enable email/password signups, turn **Confirm email** off and keep anonymous sign-ins off. Set a minimum password length of 6. Use the deployed HTTPS origin as Site URL. Do not disable email confirmation on the old schema. It relies on verified email addresses.
+Create an empty Supabase project for this bakery. Record its name and reference. Leave Authentication → Users empty until step 4. Keep bakery_private outside the exposed API schemas.
 
-The owner signs in with email. For each new employee choose email or phone in Staff. A phone is a login identifier only. We normalize Ethiopian 09/07 mobile numbers to +251 and accept international numbers with a + prefix. Supabase stores the digits as an internal address ending in @phone.invalid. Keep the phone provider off. This flow requires neither SMS nor a working mailbox and cannot verify phone ownership. Phone users cannot receive password recovery email. Existing email accounts retain email login. Use a long unique password even though the minimum is six. The app does not verify mailbox ownership. Check the spelling and the person's identity before sharing credentials. Password recovery by email would still require working mail delivery.
+Open SQL Editor → New query. For each link below, open the file, copy its entire SQL content, run it in the correct project and check for success before continuing. Record each completed filename. Stop on the first error.
 
-## 3. Deploy the updated frontend
+| Order | SQL file | Purpose |
+| --- | --- | --- |
+| 1 | [20261228000100_bakery.sql](supabase/migrations/20261228000100_bakery.sql) | Empty projects only. Creates tables, access policies and stock operations |
+| 2 | [20261230000100_password_setup.sql](supabase/migrations/20261230000100_password_setup.sql) | Owner activation and staff password change |
+| 3 | [20261231000100_business_branding.sql](supabase/migrations/20261231000100_business_branding.sql) | Shared logo |
+| 4 | [20270101000100_manager.sql](supabase/migrations/20270101000100_manager.sql) | Manager role |
+| 5 | [20270102000100_batch_permissions.sql](supabase/migrations/20270102000100_batch_permissions.sql) | Per-manager review switch and salesperson stock isolation |
 
-Use the project ID and matching publishable key as described in README.md. Deploy the source with Vite, build command npm run build, output dist. Redeploy after changing variables. Refresh old browser tabs and installed apps. Never upload the unbuilt source as a static site.
+If the business uses different time settings, replace the example values below with the exact time zone and cutoff in business.json and run once before entering transactions. With the defaults you can skip this query.
 
-## 4. Set up the first owner only
+~~~sql
+update bakery_private.settings
+set zone = 'Africa/Addis_Ababa', cutoff = 0
+where singleton;
+~~~
 
-Skip this step if a registered owner already has a profile. No owner registration is available in the app.
+### 3. Configure authentication
 
-1. In SQL Editor, reserve the owner email if it was not already reserved. Replace the example values.
+After the password migration succeeds, open Authentication settings. Enable the email/password provider and new user signups. Turn off Confirm email and anonymous sign-ins. Set the password minimum to 6. Leave the phone provider off. Save changes. Set the Site URL to the final HTTPS address once available.
+
+The owner creates staff accounts inside the app. A database trigger requires an authorized registration. Email confirmation and SMS are not used. Phone login maps normalized digits to an internal address ending in @phone.invalid. It cannot verify phone ownership or receive password recovery email. Verify identities before sharing credentials.
+
+### 4. Create the first owner
+
+Run this only when no owner exists. In SQL Editor replace both example values with the verified owner email and display name. Double any apostrophe in a SQL string.
 
 ~~~sql
 insert into bakery_private.registrations(email,name,role)
-select lower('owner@example.com'),'Owner','Owner'
+select lower('owner@example.com'),'Example Owner','Owner'
 where not exists(select from public.profiles where role='Owner')
 and not exists(select from bakery_private.registrations where role='Owner');
+
+select email,name from bakery_private.registrations where role='Owner';
 ~~~
 
-2. In Authentication → Users → Add user → Create new user, use the reserved address, a private password of at least 6 characters and Auto Confirm. Copy the User UID of the account you just created. If the email already exists, stop and verify the account independently before activation. Never grant ownership based on an email match alone.
-3. In SQL Editor replace the placeholder with the verified User UID and run this statement. Only a database administrator can activate the first owner.
+Check the returned email before continuing. In Authentication → Users → Add user → Create new user, enter that email, set a strong private password and select Auto Confirm. Create the user and copy the **User UID**. If an account already exists, verify its identity independently before activation. Never grant ownership based on email alone.
+
+In SQL Editor, replace the placeholder below with that user’s UUID, including the hyphens. Keep the single quotes. The UID differs from the project reference.
 
 ~~~sql
 select bakery_private.activate_owner('REPLACE_WITH_VERIFIED_USER_UUID'::uuid);
+select id,name,role,active from public.profiles where role='Owner';
 ~~~
 
-4. Sign in normally with the owner's email and password. No email link or setup code is required.
+Expect one active owner with the verified UID. No activation code, public owner signup or email link is needed.
 
-## 5. Check first login
+### 5. Deploy to Vercel
 
-Create staff from Staff → Add staff. The app uses a second, memory-only Auth client with an owner-authorized code valid for five minutes. A failed attempt can be retried for an unused address. No password is stored in the bakery tables. The temporary password itself has no automatic expiry. Share it privately and have staff change it immediately.
+1. In Supabase, copy the project reference and publishable key from the project connection details or API settings. Use the key beginning with sb_publishable_. A legacy anon JWT will fail this build.
+2. In Vercel, create a new project and import the intended Git repository and branch. Set the root to the directory containing package.json. Select Vite, Node 24.x, install command **npm ci**, build command **npm run build** and output directory **dist**.
+3. In Environment Variables add **VITE_SUPABASE_PROJECT_ID** with the 20-character reference only and **VITE_SUPABASE_PUBLISHABLE_KEY** with the matching public key. Enter raw values without quotes. Remove any stale VITE_SUPABASE_URL. Never enter a service-role key, secret key or database password.
+4. Apply these to Production. Use a separate test database for previews or disable previews. Deploy. If you added variables after the first build, redeploy the current commit.
+5. Open the HTTPS address, update the Supabase Auth Site URL and refresh /login directly. Confirm the correct bakery name before signing in.
 
-Test in a separate browser session. Staff must choose a new password before opening the dashboard. Verify that the temporary password fails afterward and the new password opens the appropriate role. Check that the owner session stays signed in. Suspend unused accounts from Staff.
+### Other static hosts
+
+Use the same variables and build settings. For a manual build, install Node 24.x, copy .env.example to .env.local in the project root, fill in both values and run the following commands.
+
+~~~sh
+npm ci
+npm run build
+~~~
+
+Upload the contents of dist to the site root. Serve static files normally and rewrite unmatched application routes to /index.html. Use HTTPS. Allow HTTPS and WSS to the selected Supabase project. Refresh /dashboard to verify routing.
+
+### 6. Hand over the bakery
+
+Sign in with the owner email and password. Upload the logo in Settings. Add staff from Staff → Add staff. Choose email or phone and assign Manager, Baker or Salesperson. Give each person a unique temporary password privately. The internal provisioning authorization lasts five minutes. The temporary password itself does not expire automatically.
+
+Use the [user guide](UserGuide.md) to set up products, supplies and targets. Verify staff password rotation in a second browser, review permissions and check live updates across devices. Use a separate test project for practice transactions. On production observe the first real batch and sale to avoid recording fictitious revenue.
+
+## Existing client
+
+1. Verify the project reference and site, take a backup, record the running commit and confirm the applied SQL filenames. If uncertain, inspect the project before proceeding. Do not run the first migration, reset the database or delete Auth users.
+2. Check for pending unconfirmed users before upgrading older authentication. Confirm their identities with the administrator. The old schema relies on email verification. Change Auth settings only after the password migration succeeds.
+3. Apply only missing migrations in the table’s order. A bakery with the Manager migration already installed needs only file 5 for the review switch. Existing active accounts keep their roles. Create no new owner if one is already active.
+4. Keep this client’s own business settings and build variables. Deploy the matching frontend, reopen installed apps and verify the owner, manager switch and sales flow. Do not change the business cutoff mid-shift.
+
+## Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| Requires an empty project | The base file detected existing public tables or Auth users. Stop. Check the selected project and migration history. Use a new empty project for a new bakery. |
+| Build fails or login is blank | Check the deployment log, root directory, Node version, production variables, project reference and publishable key. Redeploy after edits. Verify the browser loaded the current bundle. |
+| Refresh returns 404 | Check the site root, dist output and SPA fallback. |
+| Owner cannot sign in | Verify the reserved email, confirmed Auth user, matching active profile UID and deployed project. Do not activate an unknown account. |
+| Add staff fails | Check the password migration, allowed signups, email confirmation setting, password minimum and duplicate identifiers. Retry only after checking whether the account exists. |
+| Manager switch unavailable | Verify files 4 and 5 ran in this project and that the newest frontend is deployed. |
+| Another device is stale | Check connectivity, the Supabase Realtime publication for bakery_changes and business_branding, and WebSocket access. Refresh and verify history before repeating a sale. |

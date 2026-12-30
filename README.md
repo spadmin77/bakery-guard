@@ -1,22 +1,51 @@
 # Bakery Guard
 
-The frontend is a static React application. Supabase provides Auth, PostgreSQL, row-level security, database functions and Realtime. The browser uses the publishable key only. Photos are compressed into small JPEGs stored with their records in PostgreSQL. No separate API server is required.
+Bakery Guard tracks ingredients, production, approved stock, sales and custom orders. It uses React, Vite and Supabase Auth, PostgreSQL, row-level security and Realtime. Each bakery gets its own Supabase project, deployment and domain. No separate application server is required.
 
-## Install one bakery per project
+## Choose your task
 
-1. Create a dedicated empty Supabase project. For a fresh installation, run the SQL in `supabase/migrations/20261228000100_bakery.sql` once in the Supabase SQL editor. This migration refuses a populated public schema or existing Auth users. Do not rerun it or reset a live project. Keep the private schema outside the exposed Data API schemas.
-2. Run the password, business branding, Manager and batch permission migrations in order and configure Auth as described in [Account setup](ACCOUNT-SETUP.md). Existing installations must skip step 1.
-3. Create the first owner in Supabase following those instructions if this bakery has no owner.
-4. Use a separate hosting deployment and domain for each client. Configure VITE_SUPABASE_PROJECT_ID (the 20-character reference only) and VITE_SUPABASE_PUBLISHABLE_KEY as build variables using the chosen project's Connect panel. Existing deployments can keep VITE_SUPABASE_URL instead of the ID. Remove that URL when switching projects. Always replace both the project reference and the matching publishable key. For development copy .env.example to .env.local and fill both values. Never use a service-role key, secret key or database password in Vite. Do not commit .env.local.
-5. Use Node 24 to run `npm ci` and `npm run build`. Publish only dist on any HTTPS static host. Rewrite missing page routes to /index.html. Vercel uses vercel.json. Netlify and Cloudflare Pages can use the included _redirects file. Allow HTTPS and WSS connections to your Supabase project in content security policies. Rebuild after changing project or business settings. For development use `npm run dev`.
-6. Sign in as the owner, then create employees under Staff. See [the operations guide](UserGuide.md) and [role permissions matrix](UserGuide.md#role-permissions-matrix).
+| Task | Instructions |
+| --- | --- |
+| Set up a new client | [Installation and owner activation](ACCOUNT-SETUP.md#new-client) |
+| Update an existing client | [Upgrade checklist](ACCOUNT-SETUP.md#existing-client) |
+| Train staff | [User guide](UserGuide.md) · [Printable PDF](docs/Bakery-Guard-User-Guide.pdf) |
+| Compare permissions | [Owner, Manager, Baker and Salesperson](UserGuide.md#role-permissions-matrix) |
+| Troubleshoot a deployment | [Setup checks](ACCOUNT-SETUP.md#troubleshooting) |
 
-## Configuration and upgrades
+## How inventory works
 
-The default business settings are ETB, Africa/Addis_Ababa and midnight. Update business.json and the matching bakery_private.settings row together if time zone or cutoff changes. Keep separate backups before any upgrade. Add incremental SQL migrations to existing installations. This is a fresh install and does not copy records or credentials from a previous system. Use Settings → Upload logo for each bakery. Replace public/bakery.svg and run npm run icons to customize the fallback artwork.
+A baker submits a batch with optional material quantities. The owner or a manager with review permission approves it. Approval consumes supplies and releases finished stock together. The salesperson sees only approved units with a positive balance. Direct sales and waste reduce those units. Custom orders are handled separately.
 
-## Tests
+The owner can disable review per manager in Staff. Managers can view financial reports and lock or reopen the current day. Staff administration, business branding, petty cash entries and reversals remain owner-only.
 
-Run `npm run verify` with Chrome installed, or set BROWSER_CHANNEL to msedge. Tests run the migration against disposable PostgreSQL-compatible PGlite with a small Auth fixture. The browser tests use a separate build and a test-only HTTP fixture on port 5189. They do not create accounts in the hosted project. Check owner creation, password rotation and cross-device Realtime on the deployed site before going live.
+## Build and host
 
-The test fixture tests/bread.jpg is the 960-pixel rendition of [Bread 1.jpg by ProjectManhattan](https://commons.wikimedia.org/wiki/File:Bread_1.jpg), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). All catalog data and product images in browser tests belong to temporary fixtures.
+Use Node.js 24.x and npm in the directory containing package.json. The committed npm configuration and package lock are part of the build. Complete the database steps in the [setup guide](ACCOUNT-SETUP.md) before using a new project.
+
+For local development, copy [.env.example](.env.example) to .env.local once and fill in both values. Never commit .env.local. Development uses the configured database, so choose a test project for experiments.
+
+~~~sh
+npm ci
+npm run dev
+~~~
+
+| Build setting | Value |
+| --- | --- |
+| VITE_SUPABASE_PROJECT_ID | 20 lowercase letters or digits from the project reference |
+| VITE_SUPABASE_PUBLISHABLE_KEY | Matching public key beginning with sb_publishable_ |
+| Configuration | [business.json](business.json) for the selected bakery |
+| Production build | npm run build |
+| Publish directory | dist |
+| Route fallback | Serve /index.html for unknown page routes |
+
+Only public values belong in a browser build. Never use a database password, service-role key or secret key. Remove an old VITE_SUPABASE_URL when switching projects. Rebuild after any configuration change.
+
+Vercel uses [vercel.json](vercel.json). Netlify and Cloudflare Pages can use [public/_redirects](public/_redirects). Other HTTPS static hosts need equivalent route fallback and permission for HTTPS and WebSocket connections to the chosen Supabase project. Publish only the production output. Never deploy dist-test.
+
+## Maintain and verify
+
+- **src/** contains pages, session handling, translations and Supabase access. The database enforces permissions. Keep bakery_private outside exposed schemas.
+- **supabase/migrations/** contains ordered SQL files. Run each applicable file once. Keep a per-client record of applied filenames and deployment commits.
+- **public/** contains fallback artwork. To replace the bundled icons, edit public/bakery.svg and run npm run icons. The owner can upload the shared business logo from Settings. Compressed photos are stored in PostgreSQL.
+- **tests/** contains local fixtures. Run npm run verify with the build variables set, Chrome installed and port 5189 available. Set BROWSER_CHANNEL to msedge to use Edge. The suite runs lint, database and inventory checks, production build, browser workflows, responsive layouts, permissions and navigation. Authentication and Realtime are simulated locally using a test service and disposable PGlite database. Verify hosted Auth and cross-device updates separately.
+- The browser fixture tests/bread.jpg is the 960-pixel rendition of [Bread 1.jpg by ProjectManhattan](https://commons.wikimedia.org/wiki/File:Bread_1.jpg), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).

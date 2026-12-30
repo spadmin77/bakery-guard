@@ -1,26 +1,42 @@
-# Bakery operations
+# Bakery Guard user guide
 
-## Sign in
+## Start your shift
 
-The project administrator creates the first owner in Supabase as described in ACCOUNT-SETUP.md. Sign in with your email and password.
+Use the address supplied by your bakery. Before entering credentials, check the address and bakery logo. Each bakery has a separate sign-in and separate records.
 
-Open Staff → Add staff. Enter the employee's name, email or phone number, role and a unique temporary password of at least 6 characters. Select Create account. Deliver the password privately. No registration email is sent.
+### First sign-in
 
-Staff use Sign in with their chosen email or phone number and temporary password. Choose and confirm a different private password before accessing any bakery records. Sign in again with the new password. Never share it with the owner.
+1. Enter the email or phone number assigned by the owner and your temporary password. The owner signs in with the email set up by the project administrator.
+2. When prompted, enter a new password twice and choose **Save password**. Use at least six characters and choose a longer, unique password whenever possible.
+3. Sign in again with the new password. Your role opens the appropriate dashboard automatically. There is no role picker, confirmation email or SMS code.
+4. Check the business day, open orders and any pending tasks before recording activity.
 
-Sign out before sharing a device. Signing in and saving changes require a connection. If connectivity drops, refresh and verify the transaction before trying again.
+**Phone login** accepts Ethiopian mobile numbers such as 0912345678 or 0712345678. For other countries, include + and the country code. Use the identifier chosen when your account was created.
+
+### Where to find tools
+
+Use the sidebar on desktop. On smaller screens, use the bottom navigation and **More**. The dashboard is also called Home. If a tool is missing, check the permissions matrix on the next page.
+
+- **Owner** — Set up products, staff and supplies. Review business activity and correct eligible transactions.
+- **Manager** — Check the approval queue, manage production and sales, reconcile reports and close the day.
+- **Baker** — Review targets, record production and update custom orders.
+- **Salesperson** — Check available units, record sales and take or complete customer orders.
+
+### Personal settings
+
+Use the language control to choose English, Amharic or Afaan Oromoo. Settings includes a profile picture and Light, Dark or System appearance. Light is the default. On shared devices, sign out before handing over the device.
 
 ## Role permissions matrix
 
-Choose **Manager** in Staff → Add staff to delegate daily operations, financial reporting and day locking. Existing accounts keep their assigned roles.
+The owner assigns a role when creating a staff account. A person should use their own account so the bakery can identify who recorded each transaction.
 
 | Action | Owner | Manager | Baker | Salesperson |
 | --- | :---: | :---: | :---: | :---: |
-| View role dashboard, finished stock and Daily Hub | Yes | Yes | Yes | Yes |
+| View role dashboard, finished stock and Team chat | Yes | Yes | Yes | Yes |
 | Record waste | Yes | Yes | Yes | Yes |
 | Manage products, prices and production targets | Yes | Yes | No | No |
 | View inventory and add materials | Yes | Yes | Yes | No |
-| Edit existing materials | Yes | Yes | No | No |
+| Edit or delete materials | Yes | Yes | No | No |
 | Submit production batches | Yes | Yes | Yes | No |
 | Approve or reject batches | Yes | If enabled | No | No |
 | Start orders and mark them ready | Yes | Yes | Yes | No |
@@ -32,49 +48,121 @@ Choose **Manager** in Staff → Add staff to delegate daily operations, financia
 | Reverse direct sales or delete unused confirmed batches | Yes | No | No | No |
 | Manage staff accounts or change the business logo | Yes | No | No | No |
 
+### Create and manage staff
+
+1. Open **Staff → Add staff**. Choose email or phone, then enter the staff member’s identifier, name, role and a unique temporary password.
+2. Select **Create account**. Check the new entry and share the temporary password privately. It does not expire automatically. Have the employee complete the first sign-in immediately.
+3. For a manager, check **Approve or decline batches** on their Staff card. It starts on. Switching it off blocks both decisions. The owner can still review batches.
+4. Use **Rename** for a display name correction. Use **Suspend** when access should stop and **Reactivate** when appropriate. Renaming does not change the login identifier.
+
+## Set up products and supplies
+
+### Make the bakery recognizable
+
+The owner opens **Settings → Business logo → Upload logo**. Choose a PNG, JPEG or WebP image up to 10 MB. Check the login page on a second device. The logo is public. Reset logo restores the default artwork. Personal profile photos are separate.
+
+### Build the product menu
+
+1. Open **Products → Add product**. Give each product a distinct name. Use separate names for different sizes sold at different prices.
+2. Enter its selling price, category, unit and minimum stock. Add translated names where available. Save and check the price before producing a batch.
+3. Select the camera on a product to add a photo. Center the item for the square crop. A minimum stock of zero disables the low-stock threshold.
+
+A catalog entry sets up a product for production. It becomes available at Checkout when approved units are in stock. A price change in the catalog does not rewrite old batch records. Verify the displayed checkout price before taking payment.
+
+### Enter supplies
+
+In **Inventory**, add each ingredient or packaging item with its name, type, unit, unit cost and quantity on hand. Use consistent units. If flour is tracked in kilograms, enter 500 g as 0.5 kg.
+
+Bakers can add items. Owners and managers can edit an existing item or delete it from the edit form. When replenishing, save the new total on hand. For example, 8 kg remaining plus 5 kg received gives 13 kg. If someone else edited the item, refresh and recalculate before saving.
+
+### Plan production
+
+In **Targets**, choose Today, Tomorrow or a date. Select a product, enter the quantity and save. Check the selected day before changing a target. Progress counts confirmed production, including units later sold or discarded.
+
 ## Batch approval
 
-In **Staff**, the owner can switch **Approve or decline batches** on or off for each manager. It starts on. Only an authorized manager or the owner can review a pending batch from **Dashboard → Approvals**.
+### Baker — record one run
 
-When a baker submits a batch, the salesperson sees only previously approved units in Stock and Checkout. Approval adds the new units to available stock. Declining the batch leaves the available quantity unchanged. Advance orders for custom production use a separate menu.
+1. Open **Production** and select the product. Check the product and unit price.
+2. Expand **Inventory** and enter the ingredients and packaging used for this run. Leave unused items blank. Materials are optional when the bakery does not track them.
+3. Enter the number of finished units and select **Add** once. Check recent submissions for the pending batch. Submit each run separately.
 
-## Finding your tools
+### Manager or owner — review the batch
 
-Use the sidebar on desktop or the bottom navigation on narrow screens. More opens additional tools. Use the language control in the top bar to switch between English, Amharic and Afaan Oromoo. In Settings, use the camera beside your name to change your profile picture. Choose Light, Dark or System under Appearance.
+1. Open **Dashboard → Approvals**. Compare the product, quantity and listed supplies with the baker’s actual output.
+2. Choose **Approve** for a correct batch. The app deducts tracked materials and adds finished units together. Pending batches do not reserve materials.
+3. Choose **Decline** for an incorrect batch and confirm. Tell the baker what needs correcting before they submit a replacement.
+4. If approval fails, check for insufficient supplies, another reviewer’s decision or a locked day. Refresh and check the batch before trying again.
 
-Owners and managers can select the camera on a product in Products to add a photo. Put the product in the center of the picture for a square crop. Set Min stock to the quantity that should trigger a warning. Alerts appear when the remaining quantity falls below this number. Zero turns the alert off.
+### Salesperson — verify availability
 
-## Daily workflow
+Open **Stock** to see approved units still available. Open **Checkout** to sell them. Pending or declined units never increase the sellable balance. If another batch of the same product is pending, the existing approved balance remains available.
 
-1. The owner or manager sets the menu, unit prices, production targets and raw materials. Confirm the configured currency and business day.
-2. Bakers submit a separate batch for each run. The owner or manager reviews pending batches before sale. Target progress uses all confirmed output, even after some is sold or discarded.
-3. Sales staff select a product and quantity. Check the price before submitting. Successful direct sales consume the oldest batches first at the latest confirmed batch price for that product. The receipt appears after confirmation.
-4. Record damaged or expired goods in Waste. Waste reduces available stock. The report shows estimated lost retail value separately. It is not deducted again as an expense.
-5. Custom orders use separately made goods. Record any deposit on booking. The baker starts production and marks the order ready. The cashier collects the outstanding balance and confirms completion once. Completed orders recognize full sales revenue without taking retail shelf stock. The cashier collection view attributes deposits to booking and balances to fulfillment.
-6. Record each cost once. Petty cash outflows count as spending. Do not duplicate those amounts in Expenses. Profit displays are simple sales less recorded outflows. They do not calculate taxes, accruals or cost of goods sold.
-7. The owner or manager checks receipts, cash and remaining stock before closing the day. A direct sale can be reversed on its open business day. The reversal restores the original batches. Owner reopening is logged. Escalate incorrect completed orders to the administrator.
-8. Owners may rename, suspend or reactivate non-owner staff. The database checks active membership on each business request. A screen may show stale information until the next refresh.
+### Worked example
 
-## If a save fails
+- A baker starts with 12 kg of flour and submits 40 rolls using 2 kg. While pending, flour remains at 12 kg and the 40 new rolls are unavailable.
+- Approval leaves 10 kg of flour and adds 40 rolls to Stock. Selling 15 rolls and recording two damaged rolls leaves 23 available.
+- Target progress stays at 40. The sale and waste do not deduct flour a second time.
 
-Check the warning banner and reconnect. Verify the transaction history before re-entering anything. For a direct sale or waste retry, keep the same form and tab. The retry ID is held in memory. Reloading or changing devices loses it.
+## Sales, orders and waste
 
-## Acceptance checks
+### Sell from the counter
 
-- Confirm two batches of 40 and 60. Sell 15. Progress must remain 100 with 85 on hand. Reverse once and confirm 100 on hand.
-- Leave one unit. Submit from two cashiers simultaneously. Exactly one sale should succeed.
-- Try an order worth 15 with 4 paid in advance. Collect 11 on delivery. Verify one sale of 15, no outstanding balance and no counter stock change.
-- Confirm a closed day rejects new sales, expenses and waste. Test the clock at the configured cutoff.
-- Confirm suspended staff lose access and a baker cannot approve a batch or view financial records.
+1. Open **Checkout**. Search for the product and select it. Confirm the available quantity and unit price.
+2. Enter the quantity, check the total, collect payment and select **Sell** once. Wait for the receipt before starting another sale.
+3. Check the receipt amount and quantity. If the last units sold at another till, refresh stock and correct the quantity before retrying.
 
-## Supplies and finished stock
+Sales use the oldest available approved units first. The latest confirmed batch determines the selling price for that product. If the price is unexpected, pause and ask the manager to review it.
 
-Use Inventory to enter supplies in their purchase units. Price is the cost per unit. Owners can correct or delete entries. Bakers can add supplies. The value shown covers all supplies, including items outside the current filter.
+### Accept a custom order
 
-In Production select a product, expand Inventory and enter ingredient and packaging quantities for that batch. Leave unused supplies blank. This is optional for batches without tracked materials. The owner sees these amounts before approval. Approval posts the quantities once and adds finished units to Stock. Pending or rejected batches do not consume inventory. If supplies run short, replenish them and retry approval or reject and resubmit the corrected batch.
+1. In **Orders → New order**, enter customer details, product, quantity, delivery date, notes and any deposit. Confirm the total and remaining balance before saving.
+2. The baker or manager opens the received order, starts work and marks it ready when finished.
+3. At pickup, the salesperson verifies the customer and collects the outstanding balance before completing the ready order. Check its status before accepting a second payment.
 
-Stock shows confirmed saleable units. Sales and finished-product waste reduce those units. Reversing a counter sale restores units. None of these actions consumes ingredients again. Special orders remain separate from counter stock. Inventory purchases do not automatically create expenses.
+Custom orders are made separately. Completion records the full sale without consuming retail stock. For an order worth 150 with a deposit of 40, collect 110 at pickup. Do not ring up another 150 sale at Checkout.
 
-## Business logo
+### Record waste
 
-The owner can open Settings → Business logo → Upload logo and choose a PNG, JPEG or WebP up to 10 MB. The logo is public and shared across devices. Changing a personal profile photo only affects that person. Reset logo restores the original bakery icon.
+Open **Waste**, select the finished product and enter the quantity. Choose Leftover, Spoilage, Damaged or Rejected, add a reason and submit. Check the history and remaining stock.
+
+Waste removes approved units. A batch declined before approval never entered stock, so do not record it again as waste. The report’s estimated retail value of waste is separate from expenses.
+
+## Reconcile and close the day
+
+### Expenses and petty cash
+
+- **Expenses** — Choose the category, enter the amount and a description, then save and verify the history. Enter the currency amount, not the quantity of supplies purchased.
+- **Financials** — Owners and managers can review sales, spending and the petty cash ledger. Only the owner can add or spend petty cash. Include a description for each entry.
+- Record a cost once. Inventory purchases do not create expenses automatically. A petty cash outflow already counts as spending.
+
+### Closing checklist
+
+1. Review pending batches and ready orders before the business day ends. Compare the dashboard’s daily figures with receipts, deposits, balances collected and cash on hand.
+2. Compare physical counts with Stock. Record missing waste and check product names, quantities and prices. Use the dashboard audit period controls to investigate differences.
+3. For a mistaken direct sale, the owner can reverse it in the dashboard audit while that business day is open. Verify the restored stock. Only unused confirmed batches can be deleted by the owner. Escalate incorrect completed orders.
+4. Choose **Lock day** on the dashboard. Confirm the closed status. New sales, expenses, waste and production changes are blocked for the closed day.
+5. For a current-day correction, an owner or manager can choose **Unlock day**. Record the reason in the team handover, correct the entry, reconcile again and lock the day. Lock changes are logged.
+
+### Reading the figures
+
+Deposits may be collected on a different day from the completed sale. Compare cash collected and sales revenue separately. The profit figure is a simple sales less recorded spending calculation. It does not calculate taxes, accruals or full cost of goods sold.
+
+## Help and troubleshooting
+
+### Keep the team informed
+
+Use **Team chat** for shift notes, stock shortages and order updates. Keep passwords and customer payment details out of chat. Open the bell for alerts. To allow browser notifications, enable them in Settings and grant the browser permission if prompted. Check the dashboard even if alerts are unavailable.
+
+### If something goes wrong
+
+- **Cannot sign in.** Check the bakery address, identifier and password. After changing a temporary password, use the new one. Ask the owner to check for suspension. For a lost password, contact the project administrator. Phone login does not receive reset links or SMS.
+- **No approvals.** Check that the baker submitted the run, that it is still pending and that the owner enabled the manager’s review switch. Refresh the dashboard.
+- **Product missing at checkout.** Check for a pending or declined batch, zero balance, active search filter or a sale at another till. Creating a product alone does not create stock.
+- **Save failed or connection lost.** Reconnect and verify the history before re-entering anything. Keep the same tab and form for direct sale or waste retries. Reloading loses the in-memory retry ID. If payment was taken and the outcome is unclear, ask a manager to reconcile first.
+- **Wrong date or locked day.** Check the displayed business day and ask the owner about the cutoff. Ask a manager before reopening. Never change the device clock to bypass a lock.
+- **Blank page after deployment.** Give the administrator the site address, time, browser and error text. They should check the build variables, route rewrites and deployment logs.
+
+### Report a problem
+
+If **Settings → Report Issue** is available, choose the issue type, describe what you expected and what happened, and open the email draft. Review it and send it from your mail app. Otherwise contact the owner directly. Include the time, product and order reference where relevant. Never send passwords or private keys.
