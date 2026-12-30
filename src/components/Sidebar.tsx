@@ -1,3 +1,4 @@
+import { preloadPage } from "../pages";
 import { useRef, useEffect } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -61,6 +62,9 @@ export function Sidebar() {
     <NavLink
       key={path}
       to={"/" + path}
+      onPointerEnter={() => preloadPage(path)}
+      onFocus={() => preloadPage(path)}
+      onTouchStart={() => preloadPage(path)}
       onClick={() => modal.current?.close()}
       title={label}
     >

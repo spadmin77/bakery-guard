@@ -20,7 +20,14 @@ const TABLE_MAP = {
 };
 
 type TableKey = keyof typeof TABLE_MAP;
-type Listener = (rows: any[]) => void;
+type Listener = () => void;
+// Only keep snapshots in this tab. Realtime, writes and reconnects invalidate
+// inactive tables and re-fetch active ones regardless of this reuse window.
+const reuseMs = 10000;
+const snapshots = new Map<string, { rows: unknown[]; at: number }>();
+const loading = new Map<string, number>();
+let scope: string | undefined;
+
 const listeners = new Map<string, Set<Listener>>();
 const versions = new Map<string, number>();
 function table(key: string) {
@@ -28,9 +35,15 @@ function table(key: string) {
   return TABLE_MAP[key as TableKey];
 }
 async function refresh(key: string) {
-  if (!listeners.get(key)?.size) return;
+  if (!listeners.get(key)?.size) {
+    snapshots.delete(key);
+    loading.delete(key);
+    versions.set(key, (versions.get(key) || 0) + 1);
+    return;
+  }
   const version = (versions.get(key) || 0) + 1;
   versions.set(key, version);
+  loading.set(key, version);
   try {
     const filter =
       key === "rejected_batches"
@@ -53,15 +66,21 @@ async function refresh(key: string) {
       more = page.more;
     }
     if (versions.get(key) !== version) return;
-    listeners.get(key)?.forEach((fn) => fn(rows));
+    snapshots.set(key, { rows, at: Date.now() });
+    listeners.get(key)?.forEach((fn) => fn());
     window.dispatchEvent(
       new CustomEvent("bakery-sync", { detail: { key, ok: true } }),
     );
   } catch {
-    if (versions.get(key) === version)
+    if (versions.get(key) === version) {
+      const previous = snapshots.get(key);
+      if (previous) previous.at = 0;
       window.dispatchEvent(
         new CustomEvent("bakery-sync", { detail: { key, ok: false } }),
       );
+    }
+  } finally {
+    if (loading.get(key) === version) loading.delete(key);
   }
 }
 async function changed(name: string) {
@@ -73,19 +92,34 @@ async function changed(name: string) {
 }
 const pending = new Map<string, string>();
 const busy = new Set<string>();
-window.addEventListener("session-ended", () => {
+function switchScope(next?: string) {
+  if (next && scope === next) return;
+  scope = next;
+  snapshots.clear();
+  for (const key of loading.keys())
+    versions.set(key, (versions.get(key) || 0) + 1);
+  loading.clear();
+  listeners.clear();
   pending.clear();
   busy.clear();
-});
+}
+window.addEventListener("session-ended", () => switchScope());
 export const storage = {
-  onUpdate(key: string, fn: Listener) {
+  switchScope,
+  snapshot(key: string, identity: string) {
+    return scope === identity ? snapshots.get(key)?.rows : undefined;
+  },
+  onUpdate(key: string, identity: string, fn: Listener) {
+    if (scope !== identity) return () => {};
+    const cached = snapshots.get(key);
     const list = listeners.get(key) || new Set<Listener>();
     list.add(fn);
     listeners.set(key, list);
-    void refresh(key);
+    if (!loading.has(key) && (!cached || Date.now() - cached.at >= reuseMs))
+      void refresh(key);
     return () => {
       list.delete(fn);
-      if (!list.size) versions.set(key, (versions.get(key) || 0) + 1);
+      // Let an in-flight read finish for fast back/forward navigation.
     };
   },
   changed,
@@ -108,7 +142,7 @@ export const storage = {
     await changed(table(key));
   },
   async delete(key: TableKey, id: string, version?: number) {
-    await api("delete", {version}, { table: table(key), id });
+    await api("delete", { version }, { table: table(key), id });
     await changed(table(key));
   },
   async rpc(name: string, args: Record<string, unknown>) {

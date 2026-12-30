@@ -1,6 +1,10 @@
 import { FirstPassword } from "../pages/FirstPassword";
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { api, supabase } from "../lib/api";
+import { storage } from "../lib/storage";
+export function identity(user: User) {
+  return user.id + ":" + user.role + ":" + !!user.must_change_password;
+}
 export type Role = "Owner" | "Baker" | "Salesperson";
 export interface User {
   id: string;
@@ -37,6 +41,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         .eq("active", true)
         .maybeSingle();
       if (version !== current) return;
+      storage.switchScope(!error && data ? identity(data) : undefined);
       setUser(error ? null : data);
       setLoading(false);
       if (!error && !data) void supabase.auth.signOut({ scope: "local" });
@@ -74,6 +79,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await supabase.auth.signOut({ scope: "local" });
       throw Error("Account inactive");
     }
+    storage.switchScope(identity(profile.data));
     setUser(profile.data);
   }
   async function logout() {
@@ -90,7 +96,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
   return (
     <Context.Provider value={{ user, login, logout, updateProfile, isLoading }}>
-      <React.Fragment key={user?.id || "guest"}>
+      <React.Fragment key={user ? identity(user) : "guest"}>
         {user?.must_change_password ? (
           <FirstPassword logout={logout} />
         ) : (

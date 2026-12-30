@@ -67,7 +67,7 @@ export const DailyHub: React.FC = () => {
               <p className="font-bold text-slate-500 dark:text-slate-400">{t('hubEmpty')}</p>
             </div>
           ) : (
-            messages
+            [...messages]
               .sort((a, b) => a.created_at.localeCompare(b.created_at))
               .map((msg) => {
                 const isMe = msg.sender_id === user?.id;

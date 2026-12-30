@@ -1,6 +1,6 @@
 import {ProductPhoto} from '../../components/ProductPhoto'
 import {PageHeader} from '../../components/PageHeader'
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import { storage } from '../../lib/storage';
 import { vibrateShort, vibrateConfirm } from '../../lib/haptics';
@@ -27,17 +27,14 @@ export const Products: React.FC = () => {
   const { user } = useAuth();
   const { t, language } = useLanguage();
   const location = useLocation();
-  const [products, setProducts] = useState<LocalizedProduct[]>([]);
-  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [activeCategory, setActiveCategory] = useState<string>('All');
 
   // Realtime hook
   const realtimeMenu = useRealtime<any[]>('product_menu');
 
-  useEffect(() => {
-    if (realtimeMenu !== undefined) {
-      const migrated = (realtimeMenu || []).map((p: any) => ({
+  const loading = realtimeMenu === undefined;
+  const products = useMemo<LocalizedProduct[]>(() => (realtimeMenu || []).map((p: any) => ({
         id: p.id,
         name: p.name, photo:p.photo,
         name_am: p.name_am ?? null,
@@ -47,11 +44,7 @@ export const Products: React.FC = () => {
         uom: p.uom ?? null,
         category: p.category ?? 'Other',
         status: p.status || 'Confirmed'
-      }));
-      setProducts(migrated);
-      setLoading(false);
-    }
-  }, [realtimeMenu]);
+      })), [realtimeMenu]);
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');

@@ -8,63 +8,24 @@ import { RealtimeManager } from "./components/RealtimeManager";
 
 import { Login } from "./pages/Login";
 
-// Import Pages
-const Dashboard = React.lazy(() =>
-  import("./pages/Owner/Dashboard").then((m) => ({ default: m.Dashboard })),
-);
-const Staff = React.lazy(() =>
-  import("./pages/Owner/Staff").then((m) => ({ default: m.Staff })),
-);
-const CashFlow = React.lazy(() =>
-  import("./pages/Sales/CashFlow").then((m) => ({ default: m.CashFlow })),
-);
-const Store = React.lazy(() =>
-  import("./pages/Baker/Store").then((m) => ({ default: m.Store })),
-);
-const Production = React.lazy(() =>
-  import("./pages/Baker/Production").then((m) => ({ default: m.Production })),
-);
-const PendingOrders = React.lazy(() =>
-  import("./pages/Sales/PendingOrders").then((m) => ({
-    default: m.PendingOrders,
-  })),
-);
-const Expenses = React.lazy(() =>
-  import("./pages/Sales/Expenses").then((m) => ({ default: m.Expenses })),
-);
-const ProductionList = React.lazy(() =>
-  import("./pages/Sales/ProductionList").then((m) => ({
-    default: m.ProductionList,
-  })),
-);
-const Financials = React.lazy(() =>
-  import("./pages/Owner/Financials").then((m) => ({ default: m.Financials })),
-);
-const Products = React.lazy(() =>
-  import("./pages/Owner/Products").then((m) => ({ default: m.Products })),
-);
-const BakerDashboard = React.lazy(() =>
-  import("./pages/Baker/BakerDashboard").then((m) => ({
-    default: m.BakerDashboard,
-  })),
-);
-const SalesDashboard = React.lazy(() =>
-  import("./pages/Sales/SalesDashboard").then((m) => ({
-    default: m.SalesDashboard,
-  })),
-);
 import { Settings } from "./pages/Settings";
-const Waste = React.lazy(() =>
-  import("./pages/Baker/Waste").then((m) => ({ default: m.Waste })),
-);
-const ProductionTargets = React.lazy(() =>
-  import("./pages/Owner/ProductionTargets").then((m) => ({
-    default: m.ProductionTargets,
-  })),
-);
-const DailyHub = React.lazy(() =>
-  import("./pages/Shared/DailyHub").then((m) => ({ default: m.DailyHub })),
-);
+import {
+  Dashboard,
+  Staff,
+  CashFlow,
+  Store,
+  Production,
+  PendingOrders,
+  Expenses,
+  ProductionList,
+  Financials,
+  Products,
+  BakerDashboard,
+  SalesDashboard,
+  Waste,
+  ProductionTargets,
+  DailyHub,
+} from "./pages";
 
 // Maps each role to its landing page
 const getRoleHome = () => {
