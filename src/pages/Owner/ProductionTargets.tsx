@@ -93,7 +93,7 @@ export const ProductionTargets: React.FC = () => {
       <PageHeader title={t('productionTargets')}></PageHeader>
 
       <main className="w-full max-w-7xl mx-auto px-4 md:px-8 space-y-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid target-layout grid-cols-1 md:grid-cols-3 gap-8">
           <div className="md:col-span-1 space-y-6">
             <div className="glass rounded-3xl p-6 premium-shadow space-y-4 border-t-4 border-t-primary">
               <div className="flex items-center gap-3 mb-2">
@@ -137,11 +137,11 @@ export const ProductionTargets: React.FC = () => {
 
               <div className="space-y-4">
                 <div className="space-y-2 relative">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('product')}</label>
-                  <select
+                  <label htmlFor="target-product" className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('product')}</label>
+                  <select id="target-product"
                     value={selectedProductId}
                     onChange={(e) => setSelectedProductId(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:border-primary focus:outline-none transition-colors appearance-none"
+                    className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:border-primary focus:outline-none transition-colors"
                     required
                   >
                     <option value="">{t('selectProduct')}</option>
@@ -149,7 +149,6 @@ export const ProductionTargets: React.FC = () => {
                       <option key={p.id} value={p.id}>{getProductName(p, language)}</option>
                     ))}
                   </select>
-                  <span className="material-symbols-outlined absolute right-4 top-10 text-slate-400 pointer-events-none">arrow_drop_down</span>
                 </div>
 
                 <div className="space-y-2">
@@ -182,9 +181,9 @@ export const ProductionTargets: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {targetsWithProgress.length === 0 ? (
-                <div className="sm:col-span-2 glass rounded-3xl p-12 text-center border-2 border-dashed border-slate-200 dark:border-slate-800 opacity-50">
-                  <span className="material-symbols-outlined text-4xl mb-2 text-slate-300">find_in_page</span>
-                  <p className="font-bold text-slate-400">No targets set for this date.</p>
+                <div className="sm:col-span-2 panel target-empty">
+                  <span className="material-symbols-outlined" aria-hidden>event_note</span>
+                  <p>No targets set for this date.</p>
                 </div>
               ) : (
                 targetsWithProgress.map((target: any) => {

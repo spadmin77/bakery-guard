@@ -67,7 +67,7 @@ try {
   await click("Sign in");
   await page.waitForURL(origin + "/dashboard", { timeout: 10000 });
   await page.locator('.rail a[href="/staff"]').click();
-  await page.locator("summary").first().click();
+  await page.getByRole("button", { name: "Add staff" }).click();
   await fill("email", staff);
   await fill("name", "New baker");
   await fill("password", initial);

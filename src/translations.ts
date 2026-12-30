@@ -307,6 +307,7 @@ export interface TranslationContent {
   searchProducts: string;
   searchRequests: string;
   noResults: string;
+  addStaff: string;
   reportIssue: string;
   reportIssueDesc: string;
   issueType: string;
@@ -651,6 +652,7 @@ export const translations: Record<Language, TranslationContent> = {
     searchProducts: "Search products...",
     searchRequests: "Search requests...",
     noResults: "No results found",
+    addStaff: "Add staff",
     reportIssue: "Report Issue",
     reportIssueDesc: "Having trouble? Send us a detailed report.",
     issueType: "Issue Type",
@@ -993,6 +995,7 @@ export const translations: Record<Language, TranslationContent> = {
     searchProducts: "ምርቶችን ይፈልጉ...",
     searchRequests: "ጥያቄዎችን ይፈልጉ...",
     noResults: "ምንም ውጤት አልተገኘም",
+    addStaff: "ሰራተኛ ያክሉ",
     reportIssue: "ችግር ሪፖርት ያድርጉ",
     reportIssueDesc: "ችግር አጋጥሞታል? ዝርዝር ሪፖርት ይላኩልን።",
     issueType: "የችግር አይነት",
@@ -1335,6 +1338,7 @@ export const translations: Record<Language, TranslationContent> = {
     searchProducts: "Oomishaalee barbaaduu...",
     searchRequests: "Gaaffiiwwan barbaaduu...",
     noResults: "Bu'aan hin argamne",
+    addStaff: "Hojjetaa dabali",
     reportIssue: "Rakkkoo Gabaasi",
     reportIssueDesc: "Rakkkoon isin mudateeraa? Gabaasa bal'aa nuuf ergite.",
     issueType: "Gosa Rakkkoo",

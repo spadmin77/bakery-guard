@@ -1,3 +1,4 @@
+import { ActionPanel } from "../components/ui/ActionPanel";
 import { squarePhoto } from "../lib/photo";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -180,9 +181,8 @@ export const Settings: React.FC = () => {
           </div>
         </section>
         {import.meta.env.VITE_SUPPORT_EMAIL && (
-          <details className="panel">
-            <summary>{t("reportIssue")}</summary>
-            <div className="grid gap-4 mt-4">
+          <ActionPanel icon="bug_report" label={t("reportIssue")}>
+            <div className="grid gap-4">
               <select
                 aria-label={t("issueType")}
                 value={reportType}
@@ -208,11 +208,11 @@ export const Settings: React.FC = () => {
                 {t("sendReport")}
               </button>
             </div>
-          </details>
+          </ActionPanel>
         )}
-        <section className="panel setting-line">
+        <section className="panel setting-line settings-business">
           <div>
-            <h2>{t("bakeryGuard")}</h2>
+            <h2>{import.meta.env.VITE_BUSINESS_NAME}</h2>
             <p>
               {import.meta.env.VITE_TIME_ZONE} · {t("etb")}
             </p>

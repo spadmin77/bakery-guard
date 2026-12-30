@@ -143,7 +143,10 @@ try {
         .toBe(1);
       await expect(page.locator(".remove-photo").first()).toBeVisible();
     }
-    for (const width of [1366, 768, 390, 320]) {
+    const widths = ["targets", "settings", "staff"].includes(path)
+      ? [1600, 1366, 960, 959, 768, 390, 320]
+      : [1366, 768, 390, 320];
+    for (const width of widths) {
       await page.setViewportSize({ width, height: 850 });
       await page.evaluate(() => document.fonts.ready);
       await expect(page.locator(".page-bar h1")).toBeVisible();
@@ -164,6 +167,33 @@ try {
       );
       await expect(page.locator(".dock .active")).toHaveCount(1);
       await expect(page.locator(".rail:visible, .dock:visible")).toHaveCount(1);
+      if (path === "targets") {
+        const product = page.locator("#target-product");
+        await product.focus();
+        await product.selectOption({ index: 1 });
+        await expect(product).toBeFocused();
+        await expect(
+          page.locator(width >= 960 ? ".rail" : ".dock"),
+        ).toBeVisible();
+      }
+      if (path === "staff" || path === "settings") {
+        const action = page.getByRole("button", {
+          name: path === "staff" ? "Add staff" : "Report Issue",
+          exact: true,
+        });
+        await action.click();
+        await expect(action).toHaveAttribute("aria-expanded", "true");
+        await expect(
+          page.locator(path === "staff" ? "[name=password]" : "textarea"),
+        ).toBeVisible();
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth - innerWidth,
+          ),
+        ).toBeLessThanOrEqual(1);
+        await action.click();
+        await expect(action).toHaveAttribute("aria-expanded", "false");
+      }
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - innerWidth,
       );

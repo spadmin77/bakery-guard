@@ -1,3 +1,4 @@
+import { ActionPanel } from "../../components/ui/ActionPanel";
 import { useState } from "react";
 import { PageHeader } from "../../components/PageHeader";
 import { api } from "../../lib/api";
@@ -32,10 +33,9 @@ export function Staff() {
     <div>
       <PageHeader title={t("staff")} />
       <main className="staff-list">
-        <details className="p-4 border rounded-xl">
-          <summary className="cursor-pointer font-bold">Add staff</summary>
+        <ActionPanel icon="person_add" label={t("addStaff")}>
           <form
-            className="space-y-3 mt-4"
+            className="staff-form"
             onSubmit={async (e) => {
               e.preventDefault();
               if (saving) return;
@@ -102,10 +102,10 @@ export function Staff() {
               {saving ? "Creating…" : "Create account"}
             </button>
           </form>
-        </details>
+        </ActionPanel>
         {staff?.map((s) => (
-          <section key={s.id} className="border-b py-4 space-y-3">
-            <div className="flex justify-between">
+          <section key={s.id} className="staff-member">
+            <div className="staff-name">
               <strong>{s.name}</strong>
               <span>
                 {s.role}{" "}
@@ -114,17 +114,11 @@ export function Staff() {
               </span>
             </div>
             {s.role !== "Owner" && (
-              <div className="flex gap-4">
-                <button
-                  className="border rounded-lg p-2"
-                  onClick={() => edit(s, false)}
-                >
+              <div className="staff-actions">
+                <button className="secondary" onClick={() => edit(s, false)}>
                   Rename
                 </button>
-                <button
-                  className="border rounded-lg p-2"
-                  onClick={() => edit(s, true)}
-                >
+                <button className="secondary" onClick={() => edit(s, true)}>
                   {s.active ? "Suspend" : "Reactivate"}
                 </button>
               </div>

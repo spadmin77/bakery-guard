@@ -10,7 +10,7 @@
   --rust: #98491f;
   --peach: #fff1da;
   --gutter: clamp(10px, 1.2vw, 16px);
-  --rail: 196px;
+  --rail: clamp(196px, 15vw, 228px);
   --radius: 11px;
   --card-pad: 10px 12px;
   --gap: 8px;
@@ -598,7 +598,6 @@ html.dark :is(button.bg-primary, .bg-primary.text-white) .text-primary {
 .settings-list {
   display: grid;
   gap: var(--gap);
-  max-width: 820px !important;
 }
 .staff-list input,
 .staff-list select,
@@ -831,10 +830,10 @@ html.dark :is(button.bg-primary, .bg-primary.text-white) .text-primary {
   .chat-compose {
     bottom: calc(78px + env(safe-area-inset-bottom));
   }
-  body:has(:is(input, textarea, select):focus) .dock {
+  body:has(:is(input:not([type="date"], [type="file"], [type="checkbox"], [type="radio"]), textarea):focus) .dock {
     display: none;
   }
-  body:has(:is(input, textarea, select):focus) .chat-compose {
+  body:has(:is(input:not([type="date"], [type="file"], [type="checkbox"], [type="radio"]), textarea):focus) .chat-compose {
     bottom: 0;
   }
 }
@@ -1329,4 +1328,80 @@ body,
   .dock { padding-block: 3px max(3px,env(safe-area-inset-bottom)); }
   .dock :is(button,a) { gap: 2px; }
   .login-form { padding: 16px; }
+}
+
+/* Actions open in place so unfinished forms survive a collapse. */
+.action-panel > .action {
+  min-height: 40px;
+  padding-inline: 15px 10px;
+  border: 1px solid #104433;
+  border-radius: 9px;
+  box-shadow: 0 1px 2px #132c2220;
+}
+.action-panel > .action span:last-child { margin-left: 5px; }
+.action-panel > .action[aria-expanded="true"] { background: #104433; }
+.action-panel > .panel { margin-top: var(--gap); }
+.action-panel > .panel[hidden] { display: none; }
+.staff-form {
+  display: grid;
+  gap: 12px;
+  align-items: end;
+}
+.staff-form label { font-weight: 600; }
+.staff-form :is(input,select) { margin-top: 4px; font-weight: 400; }
+.staff-form p, .staff-name span, .settings-business p { color: var(--muted); font-size: 13px; }
+.staff-member, .staff-actions, .target-empty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.staff-member { justify-content: space-between; }
+.staff-name { display: grid; gap: 3px; min-width: 0; }
+.staff-name strong { font-size: 15px; }
+.staff-actions button:last-child { color: var(--rust); }
+.target-layout > *, .target-layout form, .settings-list > * { min-width: 0; }
+.target-empty { color: var(--muted); min-height: 64px; }
+.target-empty span { color: var(--pine); background: var(--tint); padding: 7px; border-radius: 9px; }
+.target-layout form label { display: block; }
+#target-product { appearance: auto; text-overflow: ellipsis; }
+.settings-business img { width: 42px; height: 42px; }
+@media (min-width: 720px) {
+  .staff-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .staff-form button { justify-self: end; }
+  .staff-form p { align-self: center; }
+  .staff-member { display: grid; grid-template-columns: minmax(0, 1fr) 210px; }
+  .staff-actions { justify-content: flex-end; }
+  .staff-name { grid-template-columns: minmax(180px, 1fr) 1fr; align-items: center; gap: 16px; }
+}
+@media (max-width: 719px) {
+  .action-panel > .action { width: 100%; min-height: 44px; }
+  .staff-actions { width: 100%; }
+  .staff-actions button { flex: 1; }
+}
+@media (min-width: 960px) {
+  .rail .brand { min-height: 52px; border-bottom: 1px solid var(--edge); }
+  .rail nav { padding-block: 10px; }
+  .rail nav a { gap: 11px; margin-bottom: 2px; border-radius: 8px; }
+  .rail nav .active { background: #185d47; color: white; }
+  .rail-tools { padding-top: 10px; margin-top: 10px; }
+  .page-bar {
+    min-height: 52px;
+    padding-inline: max(var(--gutter), calc((100% - 1376px) / 2 + var(--gutter)));
+  }
+  .main-content main { padding-block: 14px; }
+  .main-content .grid.target-layout { grid-template-columns: minmax(265px, 30%) minmax(0, 1fr); gap: 16px; }
+  .target-layout > div { grid-column: auto; }
+  .settings-list { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; gap: 12px; }
+  .settings-list > section:first-child { grid-area: 1 / 1; align-self: stretch; }
+  .settings-list > section:nth-child(2) { grid-area: 1 / 2; }
+  .settings-business { grid-area: 2 / 1; }
+  .settings-list .action-panel { grid-area: 2 / 2; }
+  .settings-list .panel, .staff-list .panel { padding: 16px; }
+  .settings-list .setting-line + .setting-line { padding-top: 12px; margin-top: 12px; }
+  .settings-list .setting-line h2 { font-size: 16px; }
+  .settings-list .setting-line p { font-size: 13px; }
+  .settings-list .theme-list button { padding-inline: 12px; }
+  .settings-list textarea { min-height: 100px; }
+  .main-content .action-panel > .action { min-height: 40px; }
 }
