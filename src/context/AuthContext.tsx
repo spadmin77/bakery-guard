@@ -4,13 +4,14 @@ import React, { createContext, useContext, useState, useEffect } from "react";
 import { api, supabase } from "../lib/api";
 import { storage } from "../lib/storage";
 export function identity(user: User) {
-  return user.id + ":" + user.role + ":" + !!user.must_change_password;
+  return user.id + ":" + user.role + ":" + !!user.must_change_password + ":" + (user.page_access ?? []).join(",");
 }
 export type Role = import("../types").UserRole;
 export interface User {
   id: string;
   name: string;
   role: Role;
+  page_access?: string[];
   can_review_batches?: boolean;
   must_change_password?: boolean;
   avatar_url?: string | null;

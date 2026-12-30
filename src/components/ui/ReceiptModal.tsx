@@ -11,12 +11,11 @@ interface ReceiptModalProps {
     id: string;
     date: string;
     product_type?: string;
-    category?: string;
     qty?: number;
     unit_price?: number;
     total: number;
     seller?: string;
-    type: 'sale' | 'expense';
+    type: 'sale';
   } | null;
 }
 
@@ -61,7 +60,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ isOpen, onClose, dat
 
           <div className="py-6 border-y-2 border-dashed border-slate-100 dark:border-slate-800 space-y-4">
             <div className="flex justify-between items-center text-lg font-black">
-              <span className="text-slate-900 dark:text-slate-100">{data.product_type || data.category}</span>
+              <span className="text-slate-900 dark:text-slate-100">{data.product_type}</span>
               <span className="text-primary">{t('etb')} {(data.total || 0).toLocaleString()}</span>
             </div>
             {data.qty && (

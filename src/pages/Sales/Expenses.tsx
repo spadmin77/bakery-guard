@@ -2,12 +2,11 @@ import {displayDate} from '../../lib/business'
 import {PageHeader} from '../../components/PageHeader'
 import {businessDate} from '../../lib/business'
 import React, { useState, useEffect } from 'react';
-import { vibrateConfirm, vibrateShort } from '../../lib/haptics';
+import { vibrateConfirm } from '../../lib/haptics';
 import { useAuth } from '../../context/AuthContext';
 import { storage } from '../../lib/storage';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useRealtime } from '../../hooks/useRealtime';
-import { ReceiptModal } from '../../components/ui/ReceiptModal';
 
 interface Expense {
   id: string;
@@ -28,7 +27,6 @@ export const Expenses: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [history, setHistory] = useState<Expense[]>([]);
-  const [activeReceipt, setActiveReceipt] = useState<any>(null);
   const [isLocked, setIsLocked] = useState(false);
 
   const categories = [
@@ -81,14 +79,6 @@ export const Expenses: React.FC = () => {
       // Use storage.add for atomic & optimistic updates
       await storage.add('expenses_records', newExpense);
 
-      // SHOW RECEIPT
-      setActiveReceipt({
-        ...newExpense,
-        total: newExpense.amount, // Ensure total is passed
-        type: 'expense',
-        description: desc
-      });
-
       setAmount('');
       setCategory('');
       setDesc('');
@@ -112,28 +102,13 @@ export const Expenses: React.FC = () => {
         <div className="relative">
           <form onSubmit={handleSubmit} className="glass rounded-[2rem] p-6 md:p-8 premium-shadow space-y-6 border border-slate-200/50 dark:border-slate-800/50">
 
-            {/* Category */}
-            <div className="space-y-4">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2 px-1">
-                <span className="material-symbols-outlined text-[16px]">sell</span> {t('category')}
-              </label>
-              <div className="flex flex-wrap gap-3">
-                {categories.map(cat => (
-                  <button
-                    key={cat.value}
-                    type="button"
-                    onClick={() => { setCategory(cat.value); vibrateShort(); }}
-                    className={`px-5 py-3 rounded-xl font-bold text-[13px] flex items-center gap-2.5 transition-all outline-none border-2 active:scale-95 ${
-                      category === cat.value
-                        ? 'bg-primary border-primary text-white shadow-md'
-                        : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700'
-                    }`}
-                  >
-                    <span className="material-symbols-outlined text-[18px]">{cat.icon}</span>
-                    <span className="text-sm">{cat.label}</span>
-                  </button>
-                ))}
-              </div>
+            <div className="space-y-2">
+              <label htmlFor="expense-category" className="text-xs font-bold uppercase">{t('category')}</label>
+              <select id="expense-category" required value={category} onChange={e => setCategory(e.target.value)}
+                className="w-full rounded-xl border p-3 bg-white dark:bg-slate-800">
+                <option disabled hidden value="">{t('selectCategory')}</option>
+                {categories.map(cat => <option key={cat.value} value={cat.value}>{cat.label}</option>)}
+              </select>
             </div>
 
             {/* Amount */}
@@ -209,8 +184,7 @@ export const Expenses: React.FC = () => {
                 const cat = categories.find(c => c.value === exp.category);
                 return (
                   <div key={exp.id}
-                    className="glass rounded-[1rem] p-4 premium-shadow flex items-center gap-4 hover:border-primary/30 transition-colors duration-300 cursor-pointer border border-transparent"
-                    onClick={() => { vibrateShort(); setActiveReceipt({...exp, type: 'expense', total: exp.amount}); }}
+                    className="glass rounded-[1rem] p-4 premium-shadow flex items-center gap-4 border border-transparent"
                   >
                     <div className="w-10 h-10 rounded-full flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 shrink-0">
                       <span className="material-symbols-outlined text-[18px]">{cat?.icon || 'receipt_long'}</span>
@@ -236,11 +210,6 @@ export const Expenses: React.FC = () => {
         )}
       </main>
 
-      <ReceiptModal
-        isOpen={!!activeReceipt}
-        onClose={() => setActiveReceipt(null)}
-        data={activeReceipt}
-      />
     </div>
   );
 };

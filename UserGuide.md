@@ -28,7 +28,7 @@ Use the language control to choose English, Amharic or Afaan Oromoo. Settings in
 
 ## Role permissions matrix
 
-The owner assigns a role when creating a staff account. A person should use their own account so the bakery can identify who recorded each transaction.
+These are role defaults. In **Staff → Page access**, the owner can check or uncheck pages for each employee. Changes save immediately. Refresh the employee’s screen if needed. Home and Settings stay available.
 
 | Action | Owner | Manager | Baker | Salesperson |
 | --- | :---: | :---: | :---: | :---: |
@@ -56,6 +56,10 @@ The owner assigns a role when creating a staff account. A person should use thei
 4. Use **Rename** for a display name correction. Use **Suspend** when access should stop and **Reactivate** when appropriate. Renaming does not change the login identifier.
 
 ## Set up products and supplies
+
+### Choose access carefully
+
+Grant only the tools each person needs. Checkout allows sales, Expenses allows spending entries and Targets allows editing targets. Financials includes the petty cash ledger. Removing a page blocks that screen and its dedicated actions. Shared data may still appear in authorized dashboards, reports and workflows. Product editing, order stages and manager batch review still depend on role or separate permissions.
 
 ### Make the bakery recognizable
 
@@ -124,7 +128,7 @@ Custom orders are made separately. Completion records the full sale without cons
 
 ### Record waste
 
-Open **Waste**, select the finished product and enter the quantity. Choose Leftover, Spoilage, Damaged or Rejected, add a reason and submit. Check the history and remaining stock.
+Open **Waste → Add waste**, select the finished product and enter the quantity. Choose Leftover, Spoilage, Damaged or Rejected, add a reason and submit. Check the history and remaining stock.
 
 Waste removes approved units. A batch declined before approval never entered stock, so do not record it again as waste. The report’s estimated retail value of waste is separate from expenses.
 
@@ -132,8 +136,8 @@ Waste removes approved units. A batch declined before approval never entered sto
 
 ### Expenses and petty cash
 
-- **Expenses** — Choose the category, enter the amount and a description, then save and verify the history. Enter the currency amount, not the quantity of supplies purchased.
-- **Financials** — Owners and managers can review sales, spending and the petty cash ledger. Only the owner can add or spend petty cash. Include a description for each entry.
+- **Expenses** — Choose a category from the dropdown. Enter the amount and an optional description. Save and check History. Expenses do not generate sales receipts.
+- **Financials** — Staff with Financials access can review sales, spending and the petty cash ledger. Only the owner can add or spend petty cash. Include a description for each entry.
 - Record a cost once. Inventory purchases do not create expenses automatically. A petty cash outflow already counts as spending.
 
 ### Closing checklist

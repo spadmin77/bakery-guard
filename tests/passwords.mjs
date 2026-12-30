@@ -15,6 +15,7 @@ await db.exec(
 );
 await db.exec(readFileSync("supabase/migrations/20270101000100_manager.sql", "utf8"));
 await db.exec(readFileSync("supabase/migrations/20270102000100_batch_permissions.sql", "utf8"));
+await db.exec(readFileSync("supabase/migrations/20270103000100_page_access.sql", "utf8"));
 const owner = "owner@example.invalid",
   staff = "251912345678@phone.invalid";
 const ownerPassword = crypto.randomUUID();
@@ -119,6 +120,19 @@ try {
   await admin.goto(origin + "/staff");
   const toggle = admin.getByRole("switch", {name:/New manager/});
   await expect(toggle).toBeChecked();
+  async function setPage(name, label, enable) {
+    const card = admin.locator(".staff-member").filter({hasText:name});
+    const access = card.locator(".page-access");
+    if (!(await access.evaluate(el=>el.open))) await access.locator("summary").click();
+    const box = access.getByRole("checkbox",{name:name+" · "+label, exact:true});
+    await expect(box).toBeChecked({checked: !enable});
+    await box.click();
+    await expect(box).toBeChecked({checked: enable});
+    await expect(box).toBeEnabled();
+  }
+  await setPage("Email baker","Expenses",true);
+  await setPage("Sales clerk","Expenses",false);
+  await setPage("Sales clerk","Stock",false);
   const { id } = await query("select id from auth.users where email=$1", staff);
   await query(
     "insert into product_menu(name,status,base_unit_price) values('Bread','Confirmed',5)",
@@ -225,6 +239,8 @@ try {
   });
   const managerState = await page.context().storageState();
   await asManager();
+  await expect(asManager("select set_page_access(auth.uid(),'staff',true)")).rejects.toThrow(/Owner/);
+  await expect(asManager("update profiles set page_access='{}' where id=auth.uid()")).rejects.toThrow(/permission denied/);
   await expect(asManager("insert into petty_cash(type,amount) values('In',5)")).rejects.toThrow(/row-level security/);
   await expect(asManager("select reverse_sale(gen_random_uuid())")).rejects.toThrow(/Access denied/);
   await expect(asManager("select prepare_staff('test@example.invalid','Test','Manager')")).rejects.toThrow(/Owner/);
@@ -244,6 +260,28 @@ try {
     await page.waitForURL(origin + "/dashboard");
   }
   await finishSetup("employee@example.invalid");
+  await page.goto(origin+"/expenses");
+  const categories = page.locator("#expense-category");
+  await expect(categories.locator("option")).toHaveCount(6);
+  await categories.selectOption("transport");
+  await page.locator("form input[type=number]").fill("12");
+  await page.locator("form button[type=submit]").click();
+  await page.locator("h4").filter({hasText:/transport/i}).click();
+  await expect(page.locator(".receipt-logo")).toHaveCount(0);
+  expect((await query("select category from expenses")).category).toBe("transport");
+  await page.goto(origin+"/waste");
+  const form = page.locator("#waste-entry");
+  await expect(form).toBeHidden();
+  await click("Add waste");
+  await expect(form).toBeVisible();
+  await expect(page.locator("#waste-category option:checked")).toBeDisabled();
+  await expect(page.locator("#waste-category option:enabled")).toHaveCount(4);
+  await form.locator("select").first().selectOption({index:1});
+  await form.locator("input[type=number]").fill("1");
+  await page.locator("#waste-category").selectOption("Damaged");
+  await form.locator("button[type=submit]").click();
+  await expect(form).toBeHidden();
+  expect((await query("select category from waste_records")).category).toBe("Damaged");
   await page.goto(origin + "/production");
   await page.getByText("Bread", {exact:true}).first().click();
   await page.locator('input[type=number]').fill("5");
@@ -280,6 +318,15 @@ try {
   expect((await asSales("update production_batches set status='Confirmed' where product_type='Bread' returning id")).rows).toHaveLength(0);
   const sellBread = (units) => asSales("select record_stock(gen_random_uuid(),'Bread',"+units+",5,null,null,bakery_private.today())");
   await expect(sellBread(1)).rejects.toThrow(/no rows|insufficient stock/i);
+  await expect(asSales("insert into expenses(category,amount,logged_by) values('transport',5,auth.uid())")).rejects.toThrow(/row-level security/);
+  for (const route of ["expenses","sales/expenses","stock","sales/stock"]) {
+    await page.goto(origin+"/"+route);
+    await expect(page).toHaveURL(origin+"/dashboard");
+  }
+  await expect(page.locator('a[href="/stock"],a[href="/expenses"]')).toHaveCount(0);
+  await setPage("Sales clerk","Stock",true);
+  await page.reload();
+  console.log("Page grants and revocation, expense dropdown without receipt and waste form passed");
   const loaf = page.getByText("Bread",{exact:true});
   for (const path of ["/stock","/cashier"]) {
     await page.goto(origin + path);

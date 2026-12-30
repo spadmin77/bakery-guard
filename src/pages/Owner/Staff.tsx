@@ -1,3 +1,4 @@
+import { canOpen, pages, pageNames, type Page } from "../../lib/pages";
 import { ActionPanel } from "../../components/ui/ActionPanel";
 import { useState } from "react";
 import { PageHeader } from "../../components/PageHeader";
@@ -13,6 +14,16 @@ export function Staff() {
   const staff = useRealtime<Member[]>("staff_members");
   const { t } = useLanguage();
   const [changing, setChanging] = useState(false);
+  async function togglePage(s: Member, page: Page) {
+    setChanging(true);
+    try {
+      await storage.rpc("set_page_access", {member:s.id, page, enabled:!canOpen(s,page)});
+    } catch {
+      alert(t("syncError"));
+    } finally {
+      setChanging(false);
+    }
+  }
   async function toggleReview(s: Member) {
     setChanging(true);
     try {
@@ -165,6 +176,21 @@ export function Staff() {
                   {s.active ? "Suspend" : "Reactivate"}
                 </button>
               </div>
+            )}
+            {s.role !== "Owner" && s.page_access && (
+              <details className="page-access">
+                <summary>{t("pageAccess")}</summary>
+                <div>
+                  {pageNames.map(key => (
+                    <label key={key}>
+                      <input type="checkbox" checked={canOpen(s,key)} disabled={changing}
+                        aria-label={s.name+" · "+t(pages[key][1])}
+                        onChange={() => togglePage(s,key)} />
+                      {t(pages[key][1])}
+                    </label>
+                  ))}
+                </div>
+              </details>
             )}
           </section>
         ))}

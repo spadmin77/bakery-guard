@@ -1,3 +1,4 @@
+import { canOpen } from "../../lib/pages";
 import { canReviewBatches, managesOperations } from "../../types";
 import {PageHeader} from '../../components/PageHeader'
 import {businessDate} from '../../lib/business'
@@ -337,7 +338,7 @@ export const Dashboard: React.FC = () => {
             </h2>
             <div>
  {slowProducts.length===0?<div className="empty-panel"><span className="material-symbols-outlined" aria-hidden>inventory_2</span>{language==='am'?'የክምችት ማስጠንቀቂያ የለም':language==='om'?'Akeekkachiisni kuusaa hin jiru':'No stock alerts'}</div>:slowProducts.map((p,i)=><div className="stock-row" key={i}><strong>{p.name}</strong><span>{p.stock} / {p.threshold} {p.uom||t('units')}</span></div>)}
- <div hidden={!changeRequests.length} className="pt-4">
+ <div hidden={!canOpen(user,'products') || !changeRequests.length} className="pt-4">
  <div className="space-y-4">
                   <div className="flex flex-col sm:flex-row gap-4 items-center justify-between mb-2">
                     <p className="text-xs font-black text-slate-400 uppercase tracking-widest">{t('changeRequests')}</p>
@@ -425,7 +426,7 @@ export const Dashboard: React.FC = () => {
         </div>
 
         {/* Audit Report Section */}
-        <div className="animate-in fade-in duration-700 delay-300">
+        {canOpen(user,'financials') && <div className="animate-in fade-in duration-700 delay-300">
            <div className="periods">
               {(['day', 'week', 'month', 'year'] as const).map(p => (
                 <button
@@ -455,7 +456,7 @@ export const Dashboard: React.FC = () => {
              onDeleteSale={user?.role === 'Owner' ? handleDeleteSale : undefined}
              onDeleteProduction={user?.role === 'Owner' ? handleDeleteProduction : undefined}
            />
-        </div>
+        </div>}
       </main>
     </div>
   );

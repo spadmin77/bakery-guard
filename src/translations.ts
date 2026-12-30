@@ -180,6 +180,8 @@ export interface TranslationContent {
   showFullBreakdown: string;
   clickToExpand: string;
   waste: string;
+  addWaste: string;
+  selectCategory: string;
   recordWaste: string;
   productionTargets: string;
   setTarget: string;
@@ -192,6 +194,7 @@ export interface TranslationContent {
   shopClosed: string;
   at: string;
   items: string;
+  pageAccess: string;
   reviewBatches: string;
   pendingApprovals: string;
   noPendingApprovals: string;
@@ -437,6 +440,8 @@ export const translations: Record<Language, TranslationContent> = {
     showFullBreakdown: "Show Full Breakdown",
     clickToExpand: "Click to expand",
     waste: "Waste",
+    addWaste: "Add waste",
+    selectCategory: "Select category",
     recordWaste: "Record waste",
     productionTargets: "Targets",
     setTarget: "Set target",
@@ -449,6 +454,7 @@ export const translations: Record<Language, TranslationContent> = {
     shopClosed: "Shop closed",
     at: "at",
     items: "items",
+    pageAccess: "Page access",
     reviewBatches: "Approve or decline batches",
     pendingApprovals: "Approvals",
     noPendingApprovals: "No pending approvals.",
@@ -692,6 +698,8 @@ export const translations: Record<Language, TranslationContent> = {
     showFullBreakdown: "ሙሉ ዝርዝር አሳይ",
     clickToExpand: "ለማስፋት ይጫኑ",
     waste: "ብክነት",
+    addWaste: "ብክነት ጨምር",
+    selectCategory: "መደብ ይምረጡ",
     recordWaste: "ብክነት መዝግብ",
     productionTargets: "የምርት ግቦች",
     setTarget: "ግብ አስቀምጥ",
@@ -704,6 +712,7 @@ export const translations: Record<Language, TranslationContent> = {
     shopClosed: "ሱቅ ተዘግቷል",
     at: "በ",
     items: "ምርቶች",
+    pageAccess: "የገጽ መዳረሻ",
     reviewBatches: "የምርት ዙሮችን አጽድቅ ወይም ውድቅ አድርግ",
     pendingApprovals: "እንዲረጋገጡ የሚጠብቁ",
     noPendingApprovals: "ምንም የሚረጋገጥ የለም።",
@@ -947,6 +956,8 @@ export const translations: Record<Language, TranslationContent> = {
     showFullBreakdown: "Guutuu Agarsiisi",
     clickToExpand: "Bal'isuuf cuqaasi",
     waste: "Qisaasama",
+    addWaste: "Qisaasama dabali",
+    selectCategory: "Ramaddii filadhu",
     recordWaste: "Qisaasama Galmeessi",
     productionTargets: "Galma",
     setTarget: "Targetii Kaayi",
@@ -959,6 +970,7 @@ export const translations: Record<Language, TranslationContent> = {
     shopClosed: "Shop closed",
     at: "tti",
     items: "Meeshaalee",
+    pageAccess: "Hayyama fuulaa",
     reviewBatches: "Oomisha mirkaneessi ykn didi",
     pendingApprovals: "Mirkaneessa Eeggachaa",
     noPendingApprovals: "Mirkaneessa Eeggachaa Hin Jiru",

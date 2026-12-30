@@ -1,3 +1,4 @@
+import { canOpen } from "./lib/pages";
 import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
@@ -35,16 +36,16 @@ const getRoleHome = () => {
 // RBAC Route wrapper
 const RoleRoute = ({
   element,
-  allowedRoles,
+  page,
 }: {
   element: React.ReactNode;
-  allowedRoles: string[];
+  page: string;
 }) => {
   const { user, isLoading } = useAuth();
   if (isLoading) return null;
   if (!user) return <Navigate to="/login" replace />;
   // If user is not allowed on this route, send them to their own home page
-  if (!allowedRoles.includes(user.role) && user.role !== "Owner") {
+  if (!canOpen(user, page)) {
     return <Navigate to={getRoleHome()} replace />;
   }
   return <>{element}</>;
@@ -107,7 +108,7 @@ export const App: React.FC = () => {
                     path="dashboard"
                     element={
                       <RoleRoute
-                        allowedRoles={["Owner", "Baker", "Salesperson", "Manager"]}
+                        page="dashboard"
                         element={<DashboardWrapper />}
                       />
                     }
@@ -116,7 +117,7 @@ export const App: React.FC = () => {
                     path="financials"
                     element={
                       <RoleRoute
-                        allowedRoles={["Owner", "Manager"]}
+                        page="financials"
                         element={<Financials />}
                       />
                     }
@@ -125,7 +126,7 @@ export const App: React.FC = () => {
                     path="products"
                     element={
                       <RoleRoute
-                        allowedRoles={["Owner", "Baker", "Manager"]}
+                        page="products"
                         element={<Products />}
                       />
                     }
@@ -134,7 +135,7 @@ export const App: React.FC = () => {
                     path="inventory"
                     element={
                       <RoleRoute
-                        allowedRoles={["Owner", "Baker", "Manager"]}
+                        page="inventory"
                         element={<Store />}
                       />
                     }
@@ -142,14 +143,14 @@ export const App: React.FC = () => {
                   <Route
                     path="staff"
                     element={
-                      <RoleRoute allowedRoles={["Owner"]} element={<Staff />} />
+                      <RoleRoute page="staff" element={<Staff />} />
                     }
                   />
                   <Route
                     path="targets"
                     element={
                       <RoleRoute
-                        allowedRoles={["Owner", "Manager"]}
+                        page="targets"
                         element={<ProductionTargets />}
                       />
                     }
@@ -160,7 +161,7 @@ export const App: React.FC = () => {
                     path="cashier"
                     element={
                       <RoleRoute
-                        allowedRoles={["Salesperson", "Manager"]}
+                        page="cashier"
                         element={<CashFlow />}
                       />
                     }
@@ -173,7 +174,7 @@ export const App: React.FC = () => {
                     path="production"
                     element={
                       <RoleRoute
-                        allowedRoles={["Baker", "Manager"]}
+                        page="production"
                         element={<Production />}
                       />
                     }
@@ -182,7 +183,7 @@ export const App: React.FC = () => {
                     path="orders"
                     element={
                       <RoleRoute
-                        allowedRoles={["Owner", "Salesperson", "Baker", "Manager"]}
+                        page="orders"
                         element={<PendingOrders />}
                       />
                     }
@@ -191,7 +192,7 @@ export const App: React.FC = () => {
                     path="waste"
                     element={
                       <RoleRoute
-                        allowedRoles={["Owner", "Baker", "Salesperson", "Manager"]}
+                        page="waste"
                         element={<Waste />}
                       />
                     }
@@ -200,7 +201,7 @@ export const App: React.FC = () => {
                     path="expenses"
                     element={
                       <RoleRoute
-                        allowedRoles={["Salesperson", "Manager"]}
+                        page="expenses"
                         element={<Expenses />}
                       />
                     }
@@ -213,12 +214,12 @@ export const App: React.FC = () => {
                     path="sales/stock"
                     element={<Navigate to="/stock" replace />}
                   />
-                  <Route path="stock" element={<ProductionList />} />
+                  <Route path="stock" element={<RoleRoute page="stock" element={<ProductionList />} />} />
                   <Route
                     path="settings"
                     element={
                       <RoleRoute
-                        allowedRoles={["Owner", "Baker", "Salesperson", "Manager"]}
+                        page="settings"
                         element={<Settings />}
                       />
                     }
@@ -227,7 +228,7 @@ export const App: React.FC = () => {
                     path="dailyhub"
                     element={
                       <RoleRoute
-                        allowedRoles={["Owner", "Baker", "Salesperson", "Manager"]}
+                        page="dailyhub"
                         element={<DailyHub />}
                       />
                     }

@@ -38,6 +38,7 @@ export const Waste: React.FC = () => {
 
   const [selectedProductId, setSelectedProductId] = useState('');
   const [wasteQty, setWasteQty] = useState('');
+  const [adding, setAdding] = useState(false);
   const [category, setCategory] = useState('');
   const [reason, setReason] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
@@ -82,6 +83,8 @@ export const Waste: React.FC = () => {
       setWasteQty('');
       setCategory('');
       setReason('');
+      setSearchQuery('');
+      setAdding(false);
       alert(t('saveSuccessful') || 'Recorded successfully');
     } catch (e: any) {
       console.error('Waste recording failed:', e);
@@ -93,10 +96,15 @@ export const Waste: React.FC = () => {
 
   return (
     <div className="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen pb-24 font-manrope">
-      <PageHeader title={t('waste')}></PageHeader>
+      <PageHeader title={t('waste')}>
+        <button type="button" className="action" aria-expanded={adding} aria-controls="waste-entry" onClick={() => setAdding(!adding)}>
+          <span className="material-symbols-outlined" aria-hidden>{adding ? 'close' : 'add'}</span>
+          {adding ? t('cancel') : t('addWaste')}
+        </button>
+      </PageHeader>
 
       <main className="w-full max-w-7xl mx-auto px-4 md:px-8 space-y-8">
-        <form onSubmit={handleRecordWaste} className="glass rounded-3xl p-6 md:p-8 premium-shadow border-t-4 border-t-red-500 space-y-5">
+        <form id="waste-entry" hidden={!adding} onSubmit={handleRecordWaste} className="glass rounded-3xl p-6 md:p-8 premium-shadow border-t-4 border-t-red-500 space-y-5">
           <h2 className="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-6">{t('recordWaste')}</h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -151,14 +159,14 @@ export const Waste: React.FC = () => {
             </div>
 
             <div className="space-y-2 relative">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('wasteCategory')}</label>
+              <label htmlFor="waste-category" className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('wasteCategory')}</label>
               <select
-                value={category}
+                id="waste-category" value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:border-red-500 focus:outline-none transition-colors appearance-none"
                 required
               >
-                <option value="">{t('wasteCategory')}</option>
+                <option value="" disabled hidden>{t('selectCategory')}</option>
                 <option value="Leftover">{t('leftover')}</option>
                 <option value="Spoilage">{t('spoilage')}</option>
                 <option value="Damaged">{t('damaged')}</option>

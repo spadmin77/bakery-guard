@@ -1,3 +1,4 @@
+import { canOpen } from "../lib/pages";
 import { canReviewBatches, managesOperations } from "../types";
 import { getLogo } from "../lib/branding";
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
@@ -118,7 +119,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     const processedIds = processedIdsRef.current;
 
     // --- A. Ready Orders (Sales/Owner) ---
-    if (user.role === 'Salesperson' || managesOperations(user.role)) {
+    if (canOpen(user,'orders') && (user.role === 'Salesperson' || managesOperations(user.role))) {
       orders.filter(o => o.status === 'Ready').forEach(o => {
         const alertId = `ready-${o.id}`;
         if (!processedIds.has(alertId)) {
@@ -139,7 +140,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     }
 
     // --- B. New Pending Orders (Baker / Owner) ---
-    if (user.role === 'Baker' || managesOperations(user.role)) {
+    if (canOpen(user,'orders') && (user.role === 'Baker' || managesOperations(user.role))) {
       orders.filter(o => (o.status === 'Received' || o.status === 'Pending Approval') && o.created_by !== user.id).forEach(o => {
         const alertId = `neworder-${o.id}`;
         if (!processedIds.has(alertId)) {
@@ -160,7 +161,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     }
 
     // --- C. DailyHub Messages (All) ---
-    messages.forEach(m => {
+    if (canOpen(user,'dailyhub')) messages.forEach(m => {
       const alertId = `msg-${m.id}`;
       // Don't notify for our own messages
       if (m.sender_id !== user.id && !processedIds.has(alertId)) {
@@ -191,7 +192,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
             message: `${b.product_type} (${b.qty} units) started by Baker`,
             timestamp: b.created_at,
             read: false,
-            link: '/production'
+            link: '/dashboard'
           });
           processedIds.add(alertId);
           saveProcessedIds();
@@ -201,7 +202,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     }
 
     // --- E. New Waste Records (Owner) ---
-    if (managesOperations(user.role)) {
+    if (canOpen(user,'waste') && managesOperations(user.role)) {
       waste.forEach(w => {
         const alertId = `waste-${w.id}`;
         if (w.recorded_by !== user.id && !processedIds.has(alertId)) {
@@ -222,7 +223,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     }
 
     // --- F. Low Stock Alerts (Owner/Sales) ---
-    if (managesOperations(user.role) || user.role === 'Salesperson') {
+    if (canOpen(user,'stock') && (managesOperations(user.role) || user.role === 'Salesperson')) {
        const stockMap: Record<string, number> = {};
        confirmedProduction.forEach(b => {
          stockMap[b.product_type] = (stockMap[b.product_type] || 0) + b.qty;

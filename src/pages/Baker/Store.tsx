@@ -1,3 +1,4 @@
+import { canOpen } from "../../lib/pages";
 import { managesOperations } from "../../types";
 import { PageHeader } from "../../components/PageHeader";
 import React, { useState } from "react";
@@ -146,9 +147,9 @@ export const Store: React.FC = () => {
               .reduce((sum, i) => sum + i.qty * i.price, 0)
               .toLocaleString(undefined, { maximumFractionDigits: 2 })}
           </strong>
-          <Link className="secondary" to="/stock">
+          {canOpen(user, "stock") && <Link className="secondary" to="/stock">
             {t("stock")} →
-          </Link>
+          </Link>}
         </div>
         <div className="space-y-6">
           <div className="relative group">

@@ -1,3 +1,4 @@
+import { canOpen, pages, pageNames, type Page } from "../lib/pages";
 import { BusinessLogo } from "./BusinessLogo";
 import { preloadPage } from "../pages";
 import { useRef, useEffect } from "react";
@@ -14,40 +15,16 @@ export function Sidebar() {
     window.scrollTo(0, 0);
   }, [location.pathname]);
   if (!user) return null;
-  const owner = user.role === "Owner",
-    operator = owner || user.role === "Manager",
-    baker = user.role === "Baker";
-  const home = ["dashboard", "grid_view", t("dashboard")];
-  const orders = ["orders", "shopping_bag", t("orders")];
-  const waste = ["waste", "delete_sweep", t("waste")];
-  const stock = ["stock", "inventory_2", t("stock")];
-  const catalog = ["products", "bakery_dining", t("products")];
-  const primary = operator
-    ? [
-        home,
-        orders,
-        catalog,
-        ["targets", "track_changes", t("productionTargets")],
-      ]
-    : baker
-      ? [home, ["production", "bakery_dining", t("production")], orders, waste]
-      : [home, ["cashier", "point_of_sale", t("pointOfSale")], orders, stock];
-  const secondary = operator
-    ? [
-        ["inventory", "storefront", t("inventory")],
-        stock,
-        ["production", "oven", t("production")],
-        ["cashier", "point_of_sale", t("pointOfSale")],
-        ["expenses", "payments", t("expenses")],
-        waste,
-        ["financials", "receipt_long", t("financials")],
-        ...(owner ? [["staff", "group", t("staff")]] : []),
-      ]
-    : baker
-      ? [catalog, ["inventory", "storefront", t("inventory")], stock]
-      : [waste, ["expenses", "receipt_long", t("expenses")]];
+  const preferred: Page[] = user.role === "Baker" ? ["production","orders","waste","products","inventory","stock"]
+    : user.role === "Salesperson" ? ["cashier","orders","stock","waste","expenses"] : [];
+  const item = (key: Page) => [key, pages[key][0], t(pages[key][1])];
+  const items = [...new Set([...preferred, ...pageNames])]
+    .filter(key => key !== "dailyhub" && canOpen(user,key)).map(item);
+  const primary = [["dashboard","grid_view",t("dashboard")], ...items.slice(0,3)];
+  const secondary = items.slice(3);
+  if (canOpen(user,"staff")) secondary.push(["staff","group",t("staff")]);
   const tools = [
-    ["dailyhub", "forum", t("dailyHub")],
+    ...(canOpen(user,"dailyhub") ? [item("dailyhub")] : []),
     ["settings", "settings", t("settings")],
   ];
   const more =
@@ -111,7 +88,7 @@ export function Sidebar() {
           {exit}
         </div>
       </aside>
-      <nav className="dock">
+      <nav className="dock" style={{gridTemplateColumns: "repeat("+(primary.length+1)+",minmax(0,1fr))"}}>
         {primary.map(([path, icon, label]) =>
           link([path, icon, compact(path, label)]),
         )}

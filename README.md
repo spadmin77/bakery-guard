@@ -16,7 +16,7 @@ Bakery Guard tracks ingredients, production, approved stock, sales and custom or
 
 A baker submits a batch with optional material quantities. The owner or a manager with review permission approves it. Approval consumes supplies and releases finished stock together. The salesperson sees only approved units with a positive balance. Direct sales and waste reduce those units. Custom orders are handled separately.
 
-The owner can disable review per manager in Staff. Managers can view financial reports and lock or reopen the current day. Staff administration, business branding, petty cash entries and reversals remain owner-only.
+Under **Staff → Page access**, the owner can grant or remove individual pages for each employee. The role matrix shows defaults. The owner can disable batch review separately per manager. By default, managers can view financial reports and lock or reopen the current day. Staff administration, business branding, petty cash entries and reversals remain owner-only.
 
 ## Build and host
 

@@ -24,6 +24,7 @@ const functions = {
     "op product units expected_price category_name note business_day",
   reverse_sale: "sale_id",
   advance_order: "order_key previous business_day",
+  set_page_access: "member page enabled",
   set_batch_permission: "member enabled",
   manage_staff: "member display_name enabled",
   approve_change: "request_id",
