@@ -16,7 +16,13 @@ Bakery Guard tracks ingredients, production, approved stock, sales and custom or
 
 A baker submits a batch with optional material quantities. The owner or a manager with review permission approves it. Approval consumes supplies and releases finished stock together. The salesperson sees only approved units with a positive balance. Direct sales and waste reduce those units. Custom orders are handled separately.
 
-Under **Staff → Page access**, the owner can grant or remove individual pages for each employee. The role matrix shows defaults. The owner can disable batch review separately per manager. By default, managers can view financial reports and lock or reopen the current day. Staff administration, business branding, petty cash entries and reversals remain owner-only.
+Under **Permissions**, the owner can grant or remove individual pages for each employee. The role matrix shows defaults. The owner can disable batch review separately per manager on that page. By default, managers can view financial reports and lock or reopen the current day. Staff administration, business branding, petty cash entries and reversals remain owner-only.
+
+## Offline use and reports
+
+Open the deployed HTTPS app and the required screens online before going offline. Cached data and pending entries stay in IndexedDB on the device. When the app reconnects with the same account it retries pending entries in order. A rejected entry stays visible for reconciliation. Do not clear site storage while work is pending. See [offline instructions](UserGuide.md#working-offline).
+
+The owner can update the public business name and logo in Settings. Checkout stores a seller name with each sale. Direct issue reports require a separate [Supabase Edge Function and Resend setup](ACCOUNT-SETUP.md#6-set-up-direct-email-reports).
 
 ## Build and host
 

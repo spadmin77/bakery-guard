@@ -192,7 +192,7 @@ export const Production: React.FC = () => {
               </span>
               <input
                 type="text"
-                placeholder={t("searchProducts")}
+                aria-label={t('searchProducts')} placeholder={t("searchProducts")}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-12 pr-12 py-3 bg-white/70 dark:bg-slate-800/70 backdrop-blur-xl border-2 border-slate-200/50 dark:border-slate-700/50 rounded-2xl text-slate-900 dark:text-slate-100 font-bold placeholder:text-slate-400 placeholder:font-medium focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all shadow-sm group-hover:shadow-md"
@@ -350,7 +350,7 @@ export const Production: React.FC = () => {
                           <input
                             autoFocus
                             type="number"
-                            inputMode="numeric"
+                            aria-label={t("qty")} min={1} step={1} inputMode="numeric"
                             value={qty}
                             onChange={(e) => {
                               if (e.target.value.length <= 4)

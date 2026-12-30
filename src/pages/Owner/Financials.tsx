@@ -193,10 +193,10 @@ export const Financials: React.FC = () => {
 
             <form onSubmit={handleAddPetty} className="space-y-6">
               <div>
-                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">{t('price')}</label>
+                <label htmlFor="financials-pettyAmount" className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">{t('price')}</label>
                 <div className="relative">
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">{t('etb')}</span>
-                  <input
+                  <input id="financials-pettyAmount"
                     type="number"
                     value={pettyAmount}
                     onChange={(e) => setPettyAmount(e.target.value)}
@@ -209,8 +209,8 @@ export const Financials: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">{t('description')}</label>
-                <input
+                <label htmlFor="financials-pettyDesc" className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">{t('description')}</label>
+                <input id="financials-pettyDesc"
                   type="text"
                   value={pettyDesc}
                   onChange={(e) => setPettyDesc(e.target.value)}

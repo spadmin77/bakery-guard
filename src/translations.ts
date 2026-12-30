@@ -194,6 +194,7 @@ export interface TranslationContent {
   shopClosed: string;
   at: string;
   items: string;
+  permissions: string;
   pageAccess: string;
   reviewBatches: string;
   pendingApprovals: string;
@@ -454,6 +455,7 @@ export const translations: Record<Language, TranslationContent> = {
     shopClosed: "Shop closed",
     at: "at",
     items: "items",
+    permissions: "Permissions",
     pageAccess: "Page access",
     reviewBatches: "Approve or decline batches",
     pendingApprovals: "Approvals",
@@ -712,6 +714,7 @@ export const translations: Record<Language, TranslationContent> = {
     shopClosed: "ሱቅ ተዘግቷል",
     at: "በ",
     items: "ምርቶች",
+    permissions: "ፈቃዶች",
     pageAccess: "የገጽ መዳረሻ",
     reviewBatches: "የምርት ዙሮችን አጽድቅ ወይም ውድቅ አድርግ",
     pendingApprovals: "እንዲረጋገጡ የሚጠብቁ",
@@ -970,6 +973,7 @@ export const translations: Record<Language, TranslationContent> = {
     shopClosed: "Shop closed",
     at: "tti",
     items: "Meeshaalee",
+    permissions: "Hayyamoota",
     pageAccess: "Hayyama fuulaa",
     reviewBatches: "Oomisha mirkaneessi ykn didi",
     pendingApprovals: "Mirkaneessa Eeggachaa",

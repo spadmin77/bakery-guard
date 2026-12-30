@@ -81,7 +81,7 @@ export function createApp(db, password) {
     if (!installed) return res.json({ logo: null });
     const row = await db.transaction(async (tx) => {
       await tx.exec("set local role anon");
-      return (await tx.query("select logo from business_branding")).rows[0];
+      return (await tx.query("select * from business_branding")).rows[0];
     });
     res.json(row);
   });
@@ -92,9 +92,7 @@ export function createApp(db, password) {
       await tx.exec("set local role authenticated");
       await tx.query("select set_config('bakery.user_id',$1,true)", [uid]);
       return (
-        await tx.query("update business_branding set logo=$1 returning logo", [
-          req.body.logo,
-        ])
+        await tx.query("business_name" in req.body ? "update business_branding set business_name=$1 returning *" : "update business_branding set logo=$1 returning *", [req.body.business_name ?? req.body.logo])
       ).rows[0];
     });
     check(row, "Owner required", 403);

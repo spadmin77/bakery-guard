@@ -55,9 +55,6 @@ export default defineConfig(({ mode }) => {
       "import.meta.env.VITE_RECEIPT_CONTACT": JSON.stringify(
         business.receiptContact,
       ),
-      "import.meta.env.VITE_SUPPORT_EMAIL": JSON.stringify(
-        fixture ? "support@example.invalid" : business.supportEmail,
-      ),
     },
 
     plugins: [

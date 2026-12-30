@@ -1,4 +1,9 @@
-import { BusinessLogo, LogoEditor } from "../components/BusinessLogo";
+import { supabase } from "../lib/api";
+import {
+  BusinessLogo,
+  LogoEditor,
+  NameEditor,
+} from "../components/BusinessLogo";
 import { ActionPanel } from "../components/ui/ActionPanel";
 import { squarePhoto } from "../lib/photo";
 import React, { useState } from "react";
@@ -43,30 +48,34 @@ export const Settings: React.FC = () => {
       alert(err instanceof Error ? err.message : t("syncError"));
     }
   };
-  const handleSendReport = () => {
-    if (!reportMessage.trim()) return;
-
-    vibrateShort();
+  const [reportStatus, setReportStatus] = useState("");
+  async function handleSendReport() {
+    if (!reportMessage.trim() || isSending) return;
     setIsSending(true);
-
-    const subject = encodeURIComponent(
-      `[${import.meta.env.VITE_BUSINESS_NAME}] ${reportType} Report - ${user?.name || "User"}`,
-    );
-    const body = encodeURIComponent(
-      `Issue Type: ${reportType}\n\nMessage:\n${reportMessage}\n\n---\nUser: ${user?.name} (${user?.role})\nApp Version: ${appVersion}`,
-    );
-    const mailtoUrl = `mailto:${import.meta.env.VITE_SUPPORT_EMAIL || ""}?subject=${subject}&body=${body}`;
-
-    window.location.href = mailtoUrl;
-
-    // Reset after a short delay
-    setTimeout(() => {
-      setReportMessage("");
+    setReportStatus("");
+    try {
+      const { data, error } = await supabase.functions.invoke("send-report", {
+        body: { type: reportType, message: reportMessage.trim() },
+      });
+      if (error) {
+        const details =
+          error.context instanceof Response
+            ? await error.context.json().catch(() => null)
+            : null;
+        setReportStatus(
+          details?.message ||
+            "Unable to send. Check your connection and report setup.",
+        );
+      } else {
+        setReportStatus(data.message);
+        setReportMessage("");
+      }
+    } catch {
+      setReportStatus("Unable to send. Please try again.");
+    } finally {
       setIsSending(false);
-    }, 1000);
-  };
-
-  const appVersion = import.meta.env.VITE_APP_VERSION || "Development";
+    }
+  }
 
   const themeOptions = [
     {
@@ -181,45 +190,52 @@ export const Settings: React.FC = () => {
             )}
           </div>
         </section>
-        {import.meta.env.VITE_SUPPORT_EMAIL && (
-          <ActionPanel icon="bug_report" label={t("reportIssue")}>
-            <div className="grid gap-4">
-              <select
-                aria-label={t("issueType")}
-                value={reportType}
-                onChange={(e) => setReportType(e.target.value)}
-              >
-                {["Bug", "Improvement", "Other"].map((type) => (
-                  <option key={type} value={type}>
-                    {t(type.toLowerCase() as keyof TranslationContent)}
-                  </option>
-                ))}
-              </select>
-              <textarea
-                aria-label={t("message")}
-                placeholder={t("reportIssueDesc")}
-                value={reportMessage}
-                onChange={(e) => setReportMessage(e.target.value)}
-              />
-              <button
-                className="action"
-                disabled={isSending || !reportMessage.trim()}
-                onClick={handleSendReport}
-              >
-                {t("sendReport")}
-              </button>
-            </div>
-          </ActionPanel>
-        )}
+
+        <ActionPanel icon="bug_report" label={t("reportIssue")}>
+          <div className="grid gap-4">
+            <select
+              aria-label={t("issueType")}
+              value={reportType}
+              onChange={(e) => setReportType(e.target.value)}
+            >
+              {["Bug", "Improvement", "Other"].map((type) => (
+                <option key={type} value={type}>
+                  {t(type.toLowerCase() as keyof TranslationContent)}
+                </option>
+              ))}
+            </select>
+            <textarea
+              aria-label={t("message")}
+              placeholder={t("reportIssueDesc")}
+              disabled={isSending}
+              maxLength={3000}
+              value={reportMessage}
+              onChange={(e) => {setReportStatus(""); setReportMessage(e.target.value);}}
+            />
+            <button
+              className="action"
+              disabled={isSending || !reportMessage.trim()}
+              onClick={handleSendReport}
+            >
+              {isSending ? "Sending…" : t("sendReport")}
+            </button>
+            {reportStatus && <p role="status">{reportStatus}</p>}
+          </div>
+        </ActionPanel>
         <section className="panel setting-line settings-business">
           <div>
-            <h2>{import.meta.env.VITE_BUSINESS_NAME}</h2>
+            <h2>{t("bakeryGuard")}</h2>
             <p>
               {import.meta.env.VITE_TIME_ZONE} · {t("etb")}
             </p>
           </div>
           <BusinessLogo />
-          {user?.role === "Owner" && <LogoEditor />}
+          {user?.role === "Owner" && (
+            <>
+              <NameEditor />
+              <LogoEditor />
+            </>
+          )}
         </section>
       </main>
     </div>

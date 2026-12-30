@@ -109,11 +109,11 @@ export const Waste: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
             <div className="space-y-2 relative col-span-1 md:col-span-2 lg:col-span-1">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('product')}</label>
+              <label htmlFor="waste-searchQuery" className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('product')}</label>
               <div className="flex flex-col gap-2">
                 <div className="relative group">
                   <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-red-500 transition-colors z-10 text-[18px]">search</span>
-                  <input
+                  <input id="waste-searchQuery"
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -123,7 +123,7 @@ export const Waste: React.FC = () => {
                 </div>
                 <div className="relative">
                   <select
-                    value={selectedProductId}
+                    aria-label={t("selectProduct")} value={selectedProductId}
                     onChange={(e) => {
                       setSelectedProductId(e.target.value);
                       if (e.target.value) setSearchQuery(''); // Clear search when item picked
@@ -147,8 +147,8 @@ export const Waste: React.FC = () => {
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('qty')}</label>
-              <input
+              <label htmlFor="waste-wasteQty" className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('qty')}</label>
+              <input id="waste-wasteQty"
                 type="number"
                 placeholder="0"
                 value={wasteQty}
@@ -176,8 +176,8 @@ export const Waste: React.FC = () => {
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('reason')}</label>
-              <input
+              <label htmlFor="waste-reason" className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('reason')}</label>
+              <input id="waste-reason"
                 type="text"
                 placeholder={t('reason')}
                 value={reason}

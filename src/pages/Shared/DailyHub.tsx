@@ -124,7 +124,7 @@ export const DailyHub: React.FC = () => {
               type="text"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder={t('typeMessage')}
+              aria-label={t('typeMessage')} placeholder={t('typeMessage')}
               className="flex-1 bg-transparent border-none outline-none px-4 py-2 text-sm font-bold text-slate-800 dark:text-slate-100 placeholder:text-slate-400"
             />
             <button

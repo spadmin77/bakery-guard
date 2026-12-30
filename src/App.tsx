@@ -13,6 +13,7 @@ import { Settings } from "./pages/Settings";
 import {
   Dashboard,
   Staff,
+  Permissions,
   CashFlow,
   Store,
   Production,
@@ -140,6 +141,7 @@ export const App: React.FC = () => {
                       />
                     }
                   />
+                  <Route path="permissions" element={<RoleRoute page="permissions" element={<Permissions />} />} />
                   <Route
                     path="staff"
                     element={

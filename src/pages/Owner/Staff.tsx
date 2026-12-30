@@ -1,5 +1,3 @@
-import { canOpen, pages, pageNames, type Page } from "../../lib/pages";
-import { ActionPanel } from "../../components/ui/ActionPanel";
 import { useState } from "react";
 import { PageHeader } from "../../components/PageHeader";
 import { api } from "../../lib/api";
@@ -9,34 +7,11 @@ import { useLanguage } from "../../hooks/useLanguage";
 import { storage } from "../../lib/storage";
 type Member = User & { active: boolean };
 export function Staff() {
+  const [adding, setAdding] = useState(false);
   const [phone, setPhone] = useState(false);
   const [saving, setSaving] = useState(false);
   const staff = useRealtime<Member[]>("staff_members");
   const { t } = useLanguage();
-  const [changing, setChanging] = useState(false);
-  async function togglePage(s: Member, page: Page) {
-    setChanging(true);
-    try {
-      await storage.rpc("set_page_access", {member:s.id, page, enabled:!canOpen(s,page)});
-    } catch {
-      alert(t("syncError"));
-    } finally {
-      setChanging(false);
-    }
-  }
-  async function toggleReview(s: Member) {
-    setChanging(true);
-    try {
-      await storage.rpc("set_batch_permission", {
-        member: s.id,
-        enabled: !s.can_review_batches,
-      });
-    } catch {
-      alert(t("syncError"));
-    } finally {
-      setChanging(false);
-    }
-  }
   async function edit(s: Member, toggle: boolean) {
     const name = toggle ? s.name : window.prompt("Staff name", s.name)?.trim();
     if (
@@ -57,9 +32,23 @@ export function Staff() {
   }
   return (
     <div>
-      <PageHeader title={t("staff")} />
+      <PageHeader title={t("staff")}>
+        <button
+          type="button"
+          className="action staff-add"
+          aria-controls="add-staff"
+          aria-expanded={adding}
+          title={adding ? t("cancel") : t("addStaff")}
+          aria-label={t("addStaff")}
+          onClick={() => setAdding(!adding)}
+        >
+          <span className="material-symbols-outlined" aria-hidden>
+            {adding ? "close" : "person_add"}
+          </span>
+        </button>
+      </PageHeader>
       <main className="staff-list">
-        <ActionPanel icon="person_add" label={t("addStaff")}>
+        <div className="panel" hidden={!adding} id="add-staff">
           <form
             className="staff-form"
             onSubmit={async (e) => {
@@ -143,23 +132,12 @@ export function Staff() {
               {saving ? "Creating…" : "Create account"}
             </button>
           </form>
-        </ActionPanel>
+        </div>
         {staff?.map((s) => (
           <section key={s.id} className="staff-member">
             <div className="staff-name">
               <div>
                 <strong>{s.name}</strong>
-                {s.role === "Manager" && (
-                  <label className="batch-permission">
-                    <input type="checkbox" role="switch"
-                      aria-label={t("reviewBatches") + " · " + s.name}
-                      checked={s.can_review_batches !== false}
-                      disabled={changing || s.can_review_batches === undefined}
-                      onChange={() => toggleReview(s)}
-                    />
-                    {t("reviewBatches")}
-                  </label>
-                )}
               </div>
               <span>
                 {s.role}{" "}
@@ -176,21 +154,6 @@ export function Staff() {
                   {s.active ? "Suspend" : "Reactivate"}
                 </button>
               </div>
-            )}
-            {s.role !== "Owner" && s.page_access && (
-              <details className="page-access">
-                <summary>{t("pageAccess")}</summary>
-                <div>
-                  {pageNames.map(key => (
-                    <label key={key}>
-                      <input type="checkbox" checked={canOpen(s,key)} disabled={changing}
-                        aria-label={s.name+" · "+t(pages[key][1])}
-                        onChange={() => togglePage(s,key)} />
-                      {t(pages[key][1])}
-                    </label>
-                  ))}
-                </div>
-              </details>
             )}
           </section>
         ))}

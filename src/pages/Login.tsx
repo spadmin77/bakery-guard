@@ -7,7 +7,7 @@ import { useLanguage } from "../hooks/useLanguage";
 import { configured } from "../lib/api";
 export function Login() {
   const { login, user } = useAuth();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const labels =
@@ -53,7 +53,7 @@ export function Login() {
           <LanguageToggle />
           <BusinessLogo />
           <h1 className="font-bold text-2xl">
-            {import.meta.env.VITE_BUSINESS_NAME}
+            {t("bakeryGuard")}
           </h1>
           {!configured && (
             <p role="alert">Supabase configuration is missing.</p>

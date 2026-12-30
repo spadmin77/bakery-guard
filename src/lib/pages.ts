@@ -28,7 +28,7 @@ const defaults: Record<User["role"], Page[]> = {
 export function canOpen(user: User | null, path: string) {
   if (!user) return false;
   if (path === "dashboard" || path === "settings") return true;
-  if (path === "staff") return user.role === "Owner";
+  if (path === "staff" || path === "permissions") return user.role === "Owner";
   return pageNames.includes(path as Page) &&
     (user.role === "Owner" || (user.page_access ?? defaults[user.role]).includes(path as Page));
 }

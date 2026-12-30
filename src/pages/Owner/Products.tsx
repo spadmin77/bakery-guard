@@ -155,8 +155,7 @@ export const Products: React.FC = () => {
   };
 
 
-  const filteredProducts = products.filter(p => {
-    if (activeCategory !== 'All' && p.category !== activeCategory) return false;
+  const matchingProducts = products.filter(p => {
     const search = searchTerm.toLowerCase();
     const localizedName = getProductName(p, language).toLowerCase();
     const englishName = p.name.toLowerCase();
@@ -169,6 +168,7 @@ export const Products: React.FC = () => {
            oromoName.includes(search);
   });
 
+  const filteredProducts = matchingProducts.filter(p => activeCategory === 'All' || p.category === activeCategory);
   if (loading) return <LoadingScreen />;
 
   return (
@@ -186,14 +186,14 @@ export const Products: React.FC = () => {
             </span>
             <input
               type="text"
-              placeholder={t('searchProducts')}
+              aria-label={t('searchProducts')} placeholder={t('searchProducts')}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full pl-12 pr-12 py-4 bg-white/70 dark:bg-slate-800/70 backdrop-blur-xl border-2 border-slate-200/50 dark:border-slate-700/50 rounded-2xl text-slate-900 dark:text-slate-100 font-bold placeholder:text-slate-400 placeholder:font-medium focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all shadow-sm group-hover:shadow-md"
             />
             {searchTerm && (
               <button
-                onClick={() => { vibrateShort(); setSearchTerm(''); }}
+                aria-label={t("cancel")} onClick={() => { vibrateShort(); setSearchTerm(''); }}
                 className="absolute right-4 top-1/2 -translate-y-1/2 p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
               >
                 <span className="material-symbols-outlined text-lg">close</span>
@@ -203,18 +203,14 @@ export const Products: React.FC = () => {
         </div>
 
         {/* Category Tabs */}
-        <div className="flex overflow-x-auto gap-2 pb-1 mb-4 snap-x">
+        <div className="product-filters" role="group" aria-label={t("category")}>
           {categories.map(cat => (
             <button
               key={cat.id}
               onClick={() => { vibrateShort(); setActiveCategory(cat.id); }}
-              className={`snap-start whitespace-nowrap px-5 py-2.5 rounded-2xl font-extrabold text-sm transition-all border-2 flex-shrink-0 ${
-                activeCategory === cat.id
-                  ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20'
-                  : 'bg-white dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700 hover:border-primary/50'
-              }`}
+              type="button" aria-pressed={activeCategory === cat.id}
             >
-              {t(cat.label as keyof TranslationContent)}
+              {t(cat.label as keyof TranslationContent)}<span>{cat.id==="All" ? matchingProducts.length : matchingProducts.filter(p=>p.category===cat.id).length}</span>
             </button>
           ))}
         </div>
@@ -228,10 +224,10 @@ export const Products: React.FC = () => {
               {/* English name + price */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">
+                  <label htmlFor="products-newName" className="text-xs font-bold text-slate-500 uppercase tracking-widest">
                     {t('products')} <span className="text-primary">(English)</span>
                   </label>
-                  <input
+                  <input id="products-newName"
                     type="text"
                     placeholder="e.g. White Sugar Bread"
                     value={newName}
@@ -241,8 +237,8 @@ export const Products: React.FC = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('minStock')}</label>
-                  <input
+                  <label htmlFor="products-newMinStock" className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('minStock')}</label>
+                  <input id="products-newMinStock"
                     type="number"
                     value={newMinStock}
                     onChange={(e) => setNewMinStock(e.target.value)}
@@ -250,8 +246,8 @@ export const Products: React.FC = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('price')}</label>
-                  <input
+                  <label htmlFor="products-newPrice" className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('price')}</label>
+                  <input id="products-newPrice"
                     type="number"
                     step="0.01"
                     placeholder="0.00"
@@ -262,8 +258,8 @@ export const Products: React.FC = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('uom')} <span className="text-[10px] font-normal normal-case text-slate-400 ml-1">{t('optional')}</span></label>
-                  <input
+                  <label htmlFor="products-newUom" className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('uom')} <span className="text-[10px] font-normal normal-case text-slate-400 ml-1">{t('optional')}</span></label>
+                  <input id="products-newUom"
                     type="text"
                     placeholder="e.g. kg, pcs, g"
                     value={newUom}
@@ -272,8 +268,8 @@ export const Products: React.FC = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">Category</label>
-                  <select
+                  <label htmlFor="products-newCategory" className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('category')}</label>
+                  <select id="products-newCategory"
                     value={newCategory}
                     onChange={(e) => setNewCategory(e.target.value)}
                     className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:border-primary focus:outline-none transition-colors appearance-none cursor-pointer"
@@ -288,12 +284,12 @@ export const Products: React.FC = () => {
               {/* Localized names */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
+                  <label htmlFor="products-newNameAm" className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
                     <span>ስም</span>
                     <span className="text-primary font-black">(Amharic)</span>
                     <span className="text-[10px] font-normal normal-case text-slate-400 ml-1">{t('optional')}</span>
                   </label>
-                  <input
+                  <input id="products-newNameAm"
                     type="text"
                     placeholder="ለምሳሌ፡ ነጭ ስኳር ዳቦ"
                     value={newNameAm}
@@ -302,12 +298,12 @@ export const Products: React.FC = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
+                  <label htmlFor="products-newNameOm" className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
                     <span>Maqaa</span>
                     <span className="text-primary font-black">(Afaan Oromoo)</span>
                     <span className="text-[10px] font-normal normal-case text-slate-400 ml-1">{t('optional')}</span>
                   </label>
-                  <input
+                  <input id="products-newNameOm"
                     type="text"
                     placeholder="fkn. Daabboo Sukkaara Adii"
                     value={newNameOm}
@@ -332,7 +328,7 @@ export const Products: React.FC = () => {
             </div>
           ) : (
             filteredProducts.map(p => (
-              <div key={p.id} className="glass catalog-item">
+              <div key={p.id} className="glass catalog-item" data-editing={editingId===p.id}>
  <div className="catalog-name">
  <ProductPhoto product={p} editable={canManage}/>
  <div>{p.status==='Pending'&&<small>{t('pending')}</small>}
@@ -348,11 +344,11 @@ export const Products: React.FC = () => {
                   {editingId === p.id ? (
                     <div className="space-y-3 animate-fade-in">
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none flex items-center justify-between">
+                        <label htmlFor="products-editName" className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none flex items-center justify-between">
                           <span>{t('products')}</span>
                           <span className="text-[8px] text-primary italic">English</span>
                         </label>
-                        <input
+                        <input id="products-editName"
                           type="text"
                           placeholder="English Name"
                           value={editName}
@@ -363,11 +359,11 @@ export const Products: React.FC = () => {
 
                       <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-1">
-                          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none flex items-center justify-between">
+                          <label htmlFor="products-editNameAm" className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none flex items-center justify-between">
                             <span>ስም</span>
                             <span className="text-[8px] text-primary italic">Amharic</span>
                           </label>
-                          <input
+                          <input id="products-editNameAm"
                             type="text"
                             placeholder="Amharic Name"
                             value={editNameAm}
@@ -376,11 +372,11 @@ export const Products: React.FC = () => {
                           />
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none flex items-center justify-between">
+                          <label htmlFor="products-editNameOm" className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none flex items-center justify-between">
                             <span>Maqaa</span>
                             <span className="text-[8px] text-primary italic">Oromo</span>
                           </label>
-                          <input
+                          <input id="products-editNameOm"
                             type="text"
                             placeholder="Oromo Name"
                             value={editNameOm}
@@ -392,8 +388,8 @@ export const Products: React.FC = () => {
 
                       <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-1">
-                          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none">{t('price')}</label>
-                          <input
+                          <label htmlFor="products-editPrice" className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none">{t('price')}</label>
+                          <input id="products-editPrice"
                             type="number"
                             step="0.01"
                             value={editPrice}
@@ -402,8 +398,8 @@ export const Products: React.FC = () => {
                           />
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none">{t('uom')}</label>
-                          <input
+                          <label htmlFor="products-editUom" className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none">{t('uom')}</label>
+                          <input id="products-editUom"
                             type="text"
                             placeholder="kg, pcs, etc."
                             value={editUom}
@@ -412,8 +408,8 @@ export const Products: React.FC = () => {
                           />
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none">Category</label>
-                          <select
+                          <label htmlFor="products-editCategory" className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none">{t('category')}</label>
+                          <select id="products-editCategory"
                             value={editCategory}
                             onChange={(e) => setEditCategory(e.target.value)}
                             className="w-full px-3 py-1.5 rounded-lg border-2 border-primary/20 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-bold focus:border-primary focus:outline-none transition-colors text-sm appearance-none cursor-pointer"

@@ -23,6 +23,7 @@ export function Sidebar() {
   const primary = [["dashboard","grid_view",t("dashboard")], ...items.slice(0,3)];
   const secondary = items.slice(3);
   if (canOpen(user,"staff")) secondary.push(["staff","group",t("staff")]);
+  if (canOpen(user,"permissions")) secondary.push(["permissions","admin_panel_settings",t("permissions")]);
   const tools = [
     ...(canOpen(user,"dailyhub") ? [item("dailyhub")] : []),
     ["settings", "settings", t("settings")],

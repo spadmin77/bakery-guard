@@ -35,7 +35,7 @@ export const CashFlow: React.FC = () => {
 
       const aggregated = aggregateProduction(realtimeConfirmed || []);
       setConfirmedProducts(aggregated.filter((p: any) => p.qty > 0));
-      setSalesRecords(realtimeSales || []);
+      setSalesRecords(realtimeSales.filter((sale:any)=>sale.date===today));
       setLoading(false);
     }
   }, [realtimeConfirmed, realtimeSales, realtimeLocks]);
@@ -65,7 +65,7 @@ export const CashFlow: React.FC = () => {
 
   const handleSale = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isLocked || !selectedProduct || !saleQty) return;
+    if (isLocked || !selectedProduct || !Number.isInteger(Number(saleQty)) || Number(saleQty)<1) return;
 
     const product = confirmedProducts.find(p => p.id === selectedProduct);
     if (!product || product.qty < parseInt(saleQty)) {
@@ -77,7 +77,7 @@ export const CashFlow: React.FC = () => {
     try {
       const newSale=await storage.stock({product:product.product_type,units:Number(saleQty),expected_price:product.unit_price,category_name:null,note:null,business_day:businessDate()})
       // 3. SHOW RECEIPT
-      setActiveReceipt({ ...newSale, type: 'sale' });
+      if(!newSale.queued) setActiveReceipt({ ...newSale, type: 'sale' });
 
       setSelectedProduct('');
       setSaleQty('');
@@ -110,7 +110,7 @@ export const CashFlow: React.FC = () => {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={t('searchProducts')}
+                  aria-label={t('searchProducts')} placeholder={t('searchProducts')}
                   className="w-full pl-12 pr-4 py-3 rounded-2xl glass border-2 border-transparent focus:border-primary/30 focus:outline-none font-bold text-slate-900 dark:text-slate-100 transition-all premium-shadow"
                 />
               </div>
@@ -182,7 +182,7 @@ export const CashFlow: React.FC = () => {
                                <input
                                 autoFocus
                                 type="number"
-                                inputMode="numeric"
+                                aria-label={t("qty")} min={1} step={1} inputMode="numeric"
                                 value={saleQty}
                                 onChange={(e) => {
                                   if (e.target.value.length <= 4) setSaleQty(e.target.value);
@@ -199,7 +199,7 @@ export const CashFlow: React.FC = () => {
                             <div className="flex gap-2">
                                <button
                                 onClick={handleSale}
-                                disabled={!saleQty || parseInt(saleQty) <= 0 || !hasEnoughStock || loading}
+                                disabled={!Number.isInteger(Number(saleQty)) || Number(saleQty) <= 0 || !hasEnoughStock || loading}
                                 className="flex-1 bg-white text-primary font-bold py-3 px-4 rounded-xl shadow-lg transition-all active:scale-95 disabled:opacity-50 disabled:scale-100 flex items-center justify-center gap-2"
                               >
                                 {!hasEnoughStock ? (
@@ -247,7 +247,7 @@ export const CashFlow: React.FC = () => {
                     <div>
                       <h4 className="font-bold text-slate-900 dark:text-slate-100 text-sm">{sale.product_type}</h4>
                       <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider mt-1">{sale.qty} {t('stock')} • {t('etb')} {sale.unit_price}/ea</p>
-                      <p className="text-[9px] text-slate-400 mt-1 opacity-70">Sold by: {sale.sold_by}</p>
+                      <p className="text-[9px] text-slate-400 mt-1 opacity-70">Sold by: {sale.seller_name || (sale.sold_by === user?.id ? user.name : t('staff'))}</p>
                     </div>
                     <div className="font-black text-green-500 text-lg">
                       +{t('etb')} {sale.total.toLocaleString()}

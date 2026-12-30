@@ -16,18 +16,17 @@ Edit business.json for this client. Here is an example with midnight as the star
   "currency": "ETB",
   "timeZone": "Africa/Addis_Ababa",
   "cutoffHour": 0,
-  "receiptContact": "",
-  "supportEmail": ""
+  "receiptContact": ""
 }
 ~~~
 
-Use a three-letter uppercase currency and an integer cutoff from 0 to 23. The support address enables Report Issue, which opens a mail draft. Use public contact information only. A Git-connected host builds the files on the selected branch, so a change saved only on your computer will not appear there.
+Use a three-letter uppercase currency and an integer cutoff from 0 to 23. The owner can override the business name in Settings. Reports use the server function in step 6. Use public contact information only. A Git-connected host builds the files on the selected branch, so a change saved only on your computer will not appear there.
 
 ### 2. Create the database
 
 Create an empty Supabase project for this bakery. Record its name and reference. Leave Authentication → Users empty until step 4. Keep bakery_private outside the exposed API schemas.
 
-**Run one SQL file for a fresh installation.** It includes the database, password setup, business logo, Manager role, batch approval permissions and individual page access.
+**Run one SQL file for a fresh installation.** It includes the database, password setup, business logo, Manager role, batch approval permissions individual page access, seller names and report authorization.
 
 1. Open [new-client.sql](supabase/new-client.sql). On GitHub choose **Raw** and copy the entire file.
 2. In the new Supabase project, open **SQL Editor → New query** and paste the file.
@@ -86,15 +85,33 @@ npm run build
 
 Upload the contents of dist to the site root. Serve static files normally and rewrite unmatched application routes to /index.html. Use HTTPS. Allow HTTPS and WSS to the selected Supabase project. Refresh /dashboard to verify routing.
 
-### 6. Hand over the bakery
+### 6. Set up direct email reports
 
-Sign in with the owner email and password. Upload the logo in Settings. Add staff from Staff → Add staff. Choose email or phone and assign Manager, Baker or Salesperson. Give each person a unique temporary password privately. The internal provisioning authorization lasts five minutes. The temporary password itself does not expire automatically.
+The browser calls the [send-report Edge Function](supabase/functions/send-report/index.ts) while signed in. Each client project needs its own function deployment. The SQL installer provides the authorization and rate limit. The frontend host does not deploy the function.
+
+1. Create a Resend account, [verify your sending domain](https://resend.com/domains) and create a sending API key. Use an authorized sender such as reports@your-verified-domain.com.
+2. In the correct Supabase project, open **Edge Functions → Secrets**. Set **RESEND_API_KEY** to your sending key, **REPORT_FROM_EMAIL** to the verified sender and **REPORT_TO_EMAIL** to your private support inbox. Never put these secrets in business.json, Git or Vite variables.
+3. Deploy the function as **send-report**. In the Supabase dashboard create the function using the editor and paste the entire linked index.ts, or use the CLI from the repository root with the correct project reference.
+
+~~~sh
+supabase login
+supabase functions deploy send-report --project-ref YOUR_PROJECT_REF
+~~~
+
+4. Sign in with an active bakery account, open **Settings → Report Issue** and submit a test with the recipient’s permission. Check the provider delivery log and inbox. The server uses only the configured REPORT_TO_EMAIL destination and ignores any address submitted by the browser. It includes the business name or project URL, employee name, role, category and message. Tell clients about this destination before enabling reports.
+5. Allow one minute between attempts. A successful response means the provider accepted the email. If delivery fails, check the sender domain, function secrets, deployed function logs and latest migration.
+
+See [Supabase secrets](https://supabase.com/docs/guides/functions/secrets), [function deployment](https://supabase.com/docs/guides/functions/deploy) and [Resend email API](https://resend.com/docs/api-reference/emails/send-email).
+
+### 7. Hand over the bakery
+
+Sign in with the owner email and password. In Settings, save the business name and upload the logo. Set page and batch review permissions from Permissions. Add staff from Staff → Add staff. Choose email or phone and assign Manager, Baker or Salesperson. Give each person a unique temporary password privately. The internal provisioning authorization lasts five minutes. The temporary password itself does not expire automatically.
 
 Use the [user guide](UserGuide.md) to set up products, supplies and targets. Verify staff password rotation in a second browser, review permissions and check live updates across devices. Use a separate test project for practice transactions. On production observe the first real batch and sale to avoid recording fictitious revenue.
 
 ## Existing client
 
-**Never run new-client.sql on an existing bakery.** Use the following list to identify missing upgrades. File 1 is shown for reference only. A successful combined installation from this release includes all the files below.
+**Never run new-client.sql on an existing bakery.** Use the following list to identify missing upgrades. File 1 is shown for reference only. The current combined installer includes all files below.
 
 | Order | SQL file | Purpose |
 | --- | --- | --- |
@@ -104,10 +121,11 @@ Use the [user guide](UserGuide.md) to set up products, supplies and targets. Ver
 | 4 | [20270101000100_manager.sql](supabase/migrations/20270101000100_manager.sql) | Manager role |
 | 5 | [20270102000100_batch_permissions.sql](supabase/migrations/20270102000100_batch_permissions.sql) | Per-manager review switch and salesperson stock isolation |
 | 6 | [20270103000100_page_access.sql](supabase/migrations/20270103000100_page_access.sql) | Owner-controlled page access for each employee |
+| 7 | [20270104000100_business_and_reports.sql](supabase/migrations/20270104000100_business_and_reports.sql) | Editable business name, seller names and report authorization |
 
 1. Verify the project reference and site, take a backup, record the running commit and confirm the applied SQL filenames. If uncertain, inspect the project before proceeding. Do not run the first migration, reset the database or delete Auth users.
 2. Check for pending unconfirmed users before upgrading older authentication. Confirm their identities with the administrator. The old schema relies on email verification. Change Auth settings only after the password migration succeeds.
-3. Apply only missing migrations in the table’s order. If the previous five migrations are installed, run only file 6. If your last migration was the Manager role, run files 5 and 6 in order. Existing active accounts keep their roles. Create no new owner if one is already active.
+3. Apply only missing migrations in the table’s order. If page access is already installed, run only file 7. If the last migration was batch permissions, run files 6 and 7. Configure direct reports in step 6 of the new client instructions. Existing active accounts keep their roles. Create no new owner if one is already active.
 4. Keep this client’s own business settings and build variables. Deploy the matching frontend, reopen installed apps and verify the owner, manager switch and sales flow. Do not change the business cutoff mid-shift.
 
 ## Troubleshooting
@@ -119,6 +137,6 @@ Use the [user guide](UserGuide.md) to set up products, supplies and targets. Ver
 | Refresh returns 404 | Check the site root, dist output and SPA fallback. |
 | Owner cannot sign in | Verify the reserved email, confirmed Auth user, matching active profile UID and deployed project. Do not activate an unknown account. |
 | Add staff fails | Check the password migration, allowed signups, email confirmation setting, password minimum and duplicate identifiers. Retry only after checking whether the account exists. |
-| Page access missing in Staff | Check that migration 6 ran and the new build is deployed. Sign in as Owner and expand Page access on a staff card. |
+| Page access missing in Permissions | Check that migration 6 ran and the new build is deployed. Sign in as Owner and open Permissions from the navigation. |
 | Manager switch unavailable | Verify the combined installation or the Manager and batch permission upgrades succeeded and that the newest frontend is deployed. |
 | Another device is stale | Check connectivity, the Supabase Realtime publication for bakery_changes and business_branding, and WebSocket access. Refresh and verify history before repeating a sale. |

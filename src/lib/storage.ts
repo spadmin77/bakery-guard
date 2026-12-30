@@ -1,3 +1,12 @@
+import {
+  entries,
+  enqueue,
+  flush,
+  preview,
+  loadRows,
+  saveRows,
+  networkError,
+} from "./offline";
 import { get, set, del } from "idb-keyval";
 import { api } from "./api";
 
@@ -21,7 +30,7 @@ const TABLE_MAP = {
 
 type TableKey = keyof typeof TABLE_MAP;
 type Listener = () => void;
-// Only keep snapshots in this tab. Realtime, writes and reconnects invalidate
+// Use a short in-memory reuse window online. Realtime, writes and reconnects invalidate
 // inactive tables and re-fetch active ones regardless of this reuse window.
 const reuseMs = 10000;
 const snapshots = new Map<string, { rows: unknown[]; at: number }>();
@@ -41,6 +50,8 @@ async function refresh(key: string) {
     versions.set(key, (versions.get(key) || 0) + 1);
     return;
   }
+  const identity = scope;
+  if (!identity) return;
   const version = (versions.get(key) || 0) + 1;
   versions.set(key, version);
   loading.set(key, version);
@@ -53,8 +64,17 @@ async function refresh(key: string) {
           : key === "pending_batches"
             ? "Pending"
             : undefined;
-    const rows: unknown[] = [];
-    let more = true;
+    const rows: Record<string, any>[] = [];
+    const fetchedOnline = navigator.onLine;
+    let more = fetchedOnline;
+    if (!more) {
+      const cached = await loadRows(identity, key);
+      if (!cached && key !== "staff_members")
+        window.dispatchEvent(
+          new CustomEvent("offline-missing", { detail: key }),
+        );
+      rows.push(...(cached ?? []));
+    }
     while (more) {
       const page = await api("list", null, {
         table: table(key),
@@ -66,13 +86,24 @@ async function refresh(key: string) {
       more = page.more;
     }
     if (versions.get(key) !== version) return;
-    snapshots.set(key, { rows, at: Date.now() });
+    if (fetchedOnline && scope === identity) saveRows(identity, key, rows);
+    const queue = await entries(identity).catch(() => []);
+    if (scope !== identity || versions.get(key) !== version) return;
+    snapshots.set(key, {
+      rows: preview(key, table(key), rows, queue),
+      at: Date.now(),
+    });
     listeners.get(key)?.forEach((fn) => fn());
     window.dispatchEvent(
       new CustomEvent("bakery-sync", { detail: { key, ok: true } }),
     );
   } catch {
-    if (versions.get(key) === version) {
+    const cached = await loadRows(identity, key).catch(() => undefined);
+    if (versions.get(key) === version && identity === scope) {
+      if (cached && !snapshots.has(key)) {
+        snapshots.set(key, { rows: cached, at: 0 });
+        listeners.get(key)?.forEach((fn) => fn());
+      }
       const previous = snapshots.get(key);
       if (previous) previous.at = 0;
       window.dispatchEvent(
@@ -133,19 +164,37 @@ export const storage = {
   async remove(key: string) {
     await del(key);
   },
+  async sync(retry = false) {
+    const current = scope;
+    if (!current) return;
+    await flush(current, () => scope === current, retry);
+  },
   async add(key: TableKey, value: unknown) {
-    await api("insert", value, { table: table(key) });
+    const current = scope;
+    if (!current) throw Error("Sign in first.");
+    const data = { id: crypto.randomUUID(), ...(value as Record<string, any>) };
+    try {
+      if (!navigator.onLine) throw Error("Reconnect to perform this action.");
+      await api("insert", data, { table: table(key) });
+    } catch (e) {
+      if (!networkError(e) || ["day_locks", "staff_members"].includes(key))
+        throw e;
+      await enqueue(current, table(key), data);
+    }
     await changed(table(key));
   },
   async update(key: TableKey, id: string, value: unknown) {
+    if (!navigator.onLine) throw Error("Reconnect to edit records.");
     await api("update", value, { table: table(key), id });
     await changed(table(key));
   },
   async delete(key: TableKey, id: string, version?: number) {
+    if (!navigator.onLine) throw Error("Reconnect to delete records.");
     await api("delete", { version }, { table: table(key), id });
     await changed(table(key));
   },
   async rpc(name: string, args: Record<string, unknown>) {
+    if (!navigator.onLine) throw Error("Reconnect to perform this action.");
     const data = await api("call", args, { table: name });
     await storage.refreshAll();
     return data;
@@ -157,7 +206,16 @@ export const storage = {
     const op = pending.get(key) || crypto.randomUUID();
     pending.set(key, op);
     try {
-      const result = await storage.rpc("record_stock", { ...args, op });
+      const current = scope;
+      if (!current) throw Error("Sign in first.");
+      let result;
+      try {
+        result = await storage.rpc("record_stock", { ...args, op });
+      } catch (e) {
+        if (!networkError(e)) throw e;
+        result = await enqueue(current, "record_stock", { ...args, op });
+        await refresh("confirmed_production");
+      }
       pending.delete(key);
       return result;
     } finally {

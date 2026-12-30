@@ -98,9 +98,9 @@ export const ProductionTargets: React.FC = () => {
             <div className="glass rounded-3xl p-6 premium-shadow space-y-4 border-t-4 border-t-primary">
               <div className="flex items-center gap-3 mb-2">
                 <span className="material-symbols-outlined text-primary">calendar_month</span>
-                <label className="text-sm font-extrabold text-slate-900 dark:text-slate-100">{t('date') || 'Select Date'}</label>
+                <label htmlFor="productiontargets-selectedDate" className="text-sm font-extrabold text-slate-900 dark:text-slate-100">{t('date') || 'Select Date'}</label>
               </div>
-              <input
+              <input id="productiontargets-selectedDate"
                 type="date"
                 value={selectedDate}
                 onChange={(e) => { vibrateShort(); setSelectedDate(e.target.value); }}
@@ -152,8 +152,8 @@ export const ProductionTargets: React.FC = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('target')}</label>
-                  <input
+                  <label htmlFor="productiontargets-targetQty" className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('target')}</label>
+                  <input id="productiontargets-targetQty"
                     type="number"
                     placeholder="0"
                     value={targetQty}

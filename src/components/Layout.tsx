@@ -1,3 +1,4 @@
+import { SyncStatus } from "./SyncStatus";
 import React, { Suspense } from 'react';
 import { Outlet, Navigate } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
@@ -25,6 +26,7 @@ export const Layout: React.FC = () => {
     <div className="layout">
       <Sidebar />
       <main className="main-content">
+        <SyncStatus />
         <Suspense fallback={
           <div className="skeleton-overlay">
             <div className="skeleton-pulse header-skeleton" />

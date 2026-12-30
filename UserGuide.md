@@ -28,7 +28,7 @@ Use the language control to choose English, Amharic or Afaan Oromoo. Settings in
 
 ## Role permissions matrix
 
-These are role defaults. In **Staff → Page access**, the owner can check or uncheck pages for each employee. Changes save immediately. Refresh the employee’s screen if needed. Home and Settings stay available.
+These are role defaults. In **Permissions**, the owner can check or uncheck pages for each employee. Changes save immediately. Refresh the employee’s screen if needed. Home and Settings stay available.
 
 | Action | Owner | Manager | Baker | Salesperson |
 | --- | :---: | :---: | :---: | :---: |
@@ -50,9 +50,9 @@ These are role defaults. In **Staff → Page access**, the owner can check or un
 
 ### Create and manage staff
 
-1. Open **Staff → Add staff**. Choose email or phone, then enter the staff member’s identifier, name, role and a unique temporary password.
+1. Open **Staff** and select the person-plus icon. Choose email or phone, then enter the staff member’s identifier, name, role and a unique temporary password.
 2. Select **Create account**. Check the new entry and share the temporary password privately. It does not expire automatically. Have the employee complete the first sign-in immediately.
-3. For a manager, check **Approve or decline batches** on their Staff card. It starts on. Switching it off blocks both decisions. The owner can still review batches.
+3. For a manager, check **Approve or decline batches** in Permissions. It starts on. Switching it off blocks both decisions. The owner can still review batches.
 4. Use **Rename** for a display name correction. Use **Suspend** when access should stop and **Reactivate** when appropriate. Renaming does not change the login identifier.
 
 ## Set up products and supplies
@@ -63,11 +63,11 @@ Grant only the tools each person needs. Checkout allows sales, Expenses allows s
 
 ### Make the bakery recognizable
 
-The owner opens **Settings → Business logo → Upload logo**. Choose a PNG, JPEG or WebP image up to 10 MB. Check the login page on a second device. The logo is public. Reset logo restores the default artwork. Personal profile photos are separate.
+In **Settings**, the owner edits Business name and chooses **Save name**. Select **Upload logo** for the splash screen, sign-in and receipts. Choose a PNG, JPEG or WebP image up to 10 MB. Check the login page on a second device. The logo is public. Reset logo restores the default artwork. Personal profile photos are separate.
 
 ### Build the product menu
 
-1. Open **Products → Add product**. Give each product a distinct name. Use separate names for different sizes sold at different prices.
+1. Use the category buttons above Products to filter by type and see counts. Choose **Add product**. Give each product a distinct name. Use separate names for different sizes sold at different prices.
 2. Enter its selling price, category, unit and minimum stock. Add translated names where available. Save and check the price before producing a batch.
 3. Select the camera on a product to add a photo. Center the item for the square crop. A minimum stock of zero disables the low-stock threshold.
 
@@ -114,7 +114,7 @@ Open **Stock** to see approved units still available. Open **Checkout** to sell 
 
 1. Open **Checkout**. Search for the product and select it. Confirm the available quantity and unit price.
 2. Enter the quantity, check the total, collect payment and select **Sell** once. Wait for the receipt before starting another sale.
-3. Check the receipt amount and quantity. If the last units sold at another till, refresh stock and correct the quantity before retrying.
+3. Check the receipt amount and quantity. Owners and managers can check the seller’s name in Checkout history. If the last units sold at another till, refresh stock and correct the quantity before retrying.
 
 Sales use the oldest available approved units first. The latest confirmed batch determines the selling price for that product. If the price is unexpected, pause and ask the manager to review it.
 
@@ -152,6 +152,28 @@ Waste removes approved units. A batch declined before approval never entered sto
 
 Deposits may be collected on a different day from the completed sale. Compare cash collected and sales revenue separately. The profit figure is a simple sales less recorded spending calculation. It does not calculate taxes, accruals or full cost of goods sold.
 
+## Working offline
+
+### Prepare the device online
+
+1. Use a trusted, screen-locked device. Open the deployed HTTPS site, sign in, and visit each page you need on this device. Wait for its records to load.
+2. Keep the same browser and account. The app saves previously viewed records in this browser. An unvisited page may lack data until you reconnect.
+3. An offline banner means you are seeing saved data. Check physical stock before selling. Other tills may be working with different balances.
+
+### Record work
+
+New sales, waste, expenses, production batches, orders, chat messages, products, materials, target entries and petty cash entries can be queued. The pending count shows work awaiting confirmation. A queued sale reduces the local balance but does not produce a confirmed receipt.
+
+Stay online for first sign-in, password changes, approvals, edits, deletions, reversals, order status changes, day locks, staff permissions, branding and reports sent to support. If the session expires, reconnect and sign in again.
+
+### Reconnect and reconcile
+
+1. Open the app online with the same account and keep it open. Sync retries automatically. Wait for the pending count to clear, then verify history.
+2. If **Review required** appears, check the entry and server history. Another till may have used the stock, the price may have changed or the business day may be closed. Resolve the problem and choose **Retry sync**.
+3. If the entry cannot be accepted, record its details, reconcile any payment with the manager and verify the history before choosing **Discard local entry**. This removes only the local copy. Other queued entries can then continue.
+
+Never clear site data, uninstall the app or change devices while entries remain pending. The device holds the only copy until sync succeeds. Reconcile all tills before locking the day.
+
 ## Help and troubleshooting
 
 ### Keep the team informed
@@ -163,10 +185,10 @@ Use **Team chat** for shift notes, stock shortages and order updates. Keep passw
 - **Cannot sign in.** Check the bakery address, identifier and password. After changing a temporary password, use the new one. Ask the owner to check for suspension. For a lost password, contact the project administrator. Phone login does not receive reset links or SMS.
 - **No approvals.** Check that the baker submitted the run, that it is still pending and that the owner enabled the manager’s review switch. Refresh the dashboard.
 - **Product missing at checkout.** Check for a pending or declined batch, zero balance, active search filter or a sale at another till. Creating a product alone does not create stock.
-- **Save failed or connection lost.** Reconnect and verify the history before re-entering anything. Keep the same tab and form for direct sale or waste retries. Reloading loses the in-memory retry ID. If payment was taken and the outcome is unclear, ask a manager to reconcile first.
+- **Save failed or connection lost.** Check the pending count and follow Working offline. Verify server history before repeating a transaction.
 - **Wrong date or locked day.** Check the displayed business day and ask the owner about the cutoff. Ask a manager before reopening. Never change the device clock to bypass a lock.
 - **Blank page after deployment.** Give the administrator the site address, time, browser and error text. They should check the build variables, route rewrites and deployment logs.
 
 ### Report a problem
 
-If **Settings → Report Issue** is available, choose the issue type, describe what you expected and what happened, and open the email draft. Review it and send it from your mail app. Otherwise contact the owner directly. Include the time, product and order reference where relevant. Never send passwords or private keys.
+Open **Settings → Report Issue** while connected. Choose a type, explain the problem and select **Send report**. The server sends it directly to support with your display name, role and bakery information. Wait for confirmation. If sending fails, keep the message, wait a minute and retry or contact the owner. Never include passwords or private keys.

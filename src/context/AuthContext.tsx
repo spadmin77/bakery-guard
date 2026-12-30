@@ -1,10 +1,20 @@
+import { get } from "idb-keyval";
+import { remember, forget, profileKey, entries } from "../lib/offline";
 import { loginAddress } from "../lib/loginAddress";
 import { FirstPassword } from "../pages/FirstPassword";
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { api, supabase } from "../lib/api";
 import { storage } from "../lib/storage";
 export function identity(user: User) {
-  return user.id + ":" + user.role + ":" + !!user.must_change_password + ":" + (user.page_access ?? []).join(",");
+  return (
+    user.id +
+    ":" +
+    user.role +
+    ":" +
+    !!user.must_change_password +
+    ":" +
+    (user.page_access ?? []).join(",")
+  );
 }
 export type Role = import("../types").UserRole;
 export interface User {
@@ -37,6 +47,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         window.dispatchEvent(new Event("session-ended"));
         return;
       }
+      if (!navigator.onLine) {
+        const saved = await get<User>(profileKey(id)).catch(() => undefined);
+        if (version !== current) return;
+        const cached = saved?.id === id ? saved : null;
+        storage.switchScope(cached ? identity(cached) : undefined);
+        setUser(cached);
+        setLoading(false);
+        return;
+      }
       const { data, error } = await supabase
         .from("profiles")
         .select("*")
@@ -44,6 +63,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         .eq("active", true)
         .maybeSingle();
       if (version !== current) return;
+      if (data && !error) remember(data);
+      if (!error && !data) void forget(id);
       storage.switchScope(!error && data ? identity(data) : undefined);
       setUser(error ? null : data);
       setLoading(false);
@@ -59,10 +80,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (data.session) void load(data.session.user.id);
       });
     };
+    window.addEventListener("online", recheck);
     window.addEventListener("check-member", recheck);
     return () => {
       current++;
       subscription.unsubscribe();
+      window.removeEventListener("online", recheck);
       window.removeEventListener("check-member", recheck);
     };
   }, []);
@@ -82,10 +105,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await supabase.auth.signOut({ scope: "local" });
       throw Error("Account inactive");
     }
+    remember(profile.data);
     storage.switchScope(identity(profile.data));
     setUser(profile.data);
   }
   async function logout() {
+    if (
+      user &&
+      (await entries(identity(user)).catch(() => [])).length &&
+      !window.confirm(
+        "Unsynced entries will stay on this device. Sign in again with this account to sync. Sign out?",
+      )
+    )
+      return;
+    if (user) await forget(user.id).catch(() => {});
     setUser(null);
     window.dispatchEvent(new Event("session-ended"));
     await supabase.auth.signOut({ scope: "local" });

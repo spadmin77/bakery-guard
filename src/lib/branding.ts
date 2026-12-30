@@ -4,7 +4,13 @@ import { supabase } from "./api";
 const fallback = "/bakery.svg";
 const cacheKey = "business-logo:" + import.meta.env.VITE_SUPABASE_URL;
 let current = fallback;
+const nameKey = cacheKey + ":name";
+let businessName: string = import.meta.env.VITE_BUSINESS_NAME;
+export const getBusinessName = () => businessName;
+export const useBusinessName = () => useSyncExternalStore(subscribe,getBusinessName);
+
 try {
+  businessName = localStorage.getItem(nameKey) || businessName;
   current = localStorage.getItem(cacheKey) || fallback;
 } catch {
   /* Cache is optional. */
@@ -42,7 +48,7 @@ function updateInstallIcons(logo: string | null) {
         type: "image/png",
       };
     });
-    const name = import.meta.env.VITE_BUSINESS_NAME;
+    const name = businessName;
     const root = location.origin + "/";
     const manifest = {
       name,
@@ -64,7 +70,11 @@ function updateInstallIcons(logo: string | null) {
   };
   image.src = logo;
 }
-function apply(logo: string | null) {
+function apply(logo: string | null, name: string = businessName) {
+  if (name !== businessName) installedLogo = "refresh";
+  businessName = name;
+  document.title = businessName;
+  try {localStorage.setItem(nameKey,businessName)} catch { /* Optional cache */ }
   updateInstallIcons(logo);
   current = logo || fallback;
   try {
@@ -88,10 +98,18 @@ export async function refreshLogo() {
   const request = ++revision;
   const { data, error } = await supabase
     .from("business_branding")
-    .select("logo")
+    .select("*")
     .eq("singleton", true)
     .single();
-  if (!error && data && request === revision) apply(data.logo);
+  if (!error && data && request === revision) apply(data.logo, data.business_name || import.meta.env.VITE_BUSINESS_NAME);
+}
+export async function saveBusinessName(value: string) {
+  const business_name = value.trim();
+  if (!business_name || business_name.length>80) throw Error("Enter a business name of 1–80 characters.");
+  const {data,error}=await supabase.from("business_branding").update({business_name}).eq("singleton",true).select("*").single();
+  if (error || !data) throw Error("Unable to save. Check your connection and the business name migration.");
+  revision++;
+  apply(data.logo,data.business_name);
 }
 export async function saveLogo(file: File | null) {
   let logo: string | null = null;
@@ -121,7 +139,7 @@ export async function saveLogo(file: File | null) {
     .from("business_branding")
     .update({ logo })
     .eq("singleton", true)
-    .select("logo")
+    .select("*")
     .single();
   if (error)
     throw Error(
@@ -141,7 +159,7 @@ function subscribe(fn: () => void) {
 export const getLogo = () => current;
 export const useLogo = () => useSyncExternalStore(subscribe, getLogo);
 export function startBranding() {
-  if (current !== fallback) apply(current);
+  apply(current);
   void refreshLogo();
   let lastFocus = Date.now();
   window.addEventListener("focus", () => {

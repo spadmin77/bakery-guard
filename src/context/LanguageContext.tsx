@@ -1,3 +1,4 @@
+import {useBusinessName} from "../lib/branding";
 import React, { createContext, useState, useEffect } from 'react';
 import type { Language } from '../translations';
 import { translations } from '../translations';
@@ -28,7 +29,9 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     storage.set('app_lang', lang);
   };
 
+  const businessName = useBusinessName();
   const t = (key: keyof typeof translations['en']): string => {
+    if (key==="bakeryGuard") return businessName;
     return translations[language][key] || translations['en'][key] || key;
   };
 

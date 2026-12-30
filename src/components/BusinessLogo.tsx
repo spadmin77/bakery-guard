@@ -1,5 +1,10 @@
 import { useRef, useState } from "react";
-import { saveLogo, useLogo } from "../lib/branding";
+import {
+  saveLogo,
+  useLogo,
+  useBusinessName,
+  saveBusinessName,
+} from "../lib/branding";
 export function BusinessLogo({ className = "" }: { className?: string }) {
   return (
     <img src={useLogo()} className={"business-logo " + className} alt="" />
@@ -60,5 +65,46 @@ export function LogoEditor() {
       )}
       {message && <p role="status">{message}</p>}
     </div>
+  );
+}
+
+export function NameEditor() {
+  const name = useBusinessName();
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  return (
+    <form
+      className="name-editor"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const next = new FormData(e.currentTarget).get("business");
+        setBusy(true);
+        try {
+          await saveBusinessName(String(next));
+          setMessage("Name updated.");
+        } catch (error) {
+          setMessage(
+            error instanceof Error ? error.message : "Unable to save.",
+          );
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <label>
+        Business name
+        <input
+          key={name}
+          name="business"
+          required
+          maxLength={80}
+          defaultValue={name}
+        />
+      </label>
+      <button className="action" disabled={busy}>
+        Save name
+      </button>
+      {message && <small role="status">{message}</small>}
+    </form>
   );
 }

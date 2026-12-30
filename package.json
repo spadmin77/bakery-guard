@@ -7,7 +7,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "build:sql": "node scripts/build-install.mjs",
-    "test": "node scripts/build-install.mjs --check && node tests/install.mjs && node tests/database.mjs && node tests/inventory.mjs && node tests/page-access.mjs",
+    "test": "node scripts/build-install.mjs --check && node tests/install.mjs && node tests/database.mjs && node tests/inventory.mjs && node tests/page-access.mjs && node tests/report.mjs",
     "test:browser": "npm run build:test && node tests/browser.mjs",
     "verify": "npm run lint && npm test && npm run build && npm run test:browser && node tests/responsive.mjs && node tests/passwords.mjs && node tests/navigation.mjs",
     "test:responsive": "npm run build:test && node tests/responsive.mjs",

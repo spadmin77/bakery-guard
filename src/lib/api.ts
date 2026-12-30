@@ -39,6 +39,7 @@ export async function api(
   options: {
     table?: string;
     id?: string;
+    replay?: boolean;
     filter?: string;
     offset?: number;
   } = {},
@@ -123,6 +124,10 @@ export async function api(
     return q;
   };
   const { data, error } = await query().select("id").maybeSingle();
+  if(error?.code==="23505" && options.replay && action==="insert" && value.id) {
+    const existing=await relation.select("id").eq("id",value.id).maybeSingle();
+    if(existing.data?.id===value.id)return existing.data;
+  }
   if (error) throw Error(error.message);
   if (!data)
     throw Error("Record changed or unavailable. Refresh and try again.");

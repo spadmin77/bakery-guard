@@ -16,6 +16,7 @@ await db.exec(
 await db.exec(readFileSync("supabase/migrations/20270101000100_manager.sql", "utf8"));
 await db.exec(readFileSync("supabase/migrations/20270102000100_batch_permissions.sql", "utf8"));
 await db.exec(readFileSync("supabase/migrations/20270103000100_page_access.sql", "utf8"));
+await db.exec(readFileSync("supabase/migrations/20270104000100_business_and_reports.sql", "utf8"));
 const owner = "owner@example.invalid",
   staff = "251912345678@phone.invalid";
 const ownerPassword = crypto.randomUUID();
@@ -95,6 +96,9 @@ try {
     "src",
     /^data:image\/png/,
   );
+  await page.getByLabel("Business name",{exact:true}).fill("Sunrise Bakery");
+  await click("Save name");
+  await expect(page.locator(".rail strong").first()).toHaveText("Sunrise Bakery");
   await page.locator('.rail a[href="/staff"]').click();
   await page.getByRole("button", { name: "Add staff" }).click();
   await fill("email", "employee@example.invalid");
@@ -117,13 +121,13 @@ try {
   await expect(page.getByText("New manager", { exact: true })).toBeVisible();
   await expect(page.getByText(/Password change required/)).toHaveCount(3);
   const admin = await browser.newPage({storageState: await page.context().storageState(), serviceWorkers:"block"});
-  await admin.goto(origin + "/staff");
+  await admin.goto(origin + "/permissions");
   const toggle = admin.getByRole("switch", {name:/New manager/});
   await expect(toggle).toBeChecked();
   async function setPage(name, label, enable) {
     const card = admin.locator(".staff-member").filter({hasText:name});
     const access = card.locator(".page-access");
-    if (!(await access.evaluate(el=>el.open))) await access.locator("summary").click();
+
     const box = access.getByRole("checkbox",{name:name+" · "+label, exact:true});
     await expect(box).toBeChecked({checked: !enable});
     await box.click();
@@ -203,10 +207,12 @@ try {
       .must_change_password,
   ).toBe(false);
   await expect(page.locator('a[href="/financials"]').first()).toBeAttached();
-  await expect(page.locator('a[href="/staff"]')).toHaveCount(0);
+  await expect(page.locator('a[href="/staff"],a[href="/permissions"]')).toHaveCount(0);
   await page.goto(origin + "/financials");
   await expect(page.locator(".metric").first()).toBeVisible();
   await expect(page.locator(".batch-buttons")).toHaveCount(0);
+  await page.goto(origin + "/permissions");
+  await expect(page).toHaveURL(origin + "/dashboard");
   await page.goto(origin + "/staff");
   await expect(page).toHaveURL(origin + "/dashboard");
   const latest = await query(
@@ -239,6 +245,8 @@ try {
   });
   const managerState = await page.context().storageState();
   await asManager();
+  expect((await asManager("select reserve_report() as receipt")).rows[0].receipt.name).toBe("New manager");
+  await expect(asManager("select reserve_report()")).rejects.toThrow(/Wait a minute/);
   await expect(asManager("select set_page_access(auth.uid(),'staff',true)")).rejects.toThrow(/Owner/);
   await expect(asManager("update profiles set page_access='{}' where id=auth.uid()")).rejects.toThrow(/permission denied/);
   await expect(asManager("insert into petty_cash(type,amount) values('In',5)")).rejects.toThrow(/row-level security/);
@@ -269,6 +277,16 @@ try {
   await page.locator("h4").filter({hasText:/transport/i}).click();
   await expect(page.locator(".receipt-logo")).toHaveCount(0);
   expect((await query("select category from expenses")).category).toBe("transport");
+  await page.context().setOffline(true);
+  await expect(page.locator(".sync-note")).toBeVisible();
+  await categories.selectOption("utilities");
+  await page.locator("form input[type=number]").fill("15");
+  await page.locator("form button[type=submit]").click();
+  await expect(page.getByText("1 unconfirmed entry")).toBeVisible();
+  expect((await query("select count(*)::int as n from expenses")).n).toBe(1);
+  await page.context().setOffline(false);
+  await expect.poll(async()=>(await query("select count(*)::int as n from expenses")).n).toBe(2);
+  await expect(page.locator(".sync-note")).toHaveCount(0);
   await page.goto(origin+"/waste");
   const form = page.locator("#waste-entry");
   await expect(form).toBeHidden();
@@ -349,6 +367,42 @@ try {
   expect((await asSales("select qty from production_batches where product_type='Bread'")).rows).toEqual([{qty:3}]);
   await asManager("update production_batches set status='Rejected' where product_type='Bread' and status='Pending'");
   expect((await asSales("select qty from production_batches where product_type='Bread'")).rows).toEqual([{qty:3}]);
+  await manager.goto(origin+"/cashier");
+  await expect(manager.getByText("Sold by: Sales clerk",{exact:true})).toBeVisible();
+  const till=await browser.newPage({storageState:await page.context().storageState(),serviceWorkers:"allow"});
+  till.setDefaultTimeout(15000);
+  await till.goto(origin+"/cashier");
+  const item=till.getByText("Bread",{exact:true}).first();
+  await expect(item).toBeVisible();
+  await till.evaluate(()=>Promise.race([navigator.serviceWorker.ready.then(()=>true),new Promise((_,reject)=>setTimeout(()=>reject(Error("Service worker not ready")),15000))]));
+  await till.reload();
+  await expect(item).toBeVisible();
+  await till.context().setOffline(true);
+  await expect(till.getByText("Offline",{exact:true})).toBeVisible();
+  async function sellOffline(){
+    await item.click();
+    await till.locator("input[type=number]").fill("1");
+    await till.getByRole("button",{name:/Sell/i}).last().click();
+    await expect(till.getByText("1 unconfirmed entry")).toBeVisible();
+    await expect(till.locator(".receipt-logo")).toHaveCount(0);
+  }
+  await sellOffline();
+  await till.reload();
+  await expect(till.getByText("1 unconfirmed entry")).toBeVisible();
+  await expect(item).toBeVisible();
+  const balance=async()=>Number((await query("select qty from production_batches where product_type='Bread' and status='Confirmed'")).qty);
+  expect(await balance()).toBe(3);
+  await till.context().setOffline(false);
+  await expect.poll(balance).toBe(2);
+  await expect(till.locator(".sync-note")).toHaveCount(0);
+  await till.context().setOffline(true);
+  await sellOffline();
+  await sellBread(2);
+  await till.context().setOffline(false);
+  await expect(till.getByText("Review required",{exact:true})).toBeVisible();
+  expect(await balance()).toBe(0);
+  await till.close();
+  console.log("Named seller, offline reload, reconnect and stock conflict passed");
   console.log("Baker submission, owner switch, manager approval and salesperson checkout passed");
   console.log(
     "Manager permissions, light default, owner logo, public visibility, staff phone and six-character passwords passed",

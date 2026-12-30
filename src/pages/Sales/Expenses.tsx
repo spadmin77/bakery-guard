@@ -113,12 +113,12 @@ export const Expenses: React.FC = () => {
 
             {/* Amount */}
             <div className="space-y-4">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2 px-1">
+              <label htmlFor="expenses-amount" className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2 px-1">
                 <span className="material-symbols-outlined text-[16px]">payments</span> {t('total')}
               </label>
               <div className="relative group/input">
                 <span className={`absolute left-6 top-1/2 -translate-y-1/2 font-black text-lg transition-colors duration-300 ${category ? 'text-slate-900 dark:text-white' : 'text-slate-400'}`}>{t('etb')}</span>
-                <input
+                <input id="expenses-amount"
                   type="number"
                   inputMode="decimal"
                   value={amount}
@@ -131,10 +131,10 @@ export const Expenses: React.FC = () => {
 
             {/* Description */}
             <div className="space-y-4">
-               <label className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2 px-1">
+               <label htmlFor="expenses-desc" className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2 px-1">
                 <span className="material-symbols-outlined text-[16px]">notes</span> {t('description')} <span className="font-normal opacity-50 lowercase transition-opacity duration-300">({t('optional')})</span>
               </label>
-              <textarea
+              <textarea id="expenses-desc"
                 value={desc}
                 onChange={e => setDesc(e.target.value)}
                 placeholder={t('whatFor')}

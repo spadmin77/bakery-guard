@@ -153,8 +153,8 @@ export const PendingOrders: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="space-y-2 relative">
                 <span className="material-symbols-outlined absolute left-4 top-10 text-slate-400">person</span>
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('customer')}</label>
-                <input
+                <label htmlFor="pendingorders-customerName" className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('customer')}</label>
+                <input id="pendingorders-customerName"
                   type="text"
                   placeholder={t('customer')}
                   value={customerName}
@@ -166,8 +166,8 @@ export const PendingOrders: React.FC = () => {
 
               <div className="space-y-2 relative">
                 <span className="material-symbols-outlined absolute left-4 top-10 text-slate-400">phone</span>
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('phone')}</label>
-                <input
+                <label htmlFor="pendingorders-customerPhone" className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('phone')}</label>
+                <input id="pendingorders-customerPhone"
                   type="tel"
                   placeholder={t('phone')}
                   value={customerPhone}
@@ -180,8 +180,8 @@ export const PendingOrders: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="flex gap-3 space-y-2 md:space-y-0 items-end">
                 <div className="flex-[2] space-y-2 relative">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('product')}</label>
-                  <select
+                  <label htmlFor="pendingorders-selectedProductId" className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('product')}</label>
+                  <select id="pendingorders-selectedProductId"
                     value={selectedProductId}
                     onChange={(e) => setSelectedProductId(e.target.value)}
                     className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:border-primary focus:outline-none transition-colors appearance-none"
@@ -195,8 +195,8 @@ export const PendingOrders: React.FC = () => {
                   <span className="material-symbols-outlined absolute right-4 top-10 text-slate-400 pointer-events-none">arrow_drop_down</span>
                 </div>
                 <div className="flex-1 space-y-2">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('qty')}</label>
-                  <input
+                  <label htmlFor="pendingorders-qty" className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('qty')}</label>
+                  <input id="pendingorders-qty"
                     type="number"
                     placeholder="0"
                     value={qty}
@@ -209,8 +209,8 @@ export const PendingOrders: React.FC = () => {
 
               <div className="space-y-2 relative">
                 <span className="material-symbols-outlined absolute left-4 top-10 text-slate-400">event</span>
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('deliveryDate')}</label>
-                <input
+                <label htmlFor="pendingorders-deliveryDate" className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('deliveryDate')}</label>
+                <input id="pendingorders-deliveryDate"
                   type="date"
                   value={deliveryDate}
                   onChange={(e) => setDeliveryDate(e.target.value)}
@@ -222,8 +222,8 @@ export const PendingOrders: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="space-y-2 relative">
                 <span className="material-symbols-outlined absolute left-4 top-10 text-slate-400">payments</span>
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('advancePayment')}</label>
-                <input
+                <label htmlFor="pendingorders-advancePayment" className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('advancePayment')}</label>
+                <input id="pendingorders-advancePayment"
                   type="number"
                   placeholder="0"
                   value={advancePayment}
@@ -234,8 +234,8 @@ export const PendingOrders: React.FC = () => {
 
               <div className="space-y-2 relative">
                 <span className="material-symbols-outlined absolute left-4 top-10 text-slate-400">notes</span>
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('additionalNote')}</label>
-                <input
+                <label htmlFor="pendingorders-additionalNote" className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('additionalNote')}</label>
+                <input id="pendingorders-additionalNote"
                   type="text"
                   placeholder={t('additionalNote')}
                   value={additionalNote}

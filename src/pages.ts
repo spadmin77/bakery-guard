@@ -8,6 +8,7 @@ function page<T extends ComponentType>(load: () => Promise<{ default: T }>) {
 export const Dashboard = page(() =>
   import("./pages/Owner/Dashboard").then((m) => ({ default: m.Dashboard })),
 );
+export const Permissions = page(() => import("./pages/Owner/Permissions").then(m=>({default:m.Permissions})));
 export const Staff = page(() =>
   import("./pages/Owner/Staff").then((m) => ({ default: m.Staff })),
 );
@@ -74,6 +75,7 @@ const routes: Record<string, { preload: () => Promise<unknown> }> = {
   waste: Waste,
   financials: Financials,
   staff: Staff,
+  permissions: Permissions,
   dailyhub: DailyHub,
 };
 

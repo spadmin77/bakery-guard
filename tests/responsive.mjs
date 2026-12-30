@@ -85,6 +85,7 @@ try {
         "products",
         "orders",
         "staff",
+        "permissions",
         "settings",
         "financials",
         "targets",
@@ -125,6 +126,11 @@ try {
         .toBe(12.5);
     }
     if (path === "products") {
+      const filters=page.locator(".product-filters button");
+      await expect(filters).toHaveCount(8);
+      await filters.last().click();
+      await expect(filters.last()).toHaveAttribute("aria-pressed","true");
+      await filters.first().click();
       await page
         .locator(".photo-editor input")
         .first()
