@@ -9,7 +9,7 @@ The frontend is a static React application. Supabase provides Auth, PostgreSQL, 
 3. Create the first owner in Supabase following those instructions if this bakery has no owner.
 4. Use a separate hosting deployment and domain for each client. Configure VITE_SUPABASE_PROJECT_ID (the 20-character reference only) and VITE_SUPABASE_PUBLISHABLE_KEY as build variables using the chosen project's Connect panel. Existing deployments can keep VITE_SUPABASE_URL instead of the ID. Remove that URL when switching projects. Always replace both the project reference and the matching publishable key. For development copy .env.example to .env.local and fill both values. Never use a service-role key, secret key or database password in Vite. Do not commit .env.local.
 5. Use Node 24 to run `npm ci` and `npm run build`. Publish only dist on any HTTPS static host. Rewrite missing page routes to /index.html. Vercel uses vercel.json. Netlify and Cloudflare Pages can use the included _redirects file. Allow HTTPS and WSS connections to your Supabase project in content security policies. Rebuild after changing project or business settings. For development use `npm run dev`.
-6. Sign in as the owner, then create employees under Staff. See [the operations guide](UserGuide.md).
+6. Sign in as the owner, then create employees under Staff. See [the operations guide](UserGuide.md) and [role permissions matrix](UserGuide.md#role-permissions-matrix).
 
 ## Configuration and upgrades
 

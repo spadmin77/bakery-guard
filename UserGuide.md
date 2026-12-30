@@ -6,11 +6,31 @@ The project administrator creates the first owner in Supabase as described in AC
 
 Open Staff → Add staff. Enter the employee's name, email or phone number, role and a unique temporary password of at least 6 characters. Select Create account. Deliver the password privately. No registration email is sent.
 
-Choose **Manager** for someone who oversees daily operations. Managers can manage products, targets, inventory, batches, orders, checkout, waste and expenses. They can review financial reports and lock or reopen the current day. Only the owner can administer staff, change the business logo, post petty cash entries, reverse sales or delete confirmed batches.
-
 Staff use Sign in with their chosen email or phone number and temporary password. Choose and confirm a different private password before accessing any bakery records. Sign in again with the new password. Never share it with the owner.
 
 Sign out before sharing a device. Signing in and saving changes require a connection. If connectivity drops, refresh and verify the transaction before trying again.
+
+## Role permissions matrix
+
+Choose **Manager** in Staff → Add staff to delegate daily operations, financial reporting and day locking. Existing accounts keep their assigned roles.
+
+| Action | Owner | Manager | Baker | Salesperson |
+| --- | :---: | :---: | :---: | :---: |
+| View role dashboard, finished stock and Daily Hub | Yes | Yes | Yes | Yes |
+| Record waste | Yes | Yes | Yes | Yes |
+| Manage products, prices and production targets | Yes | Yes | No | No |
+| View inventory and add materials | Yes | Yes | Yes | No |
+| Edit existing materials | Yes | Yes | No | No |
+| Submit production batches | Yes | Yes | Yes | No |
+| Approve or reject batches | Yes | Yes | No | No |
+| Start orders and mark them ready | Yes | Yes | Yes | No |
+| Take orders, collect payments and use checkout | Yes | Yes | No | Yes |
+| Record expenses | Yes | Yes | No | Yes |
+| View financial reports and petty cash ledger | Yes | Yes | No | No |
+| Lock or reopen the current day | Yes | Yes | No | No |
+| Post petty cash entries | Yes | No | No | No |
+| Reverse direct sales or delete unused confirmed batches | Yes | No | No | No |
+| Manage staff accounts or change the business logo | Yes | No | No | No |
 
 ## Finding your tools
 
