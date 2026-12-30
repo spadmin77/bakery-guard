@@ -13,6 +13,7 @@ await db.exec(
     "utf8",
   ),
 );
+await db.exec(readFileSync("supabase/migrations/20270101000100_manager.sql", "utf8"));
 const owner = "owner@example.invalid",
   staff = "251912345678@phone.invalid";
 const ownerPassword = crypto.randomUUID();
@@ -100,11 +101,12 @@ try {
   await click("Create account");
   await expect(page.getByText("Email baker", { exact: true })).toBeVisible();
   await page.getByLabel("Sign in with").selectOption("phone");
+  await page.locator('select[name=role]').selectOption("Manager");
   await fill("phone", "0912 345 678");
-  await fill("name", "New baker");
+  await fill("name", "New manager");
   await fill("password", initial);
   await click("Create account");
-  await expect(page.getByText("New baker", { exact: true })).toBeVisible();
+  await expect(page.getByText("New manager", { exact: true })).toBeVisible();
   await expect(page.getByText(/Password change required/)).toHaveCount(2);
   const { id } = await query("select id from auth.users where email=$1", staff);
   await query(
@@ -175,16 +177,33 @@ try {
     (await query("select must_change_password from profiles where id=$1", id))
       .must_change_password,
   ).toBe(false);
+  await expect(page.locator('a[href="/financials"]').first()).toBeAttached();
+  await expect(page.locator('a[href="/staff"]')).toHaveCount(0);
+  await page.goto(origin + "/financials");
+  await expect(page.locator(".metric").first()).toBeVisible();
+  await expect(page.locator(".batch-buttons")).toHaveCount(0);
+  await page.goto(origin + "/staff");
+  await expect(page).toHaveURL(origin + "/dashboard");
   const latest = await query(
     "select id from auth.sessions where user_id=$1 order by created_at desc limit 1",
     id,
   );
-  await db.transaction(async (tx) => {
+  const asManager = (sql) => db.transaction(async (tx) => {
     await tx.exec("set local role authenticated");
     await tx.query(
       "select set_config('bakery.user_id',$1,true),set_config('bakery.session_id',$2,true)",
       [id, latest.id],
     );
+    if (sql) return tx.query(sql);
+    expect((await tx.query("select bakery_private.staff_role() as role")).rows[0].role).toBe("Manager");
+    await tx.query("insert into product_menu(name,status,base_unit_price) values('Roll','Confirmed',5)");
+    await tx.query("insert into production_batches(product_type,qty,status,submitted_by) values('Roll',3,'Pending',auth.uid())");
+    await tx.query("update production_batches set status='Confirmed' where product_type='Roll'");
+    expect((await tx.query("delete from production_batches where product_type='Roll' returning id")).rows).toHaveLength(0);
+    await tx.query("select record_stock(gen_random_uuid(),'Roll',1,5,null,null,bakery_private.today())");
+    expect((await tx.query("select * from sales_records")).rows).toHaveLength(1);
+    await tx.query("insert into day_locks(locked_by) values(auth.uid())");
+    expect((await tx.query("delete from day_locks returning id")).rows).toHaveLength(1);
     expect(
       (await tx.query("select * from product_menu")).rows.length,
     ).toBeGreaterThan(0);
@@ -193,6 +212,10 @@ try {
         .rows,
     ).toHaveLength(0);
   });
+  await asManager();
+  await expect(asManager("insert into petty_cash(type,amount) values('In',5)")).rejects.toThrow(/row-level security/);
+  await expect(asManager("select reverse_sale(gen_random_uuid())")).rejects.toThrow(/Access denied/);
+  await expect(asManager("select prepare_staff('test@example.invalid','Test','Manager')")).rejects.toThrow(/Owner/);
   await page.evaluate(() => localStorage.clear());
   await page.goto(origin + "/login");
   await fill("email", "employee@example.invalid");
@@ -200,7 +223,7 @@ try {
   await click("Sign in");
   await expect(gate).toBeVisible();
   console.log(
-    "Light default, owner logo, public visibility, staff phone and six-character passwords passed",
+    "Manager permissions, light default, owner logo, public visibility, staff phone and six-character passwords passed",
   );
   console.log(
     "Owner setup, staff creation, first login, session lockout and new password passed",

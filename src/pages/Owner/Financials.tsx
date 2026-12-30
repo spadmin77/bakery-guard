@@ -1,3 +1,4 @@
+import { useAuth } from '../../context/AuthContext';
 import {displayDate} from '../../lib/business'
 import {PageHeader} from '../../components/PageHeader'
 import {businessDate} from '../../lib/business'
@@ -9,6 +10,7 @@ import { storage } from '../../lib/storage';
 
 export const Financials: React.FC = () => {
 
+  const owner = useAuth().user?.role === "Owner";
   const { t } = useLanguage();
   const [sales, setSales] = useState<any[]>([]);
   const [expenses, setExpenses] = useState<any[]>([]);
@@ -37,7 +39,7 @@ export const Financials: React.FC = () => {
 
   const handleAddPetty = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!pettyAmount || isNaN(Number(pettyAmount))) return;
+    if (!owner || !pettyAmount || isNaN(Number(pettyAmount))) return;
 
     setSaving(true);
     try {
@@ -78,10 +80,10 @@ export const Financials: React.FC = () => {
         <div className="metrics">
  {[[t('netProfit'),netProfit,'account_balance_wallet'],[t('sales'),totalRevenue,'trending_up'],[t('expenses'),totalExpenses+totalPettyOut,'trending_down'],[t('pettyCash'),pettyBalance,'payments']].map(([label,amount,icon])=><section className="metric" key={icon}><div><span className="material-symbols-outlined" aria-hidden>{icon}</span>{label}</div><strong>{amount.toLocaleString()} <small>{t('etb')}</small></strong></section>)}
  </div>
- <div className="batch-buttons">
+ {owner && <div className="batch-buttons">
  <button className="action" onClick={()=>{setPettyType('In');setIsPettyModalOpen(true)}}>{t('addCash')}</button>
  <button className="secondary" onClick={()=>{setPettyType('Out');setIsPettyModalOpen(true)}}>{t('spendCash')}</button>
- </div>
+ </div>}
  {/* Ledgers Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Sales Ledger */}

@@ -6,6 +6,8 @@ The project administrator creates the first owner in Supabase as described in AC
 
 Open Staff → Add staff. Enter the employee's name, email or phone number, role and a unique temporary password of at least 6 characters. Select Create account. Deliver the password privately. No registration email is sent.
 
+Choose **Manager** for someone who oversees daily operations. Managers can manage products, targets, inventory, batches, orders, checkout, waste and expenses. They can review financial reports and lock or reopen the current day. Only the owner can administer staff, change the business logo, post petty cash entries, reverse sales or delete confirmed batches.
+
 Staff use Sign in with their chosen email or phone number and temporary password. Choose and confirm a different private password before accessing any bakery records. Sign in again with the new password. Never share it with the owner.
 
 Sign out before sharing a device. Signing in and saving changes require a connection. If connectivity drops, refresh and verify the transaction before trying again.
@@ -14,17 +16,17 @@ Sign out before sharing a device. Signing in and saving changes require a connec
 
 Use the sidebar on desktop or the bottom navigation on narrow screens. More opens additional tools. Use the language control in the top bar to switch between English, Amharic and Afaan Oromoo. In Settings, use the camera beside your name to change your profile picture. Choose Light, Dark or System under Appearance.
 
-Owners can select the camera on a product in Products to add a photo. Put the product in the center of the picture for a square crop. Set Min stock to the quantity that should trigger a warning. Alerts appear when the remaining quantity falls below this number. Zero turns the alert off.
+Owners and managers can select the camera on a product in Products to add a photo. Put the product in the center of the picture for a square crop. Set Min stock to the quantity that should trigger a warning. Alerts appear when the remaining quantity falls below this number. Zero turns the alert off.
 
 ## Daily workflow
 
-1. The owner sets the menu, unit prices, production targets and raw materials. Confirm the configured currency and business day.
-2. Bakers submit a separate batch for each run. The owner reviews pending batches before sale. Target progress uses all confirmed output, even after some is sold or discarded.
+1. The owner or manager sets the menu, unit prices, production targets and raw materials. Confirm the configured currency and business day.
+2. Bakers submit a separate batch for each run. The owner or manager reviews pending batches before sale. Target progress uses all confirmed output, even after some is sold or discarded.
 3. Sales staff select a product and quantity. Check the price before submitting. Successful direct sales consume the oldest batches first at the latest confirmed batch price for that product. The receipt appears after confirmation.
 4. Record damaged or expired goods in Waste. Waste reduces available stock. The report shows estimated lost retail value separately. It is not deducted again as an expense.
 5. Custom orders use separately made goods. Record any deposit on booking. The baker starts production and marks the order ready. The cashier collects the outstanding balance and confirms completion once. Completed orders recognize full sales revenue without taking retail shelf stock. The cashier collection view attributes deposits to booking and balances to fulfillment.
 6. Record each cost once. Petty cash outflows count as spending. Do not duplicate those amounts in Expenses. Profit displays are simple sales less recorded outflows. They do not calculate taxes, accruals or cost of goods sold.
-7. The owner checks receipts, cash and remaining stock before closing the day. A direct sale can be reversed on its open business day. The reversal restores the original batches. Owner reopening is logged. Escalate incorrect completed orders to the administrator.
+7. The owner or manager checks receipts, cash and remaining stock before closing the day. A direct sale can be reversed on its open business day. The reversal restores the original batches. Owner reopening is logged. Escalate incorrect completed orders to the administrator.
 8. Owners may rename, suspend or reactivate non-owner staff. The database checks active membership on each business request. A screen may show stale information until the next refresh.
 
 ## If a save fails

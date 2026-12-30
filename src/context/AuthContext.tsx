@@ -6,7 +6,7 @@ import { storage } from "../lib/storage";
 export function identity(user: User) {
   return user.id + ":" + user.role + ":" + !!user.must_change_password;
 }
-export type Role = "Owner" | "Baker" | "Salesperson";
+export type Role = import("../types").UserRole;
 export interface User {
   id: string;
   name: string;

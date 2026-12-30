@@ -1,3 +1,4 @@
+import { managesOperations } from "../../types";
 import {PageHeader} from '../../components/PageHeader'
 import {businessDate} from '../../lib/business'
 import React, { useState, useEffect } from 'react';
@@ -217,8 +218,7 @@ export const Dashboard: React.FC = () => {
 
 
   const toggleLock = async () => {
-    // Gap 5 fix: day locking is an Owner-only action – enforce at function level
-    if (!user || user.role !== 'Owner') return;
+    if (!managesOperations(user?.role) || !user) return;
     const today = businessDate();
     try {
       vibrateConfirm();

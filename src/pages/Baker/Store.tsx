@@ -1,3 +1,4 @@
+import { managesOperations } from "../../types";
 import { PageHeader } from "../../components/PageHeader";
 import React, { useState } from "react";
 import { useAuth } from "../../context/AuthContext";
@@ -26,7 +27,7 @@ export const Store: React.FC = () => {
     price: "",
     qty: "",
   });
-  const isOwner = user?.role === "Owner";
+  const canManage = managesOperations(user?.role);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -190,7 +191,7 @@ export const Store: React.FC = () => {
               key={item.id}
               className="glass rounded-2xl p-6 premium-shadow flex flex-col justify-between relative group"
             >
-              {isOwner && (
+              {canManage && (
                 <button
                   aria-label={t("edit") + " " + item.item_name}
                   onClick={() => openEdit(item)}

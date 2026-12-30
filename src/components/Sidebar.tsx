@@ -15,13 +15,14 @@ export function Sidebar() {
   }, [location.pathname]);
   if (!user) return null;
   const owner = user.role === "Owner",
+    operator = owner || user.role === "Manager",
     baker = user.role === "Baker";
   const home = ["dashboard", "grid_view", t("dashboard")];
   const orders = ["orders", "shopping_bag", t("orders")];
   const waste = ["waste", "delete_sweep", t("waste")];
   const stock = ["stock", "inventory_2", t("stock")];
   const catalog = ["products", "bakery_dining", t("products")];
-  const primary = owner
+  const primary = operator
     ? [
         home,
         orders,
@@ -31,7 +32,7 @@ export function Sidebar() {
     : baker
       ? [home, ["production", "bakery_dining", t("production")], orders, waste]
       : [home, ["cashier", "point_of_sale", t("pointOfSale")], orders, stock];
-  const secondary = owner
+  const secondary = operator
     ? [
         ["inventory", "storefront", t("inventory")],
         stock,
@@ -40,7 +41,7 @@ export function Sidebar() {
         ["expenses", "payments", t("expenses")],
         waste,
         ["financials", "receipt_long", t("financials")],
-        ["staff", "group", t("staff")],
+        ...(owner ? [["staff", "group", t("staff")]] : []),
       ]
     : baker
       ? [catalog, ["inventory", "storefront", t("inventory")], stock]

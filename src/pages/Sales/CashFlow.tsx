@@ -1,3 +1,4 @@
+import { managesOperations } from "../../types";
 import {ProductPhoto} from '../../components/ProductPhoto'
 import {PageHeader} from '../../components/PageHeader'
 import {businessDate} from '../../lib/business'
@@ -60,7 +61,7 @@ export const CashFlow: React.FC = () => {
   const [selectedProduct, setSelectedProduct] = useState('');
   const [saleQty, setSaleQty] = useState('');
   const [activeReceipt, setActiveReceipt] = useState<any>(null);
-  const isOwner = user?.role === 'Owner';
+  const canManage = managesOperations(user?.role);
 
   const handleSale = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -229,7 +230,7 @@ export const CashFlow: React.FC = () => {
         </div>
 
         {/* History Section for Owner */}
-        {isOwner && (
+        {canManage && (
           <div className="pt-8 border-t border-slate-200 dark:border-slate-800/50">
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
                 <h2 className="text-sm font-black text-slate-500 uppercase tracking-[0.2em]">{t('historyLog')}</h2>

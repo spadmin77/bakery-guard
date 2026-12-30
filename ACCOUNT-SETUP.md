@@ -10,7 +10,9 @@ Back up existing installations. Check the project reference in the SQL editor be
 - **Existing Bakery Guard project** — skip the base migration. Never reset an existing database. Check Authentication → Users for pending unconfirmed signups. Changing confirmation settings does not fix those accounts. Resolve them before upgrading. If the intended owner already signed up but has no profile, verify their identity and resolve their account with the project administrator before proceeding. Do not delete user records to retry.
 - **Both** — run `supabase/migrations/20261230000100_password_setup.sql` once. Existing active accounts keep their passwords. Existing unused staff approvals must be replaced through Add staff. Keep bakery_private outside exposed schemas.
 
-- Run `supabase/migrations/20261231000100_business_branding.sql` once to enable shared business logos. If the base and password migrations are already installed, run only the branding migration. Its single logo is visible to signed-out visitors. Only the active owner can update it.
+- Run `supabase/migrations/20261231000100_business_branding.sql` once to enable shared business logos. Its single logo is visible to signed-out visitors. Only the active owner can update it.
+
+- Run `supabase/migrations/20270101000100_manager.sql` once after branding. If the other migrations are installed, run only this file. Existing accounts retain their roles. Deploy the updated app before adding managers.
 
 ## 2. Configure Authentication after the migration
 

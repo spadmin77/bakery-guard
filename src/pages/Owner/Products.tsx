@@ -1,3 +1,4 @@
+import { managesOperations } from "../../types";
 import {ProductPhoto} from '../../components/ProductPhoto'
 import {PageHeader} from '../../components/PageHeader'
 import React, { useState, useEffect, useMemo } from 'react';
@@ -72,7 +73,7 @@ export const Products: React.FC = () => {
   const handleAddProduct = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newName) return;
-    if (user?.role === 'Owner' && !newPrice) return;
+    if (managesOperations(user?.role) && !newPrice) return;
 
     try {
       vibrateConfirm();
@@ -85,7 +86,7 @@ export const Products: React.FC = () => {
         min_stock: parseFloat(newMinStock),
         uom: newUom || null,
         category: newCategory || 'Other',
-        status: user?.role === 'Owner' ? 'Confirmed' : 'Pending'
+        status: managesOperations(user?.role) ? 'Confirmed' : 'Pending'
       };
 
       await storage.add('product_menu', product);
@@ -104,7 +105,7 @@ export const Products: React.FC = () => {
   };
 
   const handleUpdateProduct = async (id: string) => {
-    if (user?.role !== 'Owner') return;
+    if (!managesOperations(user?.role)) return;
     try {
       vibrateConfirm();
       await storage.update('product_menu', id, {
@@ -153,7 +154,7 @@ export const Products: React.FC = () => {
     }
   };
 
-  const canManage = user?.role === 'Owner';
+  const canManage = managesOperations(user?.role);
 
   const filteredProducts = products.filter(p => {
     if (activeCategory !== 'All' && p.category !== activeCategory) return false;
@@ -174,7 +175,7 @@ export const Products: React.FC = () => {
   return (
     <div className="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen pb-24 font-manrope">
 
-      <PageHeader title={t('products')}>{user?.role==='Owner'&&<button className='action' onClick={()=>{vibrateShort();setIsAdding(!isAdding)}}><span className='material-symbols-outlined' aria-hidden>{isAdding?'close':'add'}</span>{isAdding?t('cancel'):t('addProduct')}</button>}</PageHeader>
+      <PageHeader title={t('products')}>{canManage&&<button className='action' onClick={()=>{vibrateShort();setIsAdding(!isAdding)}}><span className='material-symbols-outlined' aria-hidden>{isAdding?'close':'add'}</span>{isAdding?t('cancel'):t('addProduct')}</button>}</PageHeader>
 
       <main className="w-full max-w-7xl mx-auto px-4 md:px-8 space-y-8">
 
@@ -219,7 +220,7 @@ export const Products: React.FC = () => {
           ))}
         </div>
 
-        {isAdding && user?.role === 'Owner' && (
+        {isAdding && managesOperations(user?.role) && (
           <div className="glass rounded-3xl p-6 md:p-8 premium-shadow animate-slide-up sm:animate-zoom-in border-t-4 border-t-primary">
             <h2 className="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-6">
               {t('addProduct')}
@@ -249,7 +250,7 @@ export const Products: React.FC = () => {
                     className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:border-primary focus:outline-none transition-colors"
                   />
                 </div>
-                {user?.role === 'Owner' && (
+                {managesOperations(user?.role) && (
                   <div className="space-y-2">
                     <label className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('price')}</label>
                     <input
@@ -445,7 +446,7 @@ export const Products: React.FC = () => {
                           )}
                         </p>
                       </div>
-                      {user?.role === 'Owner' && (
+                      {managesOperations(user?.role) && (
                         <div className="text-left">
                           <p className="text-[9px] font-bold text-slate-400 uppercase tracking-normal mb-1">{t('minStock')}</p>
                           <input
@@ -469,7 +470,7 @@ export const Products: React.FC = () => {
                         <span className="material-symbols-outlined text-[20px]">check_circle</span>
                       </button>
                     )}
-                    {user?.role === 'Owner' && (
+                    {managesOperations(user?.role) && (
                       <>
                         <button
                           onClick={() => {

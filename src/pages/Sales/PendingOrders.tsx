@@ -1,3 +1,4 @@
+import { managesOperations } from "../../types";
 import {displayDate} from '../../lib/business'
 import {PageHeader} from '../../components/PageHeader'
 import {businessDate} from '../../lib/business'
@@ -50,7 +51,7 @@ export const PendingOrders: React.FC = () => {
   const [deliveryDate, setDeliveryDate] = useState('');
   const [advancePayment, setAdvancePayment] = useState('');
   const [additionalNote, setAdditionalNote] = useState('');
-  const isOwner = user?.role === 'Owner';
+  const canManage = managesOperations(user?.role);
 
 
   const handleAddOrder = async (e: React.FormEvent) => {
@@ -116,7 +117,7 @@ export const PendingOrders: React.FC = () => {
   const activeOrders = orders.filter(o => o.status !== 'Completed');
   const readyOrdersCount = orders.filter(o => o.status === 'Ready').length;
   // For the owner, let's just show all true orders (including completed). Do not merge direct sales to avoid confusion.
-  const allOrderView = (isOwner ? [...orders] : activeOrders).sort((a, b) => {
+  const allOrderView = (canManage ? [...orders] : activeOrders).sort((a, b) => {
     const aDate = new Date(a.created_at || a.date).getTime();
     const bDate = new Date(b.created_at || b.date).getTime();
     return bDate - aDate;
@@ -128,7 +129,7 @@ export const PendingOrders: React.FC = () => {
       <PageHeader title={t('orders')}>{user?.role!=='Baker'&&<button className='action' onClick={()=>{vibrateShort();setIsAdding(!isAdding)}}><span className='material-symbols-outlined' aria-hidden>{isAdding?'close':'add'}</span>{isAdding?t('cancel'):t('newOrder')}</button>}</PageHeader>
 
       {/* Ready Alert for Sales/Owner */}
-      {(user?.role === 'Salesperson' || user?.role === 'Owner') && readyOrdersCount > 0 && (
+      {(user?.role === 'Salesperson' || managesOperations(user?.role)) && readyOrdersCount > 0 && (
         <div className="mx-4 md:mx-8 mb-6 p-4 bg-green-500 text-white rounded-2xl shadow-lg shadow-green-500/20 flex items-center justify-between animate-bounce-subtle">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
@@ -330,7 +331,7 @@ export const PendingOrders: React.FC = () => {
                   {t('waitingApproval')}
                 </div>
               ) : order.status === 'Received' ? (
-                user?.role === 'Baker' || user?.role === 'Owner' ? (
+                user?.role === 'Baker' || managesOperations(user?.role) ? (
                   <button
                     onClick={() => handleStatusChange(order.id, order.status)}
                     className="w-full py-4 rounded-xl border-none font-extrabold text-sm bg-primary text-white shadow-lg shadow-primary/20 hover:opacity-90 transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer"
@@ -343,7 +344,7 @@ export const PendingOrders: React.FC = () => {
                   </div>
                 )
               ) : order.status === 'In Progress' ? (
-                user?.role === 'Baker' || user?.role === 'Owner' ? (
+                user?.role === 'Baker' || managesOperations(user?.role) ? (
                   <button
                     onClick={() => handleStatusChange(order.id, order.status)}
                     className="w-full py-4 rounded-xl border-none font-extrabold text-sm bg-amber-500 text-white shadow-lg shadow-amber-500/20 hover:opacity-90 transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer"
@@ -356,7 +357,7 @@ export const PendingOrders: React.FC = () => {
                   </div>
                 )
               ) : order.status === 'Ready' ? (
-                user?.role === 'Salesperson' || user?.role === 'Owner' ? (
+                user?.role === 'Salesperson' || managesOperations(user?.role) ? (
                   <button
                     onClick={() => {
                       if (isLocked) return;

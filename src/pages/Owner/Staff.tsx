@@ -93,6 +93,7 @@ export function Staff() {
               <select name="role" className="block w-full border rounded p-2">
                 <option>Baker</option>
                 <option>Salesperson</option>
+                <option>Manager</option>
               </select>
             </label>
             <label className="block">

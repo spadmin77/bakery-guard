@@ -1,4 +1,4 @@
-export type UserRole = 'Owner' | 'Baker' | 'Salesperson';
+export type UserRole = 'Owner' | 'Manager' | 'Baker' | 'Salesperson';
 
 export interface User {
   id: string;
@@ -25,4 +25,8 @@ export interface HubMessage {
   sender_avatar_url?: string | null;
   message: string;
   created_at: string;
+}
+
+export function managesOperations(role?: string) {
+  return role === 'Owner' || role === 'Manager';
 }
