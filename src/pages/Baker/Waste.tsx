@@ -5,6 +5,8 @@ import {businessDate} from '../../lib/business'
 import React, { useState, useEffect } from 'react';
 import { vibrateConfirm } from '../../lib/haptics';
 import { storage } from '../../lib/storage';
+import { useAuth } from '../../context/AuthContext';
+import { can } from '../../lib/permissions';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useRealtime } from '../../hooks/useRealtime';
 import { getProductName } from '../../lib/productUtils';
@@ -13,6 +15,7 @@ import type { LocalizedProduct } from '../../lib/productUtils';
 export const Waste: React.FC = () => {
 
   const { language, t } = useLanguage();
+  const records = can(useAuth().user, 'waste.record');
   const [productMenu, setProductMenu] = useState<LocalizedProduct[]>([]);
   const [wasteRecords, setWasteRecords] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -98,14 +101,14 @@ export const Waste: React.FC = () => {
   return (
     <div className="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen pb-24 font-manrope">
       <PageHeader title={t('waste')}>
-        <button type="button" className="action" aria-expanded={adding} aria-controls="waste-entry" onClick={() => setAdding(!adding)}>
+        {records && <button type="button" className="action" aria-expanded={adding} aria-controls="waste-entry" onClick={() => setAdding(!adding)}>
           <span className="material-symbols-outlined" aria-hidden>{adding ? 'close' : 'add'}</span>
           {adding ? t('cancel') : t('addWaste')}
-        </button>
+        </button>}
       </PageHeader>
 
       <main className="w-full max-w-7xl mx-auto px-4 md:px-8 space-y-8">
-        <form id="waste-entry" hidden={!adding} onSubmit={handleRecordWaste} className="glass rounded-3xl p-6 md:p-8 premium-shadow border-t-4 border-t-red-500 space-y-5">
+        <form id="waste-entry" hidden={!adding || !records} onSubmit={handleRecordWaste} className="glass rounded-3xl p-6 md:p-8 premium-shadow border-t-4 border-t-red-500 space-y-5">
           <h2 className="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-6">{t('recordWaste')}</h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">

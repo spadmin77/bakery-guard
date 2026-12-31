@@ -1,5 +1,5 @@
 import { canOpen } from "../lib/pages";
-import { canReviewBatches, managesOperations } from "../types";
+import { can } from "../lib/permissions";
 import { getLogo } from "../lib/branding";
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { get, set } from 'idb-keyval';
@@ -26,6 +26,9 @@ interface NotificationContextType {
   clearAll: () => void;
   requestPermission: () => Promise<boolean>;
   notificationPermission: NotificationPermission;
+  /** This person's choice on this device */
+  alertsOn: boolean;
+  setAlertsOn: (on: boolean) => void;
   showNotification: (title: string, body: string, type?: string, link?: string) => void;
 }
 
@@ -36,10 +39,25 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const PROCESSED_IDS_KEY='processed_'+user?.id
   const { language, t } = useLanguage();
   const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [isInitialized, setIsInitialized] = useState(false);
+  // The person whose seen alerts are loaded. The provider outlives sign-in and sign-out.
+  const [readyFor, setReadyFor] = useState<string>();
   const [notificationPermission, setNotificationPermission] = useState<NotificationPermission>(
     typeof Notification !== 'undefined' ? Notification.permission : 'default'
   );
+  const alertsKey = 'alerts_off_' + user?.id;
+  const [, redraw] = useState(0);
+  const alertsOff = localStorage.getItem(alertsKey) === '1';
+  const setAlertsOn = (on: boolean) => {
+    if (on) localStorage.removeItem(alertsKey);
+    else localStorage.setItem(alertsKey, '1');
+    redraw((n) => n + 1);
+    if (!on) {
+      setNotifications([]);
+      setActiveToast(null);
+    } else if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+      void requestPermission();
+    }
+  };
   const [activeToast, setActiveToast] = useState<{ title: string, body: string, icon: string } | null>(null);
 
   // Realtime Data
@@ -53,20 +71,22 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
   // 1. Initial Load from Persistence — load processedIds FIRST so we don't
   //    re-alert for events the user already saw in a previous session.
   useEffect(() => {
-    const init = async () => {
-      const savedProcessedIds=await get<string[]>(PROCESSED_IDS_KEY)
-      if (savedProcessedIds) {
-        // Restore dismissed alert IDs into the ref before generation runs
-        savedProcessedIds.forEach(id => processedIdsRef.current.add(id));
-      }
-      setIsInitialized(true);
-    };
-    init();
-  }, []);
+    let current = true;
+    processedIdsRef.current = new Set();
+    setNotifications([]);
+    setActiveToast(null);
+    if (user?.id)
+      void get<string[]>(PROCESSED_IDS_KEY).catch(() => undefined).then((saved) => {
+        if (!current) return;
+        processedIdsRef.current = new Set(saved);
+        setReadyFor(user.id);
+      });
+    return () => { current = false; };
+  }, [user?.id]);
 
   // 3. Browser Notification Helper
   const showBrowserNotification = (title: string, body: string, icon = getLogo()) => {
-    if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && document.visibilityState !== 'visible') {
+    if (!alertsOff && typeof Notification !== 'undefined' && Notification.permission === 'granted' && document.visibilityState !== 'visible') {
       try {
         new Notification(title, { body, icon });
       } catch (e) {
@@ -76,6 +96,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
   };
 
   const showNotification = (title: string, body: string, type: string = 'info', link?: string) => {
+    if (alertsOff) return;
     // 1. Browser Native Notification
     showBrowserNotification(title, body);
 
@@ -113,13 +134,13 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
   };
 
   useEffect(() => {
-    if (!isInitialized || !user) return;
+    if (!user || readyFor !== user.id) return;
 
     const newAlerts: Notification[] = [];
     const processedIds = processedIdsRef.current;
 
     // --- A. Ready Orders (Sales/Owner) ---
-    if (canOpen(user,'orders') && (user.role === 'Salesperson' || managesOperations(user.role))) {
+    if (can(user,'orders.complete')) {
       orders.filter(o => o.status === 'Ready').forEach(o => {
         const alertId = `ready-${o.id}`;
         if (!processedIds.has(alertId)) {
@@ -140,7 +161,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     }
 
     // --- B. New Pending Orders (Baker / Owner) ---
-    if (canOpen(user,'orders') && (user.role === 'Baker' || managesOperations(user.role))) {
+    if (can(user,'orders.prepare')) {
       orders.filter(o => (o.status === 'Received' || o.status === 'Pending Approval') && o.created_by !== user.id).forEach(o => {
         const alertId = `neworder-${o.id}`;
         if (!processedIds.has(alertId)) {
@@ -151,7 +172,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
             message: `${o.customer_name}: ${o.product_bundle || o.product_type}`,
             timestamp: new Date().toISOString(),
             read: false,
-            link: managesOperations(user.role) ? '/dashboard' : '/orders'
+            link: '/orders'
           });
           processedIds.add(alertId);
           saveProcessedIds();
@@ -181,7 +202,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     });
 
     // --- D. New Production Batches ---
-    if (canReviewBatches(user)) {
+    if (can(user,'batches.review')) {
       pendingBatches.forEach(b => {
         const alertId = `batch-${b.id}`;
         if (b.submitted_by !== user.id && !processedIds.has(alertId)) {
@@ -202,7 +223,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     }
 
     // --- E. New Waste Records (Owner) ---
-    if (canOpen(user,'waste') && managesOperations(user.role)) {
+    if (canOpen(user,'waste') && (user.role === 'Owner' || user.role === 'Manager')) {
       waste.forEach(w => {
         const alertId = `waste-${w.id}`;
         if (w.recorded_by !== user.id && !processedIds.has(alertId)) {
@@ -223,7 +244,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     }
 
     // --- F. Low Stock Alerts (Owner/Sales) ---
-    if (canOpen(user,'stock') && (managesOperations(user.role) || user.role === 'Salesperson')) {
+    if (canOpen(user,'stock') && user.role !== 'Baker') {
        const stockMap: Record<string, number> = {};
        confirmedProduction.forEach(b => {
          stockMap[b.product_type] = (stockMap[b.product_type] || 0) + b.qty;
@@ -255,11 +276,12 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
        });
     }
 
-    if (newAlerts.length > 0) {
+    // While off, events still count as seen, so switching on does not bring back old alerts.
+    if (newAlerts.length > 0 && !alertsOff) {
       vibrateConfirm();
       setNotifications(prev => [...newAlerts, ...prev].slice(0, 50));
     }
-  }, [orders, menu, confirmedProduction, messages, pendingBatches, waste, user, isInitialized]);
+  }, [orders, menu, confirmedProduction, messages, pendingBatches, waste, user, readyFor]);
 
   const markAsRead = (id: string) => {
     setNotifications(prev => prev.filter(n => n.id !== id));
@@ -280,6 +302,8 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       clearAll,
       requestPermission,
       notificationPermission,
+      alertsOn: !alertsOff,
+      setAlertsOn,
       showNotification
     }}>
       {children}

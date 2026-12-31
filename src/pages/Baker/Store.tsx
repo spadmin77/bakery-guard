@@ -1,5 +1,5 @@
 import { canOpen } from "../../lib/pages";
-import { managesOperations } from "../../types";
+import { can } from "../../lib/permissions";
 import { PageHeader } from "../../components/PageHeader";
 import React, { useState } from "react";
 import { useAuth } from "../../context/AuthContext";
@@ -28,7 +28,7 @@ export const Store: React.FC = () => {
     price: "",
     qty: "",
   });
-  const canManage = managesOperations(user?.role);
+  const canManage = can(user, "inventory.edit");
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -131,12 +131,12 @@ export const Store: React.FC = () => {
     <div className="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen pb-24 font-manrope">
       {/* Top Header */}
       <PageHeader title={t("inventory")}>
-        <button className="action" onClick={openAdd}>
+        {can(user, "inventory.add") && <button className="action" onClick={openAdd}>
           <span className="material-symbols-outlined" aria-hidden>
             add
           </span>
           {t("addItem")}
-        </button>
+        </button>}
       </PageHeader>
 
       <main className="w-full max-w-7xl mx-auto px-4 md:px-8 space-y-8">

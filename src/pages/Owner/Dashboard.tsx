@@ -1,5 +1,7 @@
 import { canOpen } from "../../lib/pages";
-import { canApproveBatch, canReviewBatches, managesOperations } from "../../types";
+import { can } from "../../lib/permissions";
+import { BatchReview } from "../../components/BatchReview";
+import { DayLock } from "../../components/DayLock";
 import {PageHeader} from '../../components/PageHeader'
 import {businessDate} from '../../lib/business'
 import React, { useState, useEffect } from 'react';
@@ -10,6 +12,8 @@ import { storage } from '../../lib/storage';
 import { vibrateShort, vibrateConfirm } from '../../lib/haptics';
 import { LoadingScreen } from '../../components/ui/LoadingScreen';
 import { EmptyState, Tag } from '../../components/ui/List';
+import { ExportReport } from '../../components/ExportReport';
+import { periodStart } from '../../lib/report';
 import { AuditReport } from '../../components/ui/AuditReport';
 import { aggregateProduction, getProductName } from '../../lib/productUtils';
 
@@ -101,13 +105,7 @@ export const Dashboard: React.FC = () => {
   };
 
   const fetchAuditData = () => {
-    const now = new Date();
-    const startDate = new Date();
-
-    if (auditPeriod === 'week') startDate.setDate(now.getDate() - 6);
-    else if (auditPeriod === 'month') startDate.setMonth(now.getMonth() - 1);
-    else if (auditPeriod === 'year') startDate.setFullYear(now.getFullYear()-1)
-    const startISO = businessDate(startDate)
+    const startISO = businessDate(periodStart(auditPeriod));
     // For day, week, month - use the global realtime cache
     // Day uses exact-date match (===) so future records never bleed in;
     // week/month use >= as before.
@@ -137,32 +135,6 @@ export const Dashboard: React.FC = () => {
     fetchAuditData();
   }, [auditPeriod, realtimeSales, realtimeConfirmed, realtimeWaste, realtimeExpenses, petty, realtimeMenu]);
 
-
-  const handleApprove = async (batch: any) => {
-    try {
-      vibrateConfirm();
-      await storage.update('pending_batches', batch.id, {
-        status: 'Confirmed',
-        confirmed_at: new Date().toISOString()
-      });
-      setApprovals(prev => prev.filter(b => b.id !== batch.id));
-    } catch (e: any) {
-      alert(e.message || t('syncError'));
-    }
-  };
-
-  const handleDecline = async (batchId: string) => {
-    if (!window.confirm(t('decline') + '?')) return;
-    try {
-      vibrateShort();
-      await storage.update('pending_batches', batchId, {
-        status: 'Rejected'
-      });
-      setApprovals(prev => prev.filter(b => b.id !== batchId));
-    } catch (e: any) {
-      alert(e.message || t('syncError'));
-    }
-  };
 
   const handleApproveRequest = async (request: any) => {
     try {
@@ -197,7 +169,6 @@ export const Dashboard: React.FC = () => {
   };
 
   const handleDeleteSale = async (id: string) => {
-    if (!user || user.role !== 'Owner') return;
     if (window.confirm("Are you sure you want to reverse this direct sale and restore stock?")) {
       try {
         await storage.rpc('reverse_sale',{sale_id:id});
@@ -208,7 +179,6 @@ export const Dashboard: React.FC = () => {
   };
 
   const handleDeleteProduction = async (id: string) => {
-    if (!user || user.role !== 'Owner') return;
     if (window.confirm("Are you sure you want to delete this confirmed production batch? This action cannot be undone.")) {
       try {
         await storage.delete('confirmed_production', id);
@@ -219,34 +189,6 @@ export const Dashboard: React.FC = () => {
   };
 
 
-  const toggleLock = async () => {
-    if (!managesOperations(user?.role) || !user) return;
-    const isOwner = user.role === 'Owner';
-    if (isLocked && !isOwner) return;
-    // Only the owner can undo this, so a manager confirms first.
-    if (!isLocked && !isOwner && !window.confirm(t('confirmLockDay'))) return;
-    const today = businessDate();
-    try {
-      vibrateConfirm();
-      if (!isLocked) { // Currently OPEN -> CLOSE it (Create row)
-        await storage.add('day_locks', {
-           id: crypto.randomUUID(),
-           date: today,
-           locked_by: user?.id
-        });
-        setIsLocked(true);
-      } else { // Currently CLOSED -> OPEN it (Delete row)
-        const todayLock = (realtimeLocks || []).find((l: any) => l.date === today);
-        if (todayLock) {
-           await storage.delete('day_locks', todayLock.id);
-        }
-        setIsLocked(false);
-      }
-    } catch (e: any) {
-      alert(e.message || t('syncError'));
-    }
-  };
-
   if (loading) return <LoadingScreen />;
 
   return (
@@ -255,38 +197,23 @@ export const Dashboard: React.FC = () => {
 
       <main className="w-full max-w-7xl mx-auto px-4 md:px-8 py-8 space-y-10">
         <section className="daily-summary">
- <div className="shop-line">
- <span className={isLocked?'closed':'open'}>{isLocked?t('shopClosed'):t('shopOpen')} {lockTime && <small>{lockTime}</small>}</span>
- {(!isLocked || user?.role === 'Owner') && <button className="secondary" onClick={toggleLock}><span className="material-symbols-outlined" aria-hidden>{isLocked?'lock_open':'lock'}</span>{isLocked?t('unlockDay'):t('lockDay')}</button>}
- </div>
+ <DayLock />
  <div className="metrics">
  {[
- [t('totalSales'),totalSales.toLocaleString(),t('etb'),'payments'],
+ ...(can(user,'financials') || can(user,'sales.history') ? [[t('totalSales'),totalSales.toLocaleString(),t('etb'),'payments']] : []),
  [t('productionTargets'),dailyTargets.length,t('items'),'track_changes'],
  [t('pending'),approvals.length,'','pending_actions'],
  [t('waste'),dailyWaste.reduce((sum,w)=>sum+Number(w.qty),0),t('units'),'delete_sweep']
  ].map(([name,value,unit,icon])=><section className={'metric' + (icon==='pending_actions' && approvals.length ? ' attention' : '')} key={icon}><div><span className="material-symbols-outlined" aria-hidden>{icon}</span>{name}</div><strong>{value} <small>{unit}</small></strong></section>)}
  </div></section>
         <div className="review-grid">
-          {/* Approvals Section */}
-          <section className="space-y-4">
-            <h2>{t('pendingApprovals')}</h2>
-            <div className="space-y-4">
-              {approvals.length === 0 ? (
-                <EmptyState icon="task_alt">{t('noPendingApprovals')}</EmptyState>
- ) : approvals.map(batch => <div key={batch.id} className="batch-row">
- <div><h3>{batch.product_type}</h3><p>{batch.qty} {t('units')} · {staffMap[batch.submitted_by] || t('staff')}</p>
- {batch.materials?.map((m:{id:string;item_name:string;qty:number;uom:string})=><small key={m.id} className="block">{m.item_name} · −{m.qty} {m.uom}</small>)}
-{canReviewBatches(user) && !canApproveBatch(user,batch) && <small className="block">{t('needsOtherReviewer')}</small>}</div>
- {canReviewBatches(user) && <div className="batch-buttons"><button className="secondary" onClick={()=>handleDecline(batch.id)}>{t('decline')}</button>
- {canApproveBatch(user,batch) && <button className="action" onClick={()=>handleApprove(batch)}>{t('approve')}</button>}</div>}
- </div>)}</div></section>
+          <BatchReview />
  {/* Business Rules & Alerts */}
           <section className="space-y-4">
             <h2>{t('stockAlerts')}</h2>
             <div>
  {slowProducts.length===0?<EmptyState icon="inventory_2">{language==='am'?'የክምችት ማስጠንቀቂያ የለም':language==='om'?'Akeekkachiisni kuusaa hin jiru':'No stock alerts'}</EmptyState>:slowProducts.map((p,i)=><div className="stock-row" key={i}><strong>{p.name}</strong><span>{p.stock} / {p.threshold} {p.uom||t('units')}</span></div>)}
- <div hidden={!canOpen(user,'products') || !changeRequests.length} className="pt-4">
+ <div hidden={!can(user,'products.manage') || !changeRequests.length} className="pt-4">
  <div className="space-y-4">
                   <div className="flex flex-col sm:flex-row gap-4 items-center justify-between mb-2">
                     <p className="text-xs font-black text-slate-400 uppercase tracking-widest">{t('changeRequests')}</p>
@@ -404,10 +331,13 @@ export const Dashboard: React.FC = () => {
         {canOpen(user,'financials') && <div>
            <AuditReport
              controls={
+               <div className="report-tools">
                <div className="periods">
                  {(['day', 'week', 'month', 'year'] as const).map(p => (
                    <button type="button" key={p} aria-pressed={auditPeriod === p} onClick={() => setAuditPeriod(p)}>{t(p)}</button>
                  ))}
+               </div>
+               <ExportReport from={businessDate(periodStart(auditPeriod))} />
                </div>
              }
              sales={auditSales}
@@ -420,8 +350,8 @@ export const Dashboard: React.FC = () => {
              isLocked={auditPeriod === 'day' ? isLocked : undefined}
              lockTime={auditPeriod === 'day' ? lockTime : undefined}
              lockedBy={auditPeriod === 'day' && isLocked ? (staffMap[realtimeLocks?.find((l: any) => l.date === businessDate())?.locked_by] || null) : null}
-             onDeleteSale={user?.role === 'Owner' ? handleDeleteSale : undefined}
-             onDeleteProduction={user?.role === 'Owner' ? handleDeleteProduction : undefined}
+             onDeleteSale={can(user,'sales.reverse') ? handleDeleteSale : undefined}
+             onDeleteProduction={can(user,'batches.delete') ? handleDeleteProduction : undefined}
            />
         </div>}
       </main>

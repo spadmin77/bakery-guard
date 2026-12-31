@@ -5,6 +5,7 @@ import {businessDate} from '../../lib/business'
 import React, { useState, useEffect } from 'react';
 import { vibrateConfirm } from '../../lib/haptics';
 import { useAuth } from '../../context/AuthContext';
+import { can } from '../../lib/permissions';
 import { storage } from '../../lib/storage';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useRealtime } from '../../hooks/useRealtime';
@@ -100,7 +101,7 @@ export const Expenses: React.FC = () => {
       <main className="narrow space-y-8">
 
         {/* Form */}
-        <div className="relative">
+        <div className="relative" hidden={!can(user, 'expenses.record')}>
           <form onSubmit={handleSubmit} className="glass rounded-[2rem] p-6 md:p-8 premium-shadow space-y-6 border border-slate-200/50 dark:border-slate-800/50">
 
             <div className="space-y-2">

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { PageHeader } from "../../components/PageHeader";
 import { api } from "../../lib/api";
 import { useRealtime } from "../../hooks/useRealtime";
-import type { User } from "../../context/AuthContext";
+import { useAuth, type User } from "../../context/AuthContext";
 import { useLanguage } from "../../hooks/useLanguage";
 import { storage } from "../../lib/storage";
 type Member = User & { active: boolean };
@@ -12,6 +12,9 @@ export function Staff() {
   const [saving, setSaving] = useState(false);
   const staff = useRealtime<Member[]>("staff_members");
   const { t } = useLanguage();
+  const { user } = useAuth();
+  // Others who manage staff handle bakers and salespeople only.
+  const owner = user?.role === "Owner";
   async function edit(s: Member, toggle: boolean) {
     const name = toggle ? s.name : window.prompt("Staff name", s.name)?.trim();
     if (
@@ -108,7 +111,7 @@ export function Staff() {
               <select name="role" className="block w-full border rounded p-2">
                 <option>Baker</option>
                 <option>Salesperson</option>
-                <option>Manager</option>
+                {owner && <option>Manager</option>}
               </select>
             </label>
             <label className="block">
@@ -147,7 +150,7 @@ export function Staff() {
                 {!s.active && "(inactive)"}
               </span>
             </div>
-            {s.role !== "Owner" && (
+            {(owner ? s.role !== "Owner" : s.role !== "Manager" && s.id !== user?.id) && (
               <div className="staff-actions">
                 <button className="secondary" onClick={() => edit(s, false)}>
                   Rename

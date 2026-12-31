@@ -31,6 +31,7 @@ const fields: Record<string, string> = {
   hub_messages: "message",
   petty_cash: "date type description amount",
   day_locks: "date locked_by",
+  role_permissions: "",
 };
 
 export async function api(

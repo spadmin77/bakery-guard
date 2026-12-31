@@ -1,6 +1,7 @@
 import {displayDate} from '../../lib/business'
 import React, { useMemo } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
+import { reportTotals } from '../../lib/report';
 import { EmptyState, ListRow, Tag } from './List';
 
 interface AuditData {
@@ -45,35 +46,10 @@ export const AuditReport: React.FC<AuditData> = ({
   const [showProduction, setShowProduction] = React.useState(false);
   const [deletingId, setDeletingId] = React.useState<string | null>(null);
 
-  const totals = useMemo(() => {
-    const totalSales = sales.reduce((sum, s) => sum + (Number(s.total) || 0), 0);
-    const totalQty   = sales.reduce((sum, s) => sum + (Number(s.qty)   || 0), 0);
-    const totalProd  = production.reduce((sum, p) => sum + (Number(p.produced_qty) || 0), 0);
-    const totalExp   = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
-
-    const menuPrices: Record<string, number> = {};
-    productMenu.forEach(p => {
-      menuPrices[p.name] = Number(p.base_unit_price || 0);
-    });
-
-    const totalWasteQty   = waste.reduce((sum, w) => sum + (Number(w.qty) || 0), 0);
-    const totalWasteValue = waste.reduce((sum, w) => {
-      const price = w.unit_price ?? menuPrices[w.product_type] ?? 0;
-      return sum + (Number(w.qty) * price);
-    }, 0);
-
-    const grossProduction = totalProd;
-    return {
-      totalSales,
-      totalQty,
-      totalProd,
-      grossProduction,
-      totalExp,
-      totalWasteQty,
-      totalWasteValue,
-      profit: totalSales - totalExp,
-    };
-  }, [sales, production, expenses, waste, productMenu]);
+  const totals = useMemo(
+    () => reportTotals({ sales, production, expenses, waste }, productMenu),
+    [sales, production, expenses, waste, productMenu],
+  );
 
   const aggregatedSales = useMemo(() => {
     const map: Record<string, any> = {};
@@ -148,7 +124,7 @@ export const AuditReport: React.FC<AuditData> = ({
         </section>
         <section className="metric">
           <div>{t('production')}</div>
-          <strong>{totals.grossProduction.toLocaleString()} <small>{t('units')}</small></strong>
+          <strong>{totals.totalProd.toLocaleString()} <small>{t('units')}</small></strong>
           <p>{t('netInStock')} {unitsLeft}</p>
         </section>
         <section className="metric">
@@ -237,7 +213,6 @@ export const AuditReport: React.FC<AuditData> = ({
         ) : (
           <div className="list">
             {waste.map((w, i) => {
-              const price = w.unit_price ?? productMenu.find(p => p.name === w.product_type)?.base_unit_price ?? 0;
               return (
                 <ListRow
                   key={w.id ?? i}
@@ -245,7 +220,7 @@ export const AuditReport: React.FC<AuditData> = ({
                   meta={<>
                     {w.qty} {t('units')}{w.reason && <> · {w.reason}</>} · {t('recordedBy')} {staffMap[w.recorded_by] || t('staff')}
                   </>}
-                  value={money(w.qty * price)}
+                  value={money(totals.wasteValue(w))}
                 />
               );
             })}

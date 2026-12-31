@@ -22,13 +22,38 @@ Use the sidebar on desktop. On smaller screens, use the bottom navigation and **
 - **Baker** — Review targets, record production and update custom orders.
 - **Salesperson** — Check available units, record sales and take or complete customer orders.
 
-### Personal settings
+### Settings
 
-Use the language control to choose English, Amharic or Afaan Oromoo. Settings includes a profile picture and Light, Dark or System appearance. Light is the default. On shared devices, sign out before handing over the device.
+Open **Settings** from the sidebar or **More**. Each group has its own heading.
+
+| Section | What you can do | Who sees it |
+| --- | --- | --- |
+| Account | Add or remove your photo, check your role, log out | Everyone |
+| Display and language | Choose Light, Dark or System, and English, Amharic or Afaan Oromoo | Everyone |
+| Notifications | Switch alerts on or off on this device | Everyone |
+| Team | Open Staff and Permissions | Owner, and people allowed to manage staff |
+| Business | Change the business name and logo | Everyone can view. Changes need permission |
+| Help | Report an issue | Everyone |
+
+Light is the default. On shared devices, log out before handing over the device.
+
+### Turn notifications on or off
+
+1. Open **Settings → Notifications** and use the switch beside **Notifications on this device**.
+2. While it is on, new alerts appear under the bell. For pop-ups when the app is in the background, select **Enable Notifications** and allow them in the browser. If the browser blocks them, allow notifications for this site in the browser settings.
+3. While it is off, the bell is crossed out and no alerts appear. Alerts you missed do not come back when you switch it on again.
+
+The choice is yours alone. It applies to your account on this device, so set it on each device you use. Work still arrives while alerts are off, so check the dashboard.
 
 ## Role permissions matrix
 
-These are role defaults. In **Permissions**, the owner can check or uncheck pages for each employee. Changes save immediately. Refresh the employee’s screen if needed. Home and Settings stay available.
+These are the starting settings. In **Permissions**, the owner selects **Yes** or **No** to switch any page or feature.
+
+- **By role** changes everyone in that role.
+- **By person** changes one employee. Their choice stays when the role setting changes. **Use role settings** removes it.
+- **Page off** means the feature needs a page that is switched off. Switch the page on first.
+
+Changes save immediately and the database enforces them. Refresh the employee’s screen if needed. The owner always has full access. Home and Settings stay available to everyone, and only the owner can open Permissions.
 
 | Action | Owner | Manager | Baker | Salesperson |
 | --- | :---: | :---: | :---: | :---: |
@@ -38,7 +63,7 @@ These are role defaults. In **Permissions**, the owner can check or uncheck page
 | View inventory and add materials | Yes | Yes | Yes | No |
 | Edit or delete materials | Yes | Yes | No | No |
 | Submit production batches | Yes | Yes | Yes | No |
-| Approve or reject batches | Yes | If enabled | No | No |
+| Approve or decline batches | Yes | Yes | No | No |
 | Start orders and mark them ready | Yes | Yes | Yes | No |
 | Take orders, collect payments and use checkout | Yes | Yes | No | Yes |
 | Record expenses | Yes | Yes | No | Yes |
@@ -53,18 +78,19 @@ These are role defaults. In **Permissions**, the owner can check or uncheck page
 
 1. Open **Staff** and select the person-plus icon. Choose email or phone, then enter the staff member’s identifier, name, role and a unique temporary password.
 2. Select **Create account**. Check the new entry and share the temporary password privately. It does not expire automatically. Have the employee complete the first sign-in immediately.
-3. For a manager, check **Approve or decline batches** in Permissions. It starts on. Switching it off blocks both decisions. The owner can still review batches.
+3. In Permissions, check what the person’s role allows. Use **By person** for an exception.
+   Someone allowed to manage staff can add, rename or suspend bakers and salespeople only. Managers stay with the owner.
 4. Use **Rename** for a display name correction. Use **Suspend** when access should stop and **Reactivate** when appropriate. Renaming does not change the login identifier.
 
 ## Set up products and supplies
 
 ### Choose access carefully
 
-Grant only the tools each person needs. Checkout allows sales, Expenses allows spending entries and Targets allows editing targets. Financials includes the petty cash ledger. Removing a page blocks that screen and its dedicated actions. Shared data may still appear in authorized dashboards, reports and workflows. Product editing, order stages and manager batch review still depend on role or separate permissions.
+Grant only the tools each person needs. Pages control which screens open. Features control what the person can do there. Financials includes every sale and the petty cash ledger. Removing a page blocks that screen and its features. Shared data may still appear in authorized dashboards, reports and workflows.
 
 ### Make the bakery recognizable
 
-In **Settings**, the owner edits Business name and chooses **Save name**. Select **Upload logo** for the splash screen, sign-in and receipts. Choose a PNG, JPEG or WebP image up to 10 MB. Check the login page on a second device. The logo is public. Reset logo restores the default artwork. Personal profile photos are separate.
+In **Settings → Business**, the owner edits Business name and chooses **Save name**. Select **Upload logo** for the splash screen, sign-in and receipts. Choose a PNG, JPEG or WebP image up to 10 MB. Check the login page on a second device. The logo is public. Reset logo restores the default artwork. Personal profile photos are separate.
 
 ### Build the product menu
 
@@ -88,16 +114,16 @@ In **Targets**, choose Today, Tomorrow or a date. Select a product, enter the qu
 
 ### Baker — record one run
 
-1. Open **Production** and select the product. Check the product and unit price.
-2. Expand **Inventory** and enter the ingredients and packaging used for this run. Leave unused items blank. Materials are optional when the bakery does not track them.
-3. Enter the number of finished units and select **Add** once. Check recent submissions for the pending batch. Submit each run separately.
+1. Open **Production** and select the product. Products still short of today’s target come first. Use **+10**, **+50** or **Target** to fill the quantity quickly.
+2. Open **Materials used** and enter the ingredients and packaging used for this run. Leave unused items blank. Materials are optional when the bakery does not track them.
+3. Enter the number of finished units and select **Submit batch** once. Check recent submissions for the pending batch. Submit each run separately.
 
 ### Manager or owner — review the batch
 
 1. Open **Dashboard → Approvals**. Compare the product, quantity and listed supplies with the baker’s actual output.
 2. Choose **Approve** for a correct batch. The app deducts tracked materials and adds finished units together. Pending batches do not reserve materials.
 3. Choose **Decline** for an incorrect batch and confirm. Tell the baker what needs correcting before they submit a replacement.
-4. A manager cannot approve a batch they submitted. The owner or another manager must review it. The manager can still decline their own batch.
+4. Only the owner can approve a batch they submitted themselves. Anyone else needs another reviewer, but can still decline their own batch.
 5. If approval fails, check for insufficient supplies, another reviewer’s decision or a locked day. Refresh and check the batch before trying again.
 
 ### Salesperson — verify availability
@@ -150,6 +176,18 @@ Waste removes approved units. A batch declined before approval never entered sto
 4. Choose **Lock day** on the dashboard. Confirm the closed status. New sales, expenses, waste and production changes are blocked for the closed day.
 5. For a current-day correction, only the owner can choose **Unlock day**. Record the reason in the team handover, correct the entry, reconcile again and lock the day. Lock changes are logged.
 
+### Export a report
+
+You need access to **Financials**.
+
+1. On the dashboard, find **Audit report** and select **Export report**. The same button is at the top of **Financials**.
+2. Check the **From** and **To** dates. The number of records found appears below them.
+3. Choose **Excel (CSV)** to download a file for Excel or Google Sheets, or **Print or save as PDF** to print. In the print window, choose **Save as PDF** to keep a file.
+
+The report starts with totals, then lists every sale, confirmed batch, expense, petty cash payment and waste entry for those dates. Reversed sales are left out. It uses your chosen language. Some names appear as Staff unless you are the owner or can manage staff.
+
+If you are offline or have unsent entries, a notice appears before you export. Reconnect first when you need final figures. The file contains private business figures, so share it carefully.
+
 ### Reading the figures
 
 Deposits may be collected on a different day from the completed sale. Compare cash collected and sales revenue separately. The profit figure is a simple sales less recorded spending calculation. It does not calculate taxes, accruals or full cost of goods sold.
@@ -180,17 +218,19 @@ Never clear site data, uninstall the app or change devices while entries remain 
 
 ### Keep the team informed
 
-Use **Team chat** for shift notes, stock shortages and order updates. Keep passwords and customer payment details out of chat. Open the bell for alerts. To allow browser notifications, enable them in Settings and grant the browser permission if prompted. Check the dashboard even if alerts are unavailable.
+Use **Team chat** for shift notes, stock shortages and order updates. Keep passwords and customer payment details out of chat. Open the bell for alerts. If the bell is crossed out, alerts are off on this device. Switch them on in **Settings → Notifications**.
 
 ### If something goes wrong
 
 - **Cannot sign in.** Check the bakery address, identifier and password. After changing a temporary password, use the new one. Ask the owner to check for suspension. For a lost password, contact the project administrator. Phone login does not receive reset links or SMS.
-- **No approvals.** Check that the baker submitted the run, that it is still pending and that the owner enabled the manager’s review switch. Refresh the dashboard.
+- **No approvals.** Check that the baker submitted the run, that it is still pending and that **Approve or decline batches** is on for the reviewer. Refresh the dashboard.
 - **Product missing at checkout.** Check for a pending or declined batch, zero balance, active search filter or a sale at another till. Creating a product alone does not create stock.
+- **No alerts.** Open **Settings → Notifications**. Check the switch, then check that the browser allows notifications for this site.
+- **Export report is missing or its buttons are grey.** The button needs Financials access. The download buttons need at least one record in the chosen dates.
 - **Save failed or connection lost.** Check the pending count and follow Working offline. Verify server history before repeating a transaction.
 - **Wrong date or locked day.** Check the displayed business day and ask the owner about the cutoff. Only the owner can reopen a locked day. Never change the device clock to bypass a lock.
 - **Blank page after deployment.** Give the administrator the site address, time, browser and error text. They should check the build variables, route rewrites and deployment logs.
 
 ### Report a problem
 
-Open **Settings → Report Issue** while connected. Choose a type, explain the problem and select **Send report**. The server sends it directly to support with your display name, role and bakery information. Wait for confirmation. If sending fails, keep the message, wait a minute and retry or contact the owner. Never include passwords or private keys.
+Open **Settings → Help → Report Issue** while connected. Choose a type, explain the problem and select **Send report**. The server sends it directly to support with your display name, role and bakery information. Wait for confirmation. If sending fails, keep the message, wait a minute and retry or contact the owner. Never include passwords or private keys.

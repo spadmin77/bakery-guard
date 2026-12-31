@@ -19,6 +19,7 @@ await db.exec(readFileSync("supabase/migrations/20270103000100_page_access.sql",
 await db.exec(readFileSync("supabase/migrations/20270104000100_business_and_reports.sql", "utf8"));
 await db.exec(readFileSync("supabase/migrations/20270105000100_limits_and_controls.sql", "utf8"));
 await db.exec(readFileSync("supabase/migrations/20270106000100_owner_reopens_day.sql", "utf8"));
+await db.exec(readFileSync("supabase/migrations/20270107000100_permissions.sql", "utf8"));
 const owner = "owner@example.invalid",
   staff = "251912345678@phone.invalid";
 const ownerPassword = crypto.randomUUID();
@@ -124,18 +125,23 @@ try {
   await expect(page.getByText(/Password change required/)).toHaveCount(3);
   const admin = await browser.newPage({storageState: await page.context().storageState(), serviceWorkers:"block"});
   await admin.goto(origin + "/permissions");
-  const toggle = admin.getByRole("switch", {name:/New manager/});
-  await expect(toggle).toBeChecked();
+  const people = async () => {
+    await admin.getByRole("button", { name: "By person" }).click();
+    return admin.getByLabel("Person", { exact: true });
+  };
   async function setPage(name, label, enable) {
-    const card = admin.locator(".staff-member").filter({hasText:name});
-    const access = card.locator(".page-access");
-
-    const box = access.getByRole("checkbox",{name:name+" · "+label, exact:true});
-    await expect(box).toBeChecked({checked: !enable});
-    await box.click();
-    await expect(box).toBeChecked({checked: enable});
-    await expect(box).toBeEnabled();
+    const list = await people();
+    await list.selectOption({ index: (await list.locator("option").allTextContents()).findIndex((o) => o.startsWith(name)) });
+    const cell = admin.getByRole("switch", { name: name + " · " + label, exact: true });
+    await expect(cell).toBeChecked({ checked: !enable });
+    await cell.click();
+    await expect(cell).toBeChecked({ checked: enable });
+    await expect(cell).toHaveAttribute("aria-busy", "false");
   }
+  // The role column switches every manager at once.
+  const toggle = admin.getByRole("switch", { name: "Manager · Approve or decline batches" });
+  const byRole = () => admin.getByRole("button", { name: "By role" }).click();
+  await expect(toggle).toBeChecked();
   await setPage("Email baker","Expenses",true);
   await setPage("Sales clerk","Expenses",false);
   await setPage("Sales clerk","Stock",false);
@@ -314,9 +320,10 @@ try {
   await page.goto(origin + "/production");
   await page.getByText("Bread", {exact:true}).first().click();
   await page.locator('input[type=number]').fill("5");
-  await page.getByRole("button", {name:/add_task/i}).click();
+  await page.getByRole("button", {name:/Submit batch/}).click();
   const bread = () => query("select status,qty from production_batches where product_type='Bread'");
   await expect.poll(bread).toMatchObject({status:"Pending",qty:5});
+  await byRole();
   await toggle.click();
   await expect(toggle).not.toBeChecked();
   await expect(asManager("select set_batch_permission(auth.uid(),true)")).rejects.toThrow(/Owner/);
@@ -362,6 +369,7 @@ try {
     await expect(page.getByText("Roll",{exact:true}).first()).toBeVisible();
     await expect(loaf).toHaveCount(0);
   }
+  await byRole();
   await toggle.click();
   await expect(toggle).toBeChecked();
   await asManager("insert into production_batches(product_type,qty,status,submitted_by) values('Roll',4,'Pending',auth.uid())");

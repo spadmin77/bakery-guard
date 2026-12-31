@@ -115,7 +115,7 @@ try {
         await go("/production");
         await page.getByText(product.name, { exact: true }).first().click();
         await page.locator("input[type=number]").fill("5");
-        await page.getByRole("button", { name: /add_task/i }).click();
+        await page.getByRole("button", { name: /Submit batch/ }).click();
         await expect
           .poll(
             async () => (await sql("select qty from production_batches"))?.qty,
@@ -141,7 +141,7 @@ try {
           request.method() === "POST" &&
           request.url().includes("/rest/v1/production_batches");
         const quantity = page.locator("input[type=number]");
-        const add = page.getByRole("button", { name: /add_task/i });
+        const add = page.getByRole("button", { name: /Submit batch/ });
         // One permanent route: removing it could race with requests in progress.
         let onInsert;
         await page.route("**/rest/v1/production_batches*", (r) =>

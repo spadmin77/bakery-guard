@@ -26,6 +26,7 @@ const TABLE_MAP = {
   waste_records: "waste_records",
   hub_messages: "hub_messages",
   petty_cash: "petty_cash",
+  role_permissions: "role_permissions",
 };
 
 type TableKey = keyof typeof TABLE_MAP;

@@ -4,6 +4,8 @@ import {businessDate} from '../../lib/business'
 import React, { useState, useEffect, useMemo } from 'react';
 import { vibrateConfirm, vibrateShort } from '../../lib/haptics';
 import { storage } from '../../lib/storage';
+import { useAuth } from '../../context/AuthContext';
+import { can } from '../../lib/permissions';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useRealtime } from '../../hooks/useRealtime';
 import { getProductName } from '../../lib/productUtils';
@@ -12,6 +14,7 @@ import type { LocalizedProduct } from '../../lib/productUtils';
 export const ProductionTargets: React.FC = () => {
 
   const { language, t } = useLanguage();
+  const manages = can(useAuth().user, 'targets.manage');
   const [productMenu, setProductMenu] = useState<LocalizedProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const todayStr = businessDate();
@@ -109,7 +112,7 @@ export const ProductionTargets: React.FC = () => {
               </div>
             </div>
 
-            <form onSubmit={handleSetTarget} className="glass rounded-3xl p-6 premium-shadow space-y-5 border-t-4 border-t-primary">
+            {manages && <form onSubmit={handleSetTarget} className="glass rounded-3xl p-6 premium-shadow space-y-5 border-t-4 border-t-primary">
               <h2>{t('setTarget')}</h2>
 
               <div className="space-y-4">
@@ -147,7 +150,7 @@ export const ProductionTargets: React.FC = () => {
               >
                 {t('save')}
               </button>
-            </form>
+            </form>}
           </div>
 
           <div className="md:col-span-2 space-y-6">
@@ -168,7 +171,7 @@ export const ProductionTargets: React.FC = () => {
                     <div key={target.id} className="panel target-card">
                       <div className="target-line">
                         <h3>{target.product_type}</h3>
-                        <button
+                        {manages && <button
                           type="button"
                           className="icon-button danger"
                           aria-label={t('delete') + ' ' + target.product_type}
@@ -180,7 +183,7 @@ export const ProductionTargets: React.FC = () => {
                           }}
                         >
                           <span className="material-symbols-outlined" aria-hidden>delete</span>
-                        </button>
+                        </button>}
                       </div>
                       <progress className={isDone ? 'done' : ''} max={100} value={progress} aria-label={target.product_type} />
                       <div className="target-line list-meta">

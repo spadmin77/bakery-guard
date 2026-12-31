@@ -1,6 +1,7 @@
 import {PageHeader} from '../../components/PageHeader'
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { can } from '../../lib/permissions';
 import { useLanguage } from '../../hooks/useLanguage';
 import { useRealtime } from '../../hooks/useRealtime';
 import { vibrateConfirm } from '../../lib/haptics';
@@ -115,7 +116,7 @@ export const DailyHub: React.FC = () => {
         </div>
 
         {/* Message Input */}
-        <div className="chat-compose">
+        {can(user, 'chat.send') && <div className="chat-compose">
           <form
             onSubmit={handleSend}
             className="glass dark:glass-dark rounded-full p-2 flex items-center gap-2 border border-primary/20 shadow-xl"
@@ -141,7 +142,7 @@ export const DailyHub: React.FC = () => {
               <span className="material-symbols-outlined">{sending ? 'sync' : 'send'}</span>
             </button>
           </form>
-        </div>
+        </div>}
       </main>
     </div>
   );
