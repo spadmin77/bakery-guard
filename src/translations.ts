@@ -322,6 +322,24 @@ export interface TranslationContent {
   teamHint: string;
   helpSection: string;
   sending: string;
+  calculator: string;
+  clearAll: string;
+  deleteDigit: string;
+  divide: string;
+  multiply: string;
+  subtract: string;
+  addition: string;
+  equals: string;
+  copyAnswer: string;
+  noAnswer: string;
+  cart: string;
+  cartEmpty: string;
+  removeFromCart: string;
+  enterQuantity: string;
+  cartUpgrade: string;
+  updateReady: string;
+  updateNow: string;
+  onlyLeft: string;
   navDaily: string;
   navStock: string;
   noEntries: string;
@@ -348,7 +366,7 @@ export const translations: Record<Language, TranslationContent> = {
     permissionNote: "The owner always has full access. Home and Settings are open to everyone. Only the owner can open Permissions.",
     personHint: "A change here applies to this person only and stays when the role setting changes.",
     noStaffYet: "Add staff to set permissions for one person.",
-    permissionsUpgrade: "Run 20270107000100_permissions.sql in the Supabase SQL Editor to manage permissions here.",
+    permissionsUpgrade: "Run database.sql in the Supabase SQL Editor to manage permissions here.",
     priceNotAllowed: "You cannot change prices",
     submitBatch: "Submit batch",
     materialsUsed: "Materials used",
@@ -395,6 +413,24 @@ export const translations: Record<Language, TranslationContent> = {
     teamHint: "Staff accounts and what each person can do",
     helpSection: "Help",
     sending: "Sending…",
+    calculator: "Calculator",
+    clearAll: "Clear",
+    deleteDigit: "Delete last digit",
+    divide: "Divide",
+    multiply: "Multiply",
+    subtract: "Subtract",
+    addition: "Add",
+    equals: "Equals",
+    copyAnswer: "Copy answer",
+    noAnswer: "No answer",
+    cart: "Cart",
+    cartEmpty: "Use + on a product to add it",
+    removeFromCart: "Remove",
+    enterQuantity: "Enter a quantity",
+    cartUpgrade: "To sell several products together, run database.sql in the Supabase SQL Editor. Until then, sell one product at a time.",
+    updateReady: "A new version is ready.",
+    updateNow: "Update now",
+    onlyLeft: "Only {n} left",
     navDaily: "Daily work",
     navStock: "Stock and menu",
     noEntries: "No entries yet",
@@ -675,7 +711,7 @@ export const translations: Record<Language, TranslationContent> = {
     permissionNote: "ባለቤቱ ሁልጊዜ ሙሉ መዳረሻ አለው። ዋና ገጽና ቅንብሮች ለሁሉም ክፍት ናቸው። ፈቃዶችን መክፈት የሚችለው ባለቤቱ ብቻ ነው።",
     personHint: "እዚህ የሚደረግ ለውጥ ለዚህ ሰው ብቻ ነው፤ የሥራ ድርሻው ቅንብር ቢቀየርም ይቆያል።",
     noStaffYet: "ለአንድ ሰው ፈቃድ ለመስጠት መጀመሪያ ሠራተኛ ይጨምሩ።",
-    permissionsUpgrade: "ፈቃዶችን እዚህ ለማስተዳደር 20270107000100_permissions.sql በSupabase SQL Editor ያስኪዱ።",
+    permissionsUpgrade: "ፈቃዶችን እዚህ ለማስተዳደር database.sql በSupabase SQL Editor ያስኪዱ።",
     priceNotAllowed: "ዋጋ መቀየር አይችሉም",
     submitBatch: "ዙሩን አስገባ",
     materialsUsed: "ጥቅም ላይ የዋለ ጥሬ ዕቃ",
@@ -722,6 +758,24 @@ export const translations: Record<Language, TranslationContent> = {
     teamHint: "የሠራተኞች መለያና የእያንዳንዱ ፈቃድ",
     helpSection: "እገዛ",
     sending: "በመላክ ላይ…",
+    calculator: "ማስያ",
+    clearAll: "አጽዳ",
+    deleteDigit: "የመጨረሻውን አሃዝ ሰርዝ",
+    divide: "አካፍል",
+    multiply: "አባዛ",
+    subtract: "ቀንስ",
+    addition: "ደምር",
+    equals: "እኩል ይሆናል",
+    copyAnswer: "ውጤቱን ቅዳ",
+    noAnswer: "ውጤት የለም",
+    cart: "ቅርጫት",
+    cartEmpty: "ለመጨመር በምርቱ ላይ + ይንኩ",
+    removeFromCart: "አስወግድ",
+    enterQuantity: "ብዛት ያስገቡ",
+    cartUpgrade: "ብዙ ምርቶችን አንድ ላይ ለመሸጥ database.sql በSupabase SQL Editor ያስኪዱ። እስከዚያው አንድ በአንድ ይሽጡ።",
+    updateReady: "አዲስ ስሪት ተዘጋጅቷል።",
+    updateNow: "አሁን አዘምን",
+    onlyLeft: "{n} ብቻ ቀርቷል",
     navDaily: "የዕለት ሥራ",
     navStock: "ክምችት እና ምርቶች",
     noEntries: "እስካሁን ምንም መዝገብ የለም",
@@ -1002,7 +1056,7 @@ export const translations: Record<Language, TranslationContent> = {
     permissionNote: "Abbaan qabeenyaa yeroo hunda hayyama guutuu qaba. Manaa fi Qindaa’inni hundaaf banaadha. Hayyamoota banuu kan danda’u abbaa qabeenyaa qofa.",
     personHint: "Jijjiiramni asitti godhamu nama kana qofaaf; yoo qindaa’inni gahee jijjiiramellee ni tura.",
     noStaffYet: "Nama tokkoof hayyama kennuuf hojjetaa dabali.",
-    permissionsUpgrade: "Hayyamoota asitti bulchuuf 20270107000100_permissions.sql Supabase SQL Editor keessatti hojjechiisi.",
+    permissionsUpgrade: "Hayyamoota asitti bulchuuf database.sql Supabase SQL Editor keessatti hojjechiisi.",
     priceNotAllowed: "Gatii jijjiiruu hin dandeessu",
     submitBatch: "Oomisha galchi",
     materialsUsed: "Meeshaalee fayyadaman",
@@ -1049,6 +1103,24 @@ export const translations: Record<Language, TranslationContent> = {
     teamHint: "Akkaawuntii hojjettootaa fi hayyama tokkoon tokkoon isaanii",
     helpSection: "Gargaarsa",
     sending: "Ergaa jira…",
+    calculator: "Herregduu",
+    clearAll: "Haqi",
+    deleteDigit: "Lakkoofsa dhumaa haqi",
+    divide: "Hiri",
+    multiply: "Baay’isi",
+    subtract: "Hir’isi",
+    addition: "Ida’i",
+    equals: "Walqixa",
+    copyAnswer: "Deebii garagalchi",
+    noAnswer: "Deebiin hin jiru",
+    cart: "Guuboo",
+    cartEmpty: "Dabaluuf oomisha irratti + tuqi",
+    removeFromCart: "Haqi",
+    enterQuantity: "Baay’ina galchi",
+    cartUpgrade: "Oomishaalee hedduu waliin gurguruuf database.sql Supabase SQL Editor keessatti hojjechiisi. Hanga sanatti tokko tokkoon gurguri.",
+    updateReady: "Gosti haaraan qophaa’eera.",
+    updateNow: "Amma haaromsi",
+    onlyLeft: "{n} qofa hafe",
     navDaily: "Hojii guyyaa",
     navStock: "Kuusaa fi oomishaalee",
     noEntries: "Hanga ammaatti galmeen hin jiru",

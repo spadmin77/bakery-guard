@@ -6,7 +6,7 @@ Bakery Guard tracks ingredients, production, approved stock, sales and custom or
 
 | Task | Instructions |
 | --- | --- |
-| Set up a new client | [Single SQL installer](supabase/new-client.sql) · [Installation and owner activation](ACCOUNT-SETUP.md#new-client) |
+| Set up a new client | [Single SQL file](supabase/database.sql) · [Installation and owner activation](ACCOUNT-SETUP.md#new-client) |
 | Update an existing client | [Upgrade checklist](ACCOUNT-SETUP.md#existing-client) |
 | Train staff | [User guide](UserGuide.md) · [Printable PDF](docs/Bakery-Guard-User-Guide.pdf) |
 | Export reports | [Excel and PDF steps](UserGuide.md#export-a-report) |
@@ -52,9 +52,9 @@ Vercel uses [vercel.json](vercel.json). Netlify and Cloudflare Pages can use [pu
 ## Maintain and verify
 
 - **src/** contains pages, session handling, translations and Supabase access. The database enforces permissions. Keep bakery_private outside exposed schemas.
-- **New clients** — Run [supabase/new-client.sql](supabase/new-client.sql) once in an empty Supabase project before creating Auth users. Then follow the owner activation steps.
-- **Existing clients** — Apply only missing files in supabase/migrations/ in order. Keep a per-client record of applied filenames and deployment commits.
-- **Maintainers** — After adding a migration, run `npm run build:sql` and commit the refreshed installer. `npm test` checks that the generated file matches the migrations and tests installation and rollback.
+- **New clients** — Run [supabase/database.sql](supabase/database.sql) once in an empty Supabase project before creating Auth users. Then follow the owner activation steps.
+- **Existing clients** — Back up, then run the same file. It adds only the missing parts and can be run again safely. Do this before deploying the matching website.
+- **Maintainers** — Edit supabase/migrations/, never database.sql. After adding a migration, add its check to scripts/build-install.mjs, run `npm run build:sql` and commit the result. `npm test` checks that the file matches and tests new installs, rollback and upgrades from every earlier version.
 - **public/** contains fallback artwork. To replace the bundled icons, edit public/bakery.svg and run npm run icons. The owner can upload the shared business logo from Settings. Compressed photos are stored in PostgreSQL.
 - **tests/** contains local fixtures. Run npm run verify with the build variables set, Chrome installed and port 5189 available. Set BROWSER_CHANNEL to msedge to use Edge. The suite runs lint, database and inventory checks, production build, browser workflows, responsive layouts, permissions and navigation. Authentication and Realtime are simulated locally using a test service and disposable PGlite database. Verify hosted Auth and cross-device updates separately.
 - The browser fixture tests/bread.jpg is the 960-pixel rendition of [Bread 1.jpg by ProjectManhattan](https://commons.wikimedia.org/wiki/File:Bread_1.jpg), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).

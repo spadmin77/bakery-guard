@@ -1,6 +1,7 @@
 import { SyncStatus } from "./SyncStatus";
 import React, { Suspense } from 'react';
 import { Outlet, Navigate } from 'react-router-dom';
+import { Calculator } from './Calculator';
 import { Sidebar } from './Sidebar';
 
 import { useAuth } from '../context/AuthContext';
@@ -38,7 +39,7 @@ export const Layout: React.FC = () => {
           <Outlet />
         </Suspense>
       </main>
-
+      <Calculator />
     </div>
   );
 };

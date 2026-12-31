@@ -88,8 +88,7 @@ try {
   await set("Salesperson · See everyone’s sales", true);
   await set("Salesperson · Reverse direct sales", true);
   await sales.goto(origin + "/cashier");
-  await sales.locator(".product-picker").filter({ hasText: "Bread" }).click();
-  await sales.locator("input[type=number]").fill("3");
+  await sales.getByLabel("Qty Bread").fill("3");
   await sales.getByRole("button", { name: /Sell/ }).last().click();
   await expect.poll(async () => (await sql("select qty from production_batches where product_type='Bread'")).qty).toBe(17);
   await sales.reload();

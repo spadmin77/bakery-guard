@@ -22,6 +22,17 @@ Use the sidebar on desktop. On smaller screens, use the bottom navigation and **
 - **Baker** — Review targets, record production and update custom orders.
 - **Salesperson** — Check available units, record sales and take or complete customer orders.
 
+### Use the calculator
+
+Select the calculator icon at the top of any page. It stays open while you move between pages, so you can read prices and stock behind it.
+
+- Tap the keys or type on a keyboard. **Enter** gives the answer and **Esc** closes it.
+- Multiplication and division come before addition and subtraction, so 2 + 3 × 4 is 14.
+- **200 + 10 %** adds ten percent of 200 and gives 220.
+- Select the copy icon to copy the answer.
+
+It works offline. It does not change any sale, order or record.
+
 ### Settings
 
 Open **Settings** from the sidebar or **More**. Each group has its own heading.
@@ -140,9 +151,14 @@ Open **Stock** to see approved units still available. Open **Checkout** to sell 
 
 ### Sell from the counter
 
-1. Open **Checkout**. Search for the product and select it. Confirm the available quantity and unit price.
-2. Enter the quantity, check the total, collect payment and select **Sell** once. Wait for the receipt before starting another sale.
-3. Check the receipt amount and quantity. Owners and managers can check the seller’s name in Checkout history. If the last units sold at another till, refresh stock and correct the quantity before retrying.
+1. Open **Checkout**. Beside each product the customer wants, select + to add one or − to take one away. You can also type the quantity in the box. It never goes above the units left in stock. Use the search box to find a product quickly.
+2. Check the **Cart**. Select the bin to remove a product, or **Clear** to start again. On a phone, select the bar at the bottom to see the products in the cart.
+3. Check the total, collect payment and select **Sell** once. Wait for the receipt before starting another sale.
+4. Check the receipt. It lists every product, its quantity and one total. Owners and managers can check the seller’s name in Checkout history. If the last units sold at another till, refresh stock and correct the quantity before retrying.
+
+The whole cart is sold together or not at all. If one product has just sold out or changed price, nothing is recorded and a message names that product. Correct the cart and select **Sell** again.
+
+Each product is kept as its own line in Checkout history and in reports. Products sold together share a receipt number. The owner can reverse one product without cancelling the others.
 
 Sales use the oldest available approved units first. The latest confirmed batch determines the selling price for that product. If the price is unexpected, pause and ask the manager to review it.
 
@@ -202,7 +218,7 @@ Deposits may be collected on a different day from the completed sale. Compare ca
 
 ### Record work
 
-New sales, waste, expenses, production batches, orders, chat messages, products, materials, target entries and petty cash entries can be queued. The pending count shows work awaiting confirmation. A queued sale reduces the local balance but does not produce a confirmed receipt.
+New sales, waste, expenses, production batches, orders, chat messages, products, materials, target entries and petty cash entries can be queued. The pending count shows work awaiting confirmation. A queued sale reduces the local balance but does not produce a confirmed receipt. A cart waits as one entry and is sent as one sale.
 
 Stay online for first sign-in, password changes, approvals, edits, deletions, reversals, order status changes, day locks, staff permissions, branding and reports sent to support. If the session expires, reconnect and sign in again.
 
@@ -224,6 +240,7 @@ Use **Team chat** for shift notes, stock shortages and order updates. Keep passw
 
 - **Cannot sign in.** Check the bakery address, identifier and password. After changing a temporary password, use the new one. Ask the owner to check for suspension. For a lost password, contact the project administrator. Phone login does not receive reset links or SMS.
 - **No approvals.** Check that the baker submitted the run, that it is still pending and that **Approve or decline batches** is on for the reviewer. Refresh the dashboard.
+- **A new version is ready.** Finish what you are typing, then select **Update now**. The page reloads with the new version. Saved records, queued entries and the cart are kept.
 - **Product missing at checkout.** Check for a pending or declined batch, zero balance, active search filter or a sale at another till. Creating a product alone does not create stock.
 - **No alerts.** Open **Settings → Notifications**. Check the switch, then check that the browser allows notifications for this site.
 - **Export report is missing or its buttons are grey.** The button needs Financials access. The download buttons need at least one record in the chosen dates.

@@ -54,6 +54,10 @@ async function change(scope: string, fn: (items: Entry[]) => Entry[]) {
 export function discard(scope: string, id: string) {
   return change(scope, (items) => items.filter((item) => item.id !== id));
 }
+const isCall = (table: string) => table === "record_stock" || table === "record_sale";
+/** The products in a queued sale or waste entry. */
+export const lines = (item: Pick<Entry, "table" | "data">): Row[] =>
+  item.table === "record_sale" ? item.data.items : [item.data];
 export const networkError = (e: unknown) =>
   !navigator.onLine ||
   (e instanceof Error &&
@@ -61,7 +65,7 @@ export const networkError = (e: unknown) =>
       e.message,
     ));
 export async function enqueue(scope: string, table: string, data: Row) {
-  const id = table === "record_stock" ? data.op : data.id;
+  const id = isCall(table) ? data.op : data.id;
   if (!id) throw Error("A unique operation ID is required.");
   const item: Entry = {
     id,
@@ -98,13 +102,15 @@ export function preview(
         queued: true,
       });
     }
-    if (target !== "record_stock" || key !== "confirmed_production") continue;
-    let remaining = Number(data.units);
-    for (const row of [...next].reverse()) {
-      if (row.product_type !== data.product || !remaining) continue;
-      const used = Math.min(remaining, Number(row.qty));
-      row.qty -= used;
-      remaining -= used;
+    if (!isCall(target) || key !== "confirmed_production") continue;
+    for (const line of lines({ table: target, data })) {
+      let remaining = Number(line.units);
+      for (const row of [...next].reverse()) {
+        if (row.product_type !== line.product || !remaining) continue;
+        const used = Math.min(remaining, Number(row.qty));
+        row.qty -= used;
+        remaining -= used;
+      }
     }
   }
   return next;
@@ -125,8 +131,8 @@ export async function flush(
       const session = (await supabase.auth.getSession()).data.session;
       if (!active() || session?.user.id !== owner(scope)) break;
       try {
-        if (item.table === "record_stock") {
-          await api("call", item.data, { table: "record_stock" });
+        if (isCall(item.table)) {
+          await api("call", item.data, { table: item.table });
         } else {
           if (item.table === "booked_orders" && item.day !== businessDate())
             throw Error(

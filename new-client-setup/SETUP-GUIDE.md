@@ -6,12 +6,11 @@ Follow these steps in order for each new bakery. Every bakery gets its own Supab
 
 | File | When to use it |
 | --- | --- |
-| `1-install-database.sql` | Step 2. Creates the whole database |
+| `1-install-database.sql` | Step 2. Creates the whole database. Also upgrades a bakery that is already running |
 | `2-reserve-owner.sql` | Step 4. Reserves the owner's email |
 | `3-activate-owner.sql` | Step 4. Turns that user into the owner |
 | `4-check-install.sql` | Step 5. Confirms everything is in place |
 | `send-report-function.ts` | Step 8, optional. Emails issue reports to you |
-| `existing-clients-only/` | Upgrades for bakeries already running. **Never use for a new client** |
 
 ## Before you start
 
@@ -34,7 +33,7 @@ The standard settings are Ethiopian birr (ETB), Addis Ababa time, and a day that
 4. Wait until the project is ready.
 5. Write down the **project reference**, the 20-character code in the project's address.
 
-Do not add any users yet. The installer refuses to run if users or tables already exist.
+Do not add any users yet. The installer refuses to run if the project holds other tables or users.
 
 ## Step 2. Install the database
 
@@ -42,7 +41,7 @@ Do not add any users yet. The installer refuses to run if users or tables alread
 2. Copy everything from `1-install-database.sql` and paste it in.
 3. Only if the time zone or start hour is different: find `insert into bakery_private.settings(zone,cutoff)` and change `'Africa/Addis_Ababa'` and `0`. They must match `business.json`.
 4. Check that you are in the right project. Make sure no text is selected, then choose **Run**.
-5. Wait for the success message.
+5. Wait for the result **New installation complete**.
 
 If it fails, nothing is installed. Read the error before trying again. "Requires an empty project" means this project already has tables or users.
 
@@ -143,7 +142,7 @@ Do this with the owner. **These entries stay in the client's records**, so use t
 - [ ] A baker signs in, changes their password and submits a batch
 - [ ] The owner or a manager approves it, and it appears in Stock
 - [ ] A manager **cannot** approve a batch they submitted themselves
-- [ ] A salesperson sells one item, and the stock goes down
+- [ ] A salesperson sells two different products together, gets one receipt, and both stocks go down
 - [ ] A manager can lock the day but **cannot** unlock it
 - [ ] The owner can unlock the day
 - [ ] A change on one device appears on another
@@ -162,13 +161,13 @@ Do this with the owner. **These entries stay in the client's records**, so use t
 | Website address | |
 | Owner email | |
 | Date installed | |
-| Last SQL file included | `20270106000100_owner_reopens_day.sql` |
+| Last SQL part included | Part 11, `20270108000100_cart_sales.sql` |
 
 ## If something goes wrong
 
 | Problem | What to check |
 | --- | --- |
-| "Requires an empty project" | The project already has tables or users. Use a new, empty project |
+| "Requires an empty project" | The project has tables or users that are not from Bakery Guard. Check that you picked the right project, or use a new, empty one |
 | "Check the reserved email and dashboard-created user ID" | The user's email must match the one in file 2, and Auto Confirm must be ticked |
 | "Owner already exists" | File 3 has already worked. Do not run it again |
 | The website build fails | Check both Vercel variables. The key must start with `sb_publishable_` |
@@ -178,6 +177,12 @@ Do this with the owner. **These entries stay in the client's records**, so use t
 
 ## Updating clients later
 
-If several client websites use the same repository, a change to its main branch can update all of them at once. When an update includes new SQL files, back up each client's database and run those files **before** publishing the update.
+If several client websites use the same repository, a change to its main branch can update all of them at once. When an update changes `1-install-database.sql`, upgrade each client's database **before** publishing the update.
 
-For a bakery that is already running, never use `1-install-database.sql`. Run only the files it is missing from `existing-clients-only`, in number order.
+To upgrade a bakery that is already running:
+
+1. Back up its database.
+2. Run the whole of `1-install-database.sql` in its SQL Editor. It adds only the missing parts and keeps all records, accounts and settings.
+3. Check the result. **Upgrade complete** means parts were added. **Already up to date** means there was nothing to add. If it fails, nothing is changed.
+
+Skip files 2 and 3, because the bakery already has an owner. It is safe to run file 1 again.

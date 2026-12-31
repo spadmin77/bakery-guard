@@ -1,7 +1,15 @@
 import { useState, useEffect } from "react";
-import { entries, discard, type Entry } from "../lib/offline";
+import { entries, discard, lines, type Entry } from "../lib/offline";
 import { storage } from "../lib/storage";
 import { identity, useAuth } from "../context/AuthContext";
+
+function describe({ table, data }: Entry) {
+  if (table === "record_sale")
+    return "Sale " + lines({ table, data }).map((line) => line.product + " × " + line.units).join(", ");
+  const kind = table === "record_stock" ? data.category_name || "Sale" : table.replaceAll("_", " ");
+  const name = data.product || data.product_type || data.item_name || data.name || data.category;
+  return [kind, name, data.units ?? data.amount ?? data.qty].filter((part) => part != null).join(" ");
+}
 
 export function SyncStatus() {
   const { user } = useAuth();
@@ -91,15 +99,7 @@ export function SyncStatus() {
           {queue.map((item) => (
             <p key={item.id}>
               {new Date(item.at).toLocaleString()} ·{" "}
-              {item.table === "record_stock"
-                ? item.data.category_name || "Sale"
-                : item.table.replaceAll("_", " ")}{" "}
-              {item.data.product ||
-                item.data.product_type ||
-                item.data.item_name ||
-                item.data.name ||
-                item.data.category}{" "}
-              {item.data.units ?? item.data.amount ?? item.data.qty}
+              {describe(item)}
               {item.error && (
                 <>
                   <br />

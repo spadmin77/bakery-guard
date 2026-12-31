@@ -124,7 +124,6 @@ try {
       }
       if (role === "Salesperson") {
         await page.getByText("point_of_sale", { exact: true }).last().click();
-        await page.getByText(product.name, { exact: true }).first().click();
         await page.locator("input[type=number]").fill("2");
         await page.getByRole("button", { name: /Sell/i }).last().click();
         await expect(page.getByText("Receipt", { exact: true })).toBeVisible();

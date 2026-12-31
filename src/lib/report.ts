@@ -31,6 +31,9 @@ export function reportTotals({ sales, production, expenses, waste }: ReportData,
   };
 }
 
+/** Products sold together share a number. */
+export const receiptNumber = (sale: Row) => String(sale.receipt_id ?? sale.id).slice(0, 8).toUpperCase();
+
 /** First business day of the period that ends today. */
 export function periodStart(period: "day" | "week" | "month" | "year") {
   const start = new Date();
@@ -73,7 +76,7 @@ export function buildReport(
     details: [
       {
         title: t("sales"),
-        head: [t("date"), t("product"), t("type"), t("qty"), money(t("price")), money(t("total")), t("soldBy")],
+        head: [t("date"), t("product"), t("type"), t("qty"), money(t("price")), money(t("total")), t("soldBy"), t("receipt")],
         rows: oldestFirst(data.sales).map((s) => [
           s.date,
           s.product_type,
@@ -82,6 +85,7 @@ export function buildReport(
           Number(s.unit_price),
           Number(s.total),
           s.seller_name || name(s.sold_by),
+          receiptNumber(s),
         ]),
       },
       {

@@ -49,7 +49,12 @@ async function open(role, permissions = []) {
   await signIn(page, role);
   return page;
 }
-const visit = (page, path) => page.locator(`.rail nav a[href="/${path}"]`).click();
+// Pages load on demand. Wait for the new one, so a click cannot land on the page being left.
+const titles = { financials: "Finances", settings: "Settings", dailyhub: "Team chat", stock: "Stock", dashboard: "Dashboard" };
+const visit = async (page, path) => {
+  await page.locator(`.rail nav a[href="/${path}"]`).click();
+  await expect(page.locator(".page-bar h1")).toHaveText(titles[path]);
+};
 const bell = (page) => page.locator(".page-bar").getByRole("button", { name: "Notifications" });
 const alertSwitch = (page) => page.getByRole("switch", { name: "Notifications on this device" });
 let messages = 0;
@@ -153,10 +158,47 @@ async function settings() {
   await visit(page, "dashboard");
   await expect(page.getByRole("button", { name: "Export report" })).toHaveCount(0);
 }
+async function calculator() {
+  const page = await open("Salesperson");
+  const panel = page.getByRole("dialog", { name: "Calculator" });
+  const shown = panel.locator("output");
+  const opener = page.locator(".page-bar").getByRole("button", { name: "Calculator" });
+  await opener.click();
+  for (const key of ["4", "5", "Multiply", "1", "2"]) await panel.getByRole("button", { name: key, exact: true }).click();
+  await expect(shown).toHaveText("540");
+  // It stays open with its entry while the person changes page.
+  await visit(page, "stock");
+  await expect(shown).toHaveText("540");
+  await panel.getByRole("button", { name: "Equals" }).click();
+  await page.keyboard.type("+1000/4");
+  await expect(shown).toHaveText("790");
+  await page.keyboard.press("Enter");
+  await expect(panel.getByText("540+1,000÷4 =")).toBeVisible();
+  await page.keyboard.type("5/0");
+  await expect(shown).toHaveText("No answer");
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  await expect(opener).toBeFocused();
+  // Typing elsewhere never reaches the calculator.
+  await opener.click();
+  await panel.getByRole("button", { name: "Clear" }).click();
+  await visit(page, "dailyhub");
+  await page.getByPlaceholder("Type a message...").fill("");
+  await page.getByPlaceholder("Type a message...").pressSequentially("7+7");
+  await expect(shown).toHaveText("0");
+  await panel.getByRole("button", { name: "Close" }).click();
+  // Small phone: the panel and the page title fit.
+  await page.setViewportSize({ width: 320, height: 640 });
+  await opener.click();
+  const box = await panel.boundingBox();
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(320);
+  expect(box.y).toBeGreaterThanOrEqual(0);
+}
 try {
-  await Promise.all([exporting(), settings()]);
+  await Promise.all([exporting(), settings(), calculator()]);
   expect(errors).toEqual([]);
-  console.log("PASS settings, notification switch and report export");
+  console.log("PASS settings, notification switch, report export and calculator");
 } finally {
   await browser.close();
   server.close();
