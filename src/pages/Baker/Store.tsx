@@ -141,7 +141,7 @@ export const Store: React.FC = () => {
 
       <main className="w-full max-w-7xl mx-auto px-4 md:px-8 space-y-8">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <strong>
+          <strong className="page-total">
             {t("totalValue")} · {t("etb")}{" "}
             {inventory
               .reduce((sum, i) => sum + i.qty * i.price, 0)
@@ -165,19 +165,16 @@ export const Store: React.FC = () => {
             />
           </div>
 
-          <div className="flex overflow-x-auto gap-3 pb-2 scrollbar-none">
+          <div className="product-filters">
             {tags.map((tag) => (
               <button
                 key={tag}
+                type="button"
+                aria-pressed={filter === tag}
                 onClick={() => {
                   vibrateShort();
                   setFilter(tag);
                 }}
-                className={`px-6 py-2.5 rounded-full font-bold text-sm whitespace-nowrap transition-all shadow-sm ${
-                  filter === tag
-                    ? "bg-primary text-white border-primary shadow-primary/20"
-                    : "glass text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 focus:outline-none"
-                }`}
               >
                 {tag === "All" ? t("all") : tag}
               </button>
@@ -205,9 +202,7 @@ export const Store: React.FC = () => {
               )}
 
               <div className="mb-2 pr-10">
-                <span className="inline-block px-3 py-1 rounded-full text-[10px] uppercase font-extrabold tracking-widest mb-1 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
-                  {item.tag}
-                </span>
+                {item.tag && <p className="hint">{item.tag}</p>}
                 <h3 className="text-xl font-extrabold text-slate-900 dark:text-slate-100 leading-tight">
                   {item.item_name}
                 </h3>
@@ -242,14 +237,16 @@ export const Store: React.FC = () => {
             onClick={() => setIsModalOpen(false)}
           ></div>
 
-          <div className="relative max-h-[90dvh] overflow-y-auto w-full max-w-lg bg-background-light dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-6 md:p-8 shadow-2xl animate-slide-up sm:animate-zoom-in">
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-xl font-extrabold text-slate-900 dark:text-slate-100">
+          <div className="dialog" role="dialog" aria-modal="true">
+            <div className="section-head">
+              <h2>
                 {editingItem ? t("editItem") : t("addItem")}
               </h2>
               <button
+                type="button"
+                aria-label={t("close")}
                 onClick={() => setIsModalOpen(false)}
-                className="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors focus:outline-none"
+                className="icon-button"
               >
                 <span className="material-symbols-outlined">close</span>
               </button>
@@ -264,6 +261,7 @@ export const Store: React.FC = () => {
                   type="text"
                   name="item_name"
                   value={formItem.item_name}
+                  maxLength={200}
                   onChange={(e) =>
                     setFormItem({ ...formItem, item_name: e.target.value })
                   }
@@ -300,6 +298,7 @@ export const Store: React.FC = () => {
                     type="text"
                     name="uom"
                     value={formItem.uom}
+                    maxLength={50}
                     onChange={(e) =>
                       setFormItem({ ...formItem, uom: e.target.value })
                     }
@@ -354,7 +353,7 @@ export const Store: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleDelete(editingItem.id)}
-                    className="flex-1 py-4 rounded-xl bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 font-bold hover:bg-red-100 dark:hover:bg-red-500/20 transition-colors"
+                    className="secondary danger flex-1"
                   >
                     {t("delete")}
                   </button>
@@ -362,7 +361,7 @@ export const Store: React.FC = () => {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex-[2] py-4 rounded-xl bg-primary text-white font-bold shadow-lg shadow-primary/20 hover:opacity-90 active:scale-95 transition-all"
+                  className="action flex-[2]"
                 >
                   {t("save")}
                 </button>

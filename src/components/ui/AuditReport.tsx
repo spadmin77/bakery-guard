@@ -1,6 +1,7 @@
 import {displayDate} from '../../lib/business'
 import React, { useMemo } from 'react';
 import { useLanguage } from '../../hooks/useLanguage';
+import { EmptyState, ListRow, Tag } from './List';
 
 interface AuditData {
   sales: any[];
@@ -15,6 +16,8 @@ interface AuditData {
   isLocked?: boolean;
   lockTime?: string | null;
   lockedBy?: string | null;
+  /** Period picker shown beside the heading */
+  controls?: React.ReactNode;
   /** Owner-only delete callbacks — omit to hide delete controls */
   onDeleteSale?: (id: string) => Promise<void>;
   onDeleteProduction?: (id: string) => Promise<void>;
@@ -32,6 +35,7 @@ export const AuditReport: React.FC<AuditData> = ({
   isLocked,
   lockTime,
   lockedBy,
+  controls,
   onDeleteSale,
   onDeleteProduction,
 }) => {
@@ -104,288 +108,181 @@ export const AuditReport: React.FC<AuditData> = ({
     }
   };
 
-  /** Lock status badge — only shown on the day view */
-  const lockBadge = period === 'day' ? (
-    isLocked ? (
-      <div className="flex flex-col items-end gap-0.5">
-        <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-red-500/10 border border-red-500/30 text-red-500 text-[10px] font-black uppercase tracking-widest">
-          <span className="material-symbols-outlined text-[14px]">lock</span>
-          {t('dayLockedFinal')}
-        </span>
-        {(lockTime || lockedBy) && (
-          <p className="text-[9px] font-bold text-slate-400 pr-1">
-            {lockTime && <span>{t('at') || 'at'} {lockTime}</span>}
-            {lockedBy && <span className="ml-1">· {lockedBy}</span>}
-          </p>
-        )}
-      </div>
-    ) : (
-      <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-green-500/10 border border-green-500/30 text-green-600 text-[10px] font-black uppercase tracking-widest">
-        <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse inline-block" />
-        {t('shopOpen')}
+  const money = (value: number) => `${t('etb')} ${value.toLocaleString()}`;
+  const deleteButton = (fn: (id: string) => Promise<void>, id: string, label: string, disabled = false) => (
+    <button
+      type="button"
+      className="icon-button danger"
+      title={label}
+      aria-label={label}
+      disabled={disabled || deletingId === id}
+      onClick={() => handleDelete(fn, id)}
+    >
+      <span className={'material-symbols-outlined' + (deletingId === id ? ' animate-spin' : '')} aria-hidden>
+        {deletingId === id ? 'progress_activity' : 'delete'}
       </span>
-    )
-  ) : null;
+    </button>
+  );
+  const unitsLeft = production.reduce((sum, b) => sum + Number(b.qty), 0).toLocaleString();
+  const visibleSales = showBreakdown ? aggregatedSales : aggregatedSales.slice(0, 3);
 
   return (
-    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-
-      <div className="setting-line"><h2 className="text-xl">{t('auditReport')} {dateRange}</h2>{isLocked&&lockBadge}</div>
-      {/* KPI Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="glass p-6 rounded-3xl border-l-[6px] border-l-primary premium-shadow">
-          <p className="text-[10px] font-extrabold text-slate-500 uppercase tracking-widest mb-1">{t('totalSales')}</p>
-          <p className="text-2xl font-black text-slate-900 dark:text-slate-100">{t('etb')} {totals.totalSales.toLocaleString()}</p>
-          <p className="text-[10px] font-bold text-slate-400 mt-1">{totals.totalQty} {t('units')}</p>
-        </div>
-
-        <div className="glass p-6 rounded-3xl border-l-[6px] border-l-blue-500 premium-shadow">
-          <p className="text-[10px] font-extrabold text-slate-500 uppercase tracking-widest mb-1">{t('production')}</p>
-          <p className="text-2xl font-black text-slate-900 dark:text-slate-100">{totals.grossProduction.toLocaleString()}</p>
-          <p className="text-[10px] font-bold text-slate-400 mt-1">
-            {t('confirmed')} · {t('netInStock')} <span className="text-slate-600 dark:text-slate-300 font-black">{production.reduce((sum,b)=>sum+Number(b.qty),0).toLocaleString()}</span>
-          </p>
-        </div>
-
-        <div className="glass p-6 rounded-3xl border-l-[6px] border-l-red-500 premium-shadow">
-          <p className="text-[10px] font-extrabold text-slate-500 uppercase tracking-widest mb-1">{t('expenses')}</p>
-          <p className="text-2xl font-black text-slate-900 dark:text-slate-100 text-red-500">{t('etb')} {totals.totalExp.toLocaleString()}</p>
-        </div>
-
-        <div className="glass p-6 rounded-3xl border-l-[6px] border-l-green-500 premium-shadow">
-          <p className="text-[10px] font-extrabold text-slate-500 uppercase tracking-widest mb-1">{t('netProfit')}</p>
-          <p className="text-2xl font-black text-slate-900 dark:text-slate-100 text-green-500">{t('etb')} {totals.profit.toLocaleString()}</p>
-        </div>
+    <div className="stack">
+      <div className="section-head">
+        <h2>{t('auditReport')} {dateRange}</h2>
+        {period === 'day' && isLocked && (
+          <span className="lock-note">
+            <Tag tone="bad">{t('dayLockedFinal')}</Tag>
+            {lockTime && <span>{t('at')} {lockTime}</span>}
+            {lockedBy && <span>· {lockedBy}</span>}
+          </span>
+        )}
+        {controls}
       </div>
 
-      {/* Waste Card */}
-      <div className="glass p-6 rounded-3xl premium-shadow overflow-hidden border-t-4 border-t-rose-500/30">
-        <div className="flex justify-between items-center mb-6">
-          <h4 className="text-xs font-black uppercase tracking-widest text-slate-500">{t('waste')}</h4>
-          <div className="text-right">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">{t('totalValue')}</span>
-            <span className="text-sm font-black text-rose-500">{t('etb')} {totals.totalWasteValue.toLocaleString()}</span>
-          </div>
+      <div className="metrics">
+        <section className="metric">
+          <div>{t('totalSales')}</div>
+          <strong>{totals.totalSales.toLocaleString()} <small>{t('etb')}</small></strong>
+          <p>{totals.totalQty} {t('units')}</p>
+        </section>
+        <section className="metric">
+          <div>{t('production')}</div>
+          <strong>{totals.grossProduction.toLocaleString()} <small>{t('units')}</small></strong>
+          <p>{t('netInStock')} {unitsLeft}</p>
+        </section>
+        <section className="metric">
+          <div>{t('expenses')}</div>
+          <strong>{totals.totalExp.toLocaleString()} <small>{t('etb')}</small></strong>
+        </section>
+        <section className="metric">
+          <div>{t('netProfit')}</div>
+          <strong className={totals.profit < 0 ? 'tone-bad' : 'tone-good'}>{totals.profit.toLocaleString()} <small>{t('etb')}</small></strong>
+        </section>
+      </div>
+
+      {/* Sales */}
+      <section className="panel">
+        <div className="section-head">
+          <h3>{t('breakdown')} <small>{sortedSales.length} {sortedSales.length === 1 ? t('transactionSingle') : t('transactionPlural')}</small></h3>
+          {onDeleteSale && (
+            <div className="periods">
+              {(['product', 'records'] as const).map(mode => (
+                <button
+                  type="button"
+                  key={mode}
+                  aria-pressed={breakdownMode === mode}
+                  onClick={() => { setBreakdownMode(mode); if (mode === 'records') setShowBreakdown(true); }}
+                >
+                  {mode === 'product' ? t('byProduct') : t('records')}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
-        <div className="space-y-4">
-          {waste.length === 0 ? (
-            <p className="text-center py-8 text-sm font-bold text-slate-400 italic bg-slate-50 dark:bg-slate-800/30 rounded-2xl">
-              {t('noWasteRecorded')}
+        {sales.length === 0 ? (
+          <EmptyState icon="receipt_long">{t('noSalesRecordsPeriod')}</EmptyState>
+        ) : breakdownMode === 'records' && onDeleteSale ? (
+          <>
+            <p className="notice">
+              <span className="material-symbols-outlined" aria-hidden>warning</span>
+              {t('deletionWarning')}
             </p>
-          ) : (
-            waste.map((w, i) => {
+            <div className="list">
+              {sortedSales.map(sale => (
+                <ListRow
+                  key={sale.id}
+                  title={sale.product_type}
+                  meta={<>
+                    {sale.qty} × {money(Number(sale.unit_price || 0))}
+                    {sale.sold_by && <> · {staffMap[sale.sold_by] || t('staff')}</>}
+                    {sale.date && <> · {displayDate(sale.date)}</>}
+                  </>}
+                  value={money(Number(sale.total || 0))}
+                >
+                  {deleteButton(onDeleteSale, sale.id, t('deleteThisSale'), !!sale.order_id)}
+                </ListRow>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="list">
+              {visibleSales.map((s, i) => (
+                <ListRow
+                  key={i}
+                  title={s.product_type}
+                  meta={<>{s.qty} × {money(Number(s.unit_price || 0))}</>}
+                  value={money(Number(s.total || 0))}
+                />
+              ))}
+            </div>
+            {aggregatedSales.length > 3 && (
+              <button type="button" className="text-button" aria-expanded={showBreakdown} onClick={() => setShowBreakdown(!showBreakdown)}>
+                {showBreakdown ? t('hide') : `${t('showFullBreakdown')} (+${aggregatedSales.length - 3})`}
+              </button>
+            )}
+          </>
+        )}
+      </section>
+
+      {/* Waste */}
+      <section className="panel">
+        <div className="section-head">
+          <h3>{t('waste')}</h3>
+          {waste.length > 0 && <strong className="tone-bad">{money(totals.totalWasteValue)}</strong>}
+        </div>
+        {waste.length === 0 ? (
+          <EmptyState icon="task_alt">{t('noWasteRecorded')}</EmptyState>
+        ) : (
+          <div className="list">
+            {waste.map((w, i) => {
               const price = w.unit_price ?? productMenu.find(p => p.name === w.product_type)?.base_unit_price ?? 0;
               return (
-                <div key={i} className="flex justify-between items-center p-4 bg-rose-50/50 dark:bg-rose-500/5 rounded-2xl border border-rose-100/50">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-rose-500/10 flex items-center justify-center text-rose-500">
-                      <span className="material-symbols-outlined">delete_outline</span>
-                    </div>
-                    <div>
-                      <p className="text-sm font-black text-slate-900 dark:text-slate-100">{w.product_type}</p>
-                      <p className="text-[10px] font-bold text-slate-400">
-                        {w.qty} {t('units')} • {w.reason} <br/>
-                        <span className="opacity-70">{t('recordedBy')} {staffMap[w.recorded_by] || w.recorded_by || 'Unknown'}</span>
-                      </p>
-                    </div>
-                  </div>
-                  <p className="font-black text-rose-600">{t('etb')} {(w.qty * price).toLocaleString()}</p>
-                </div>
+                <ListRow
+                  key={w.id ?? i}
+                  title={w.product_type}
+                  meta={<>
+                    {w.qty} {t('units')}{w.reason && <> · {w.reason}</>} · {t('recordedBy')} {staffMap[w.recorded_by] || t('staff')}
+                  </>}
+                  value={money(w.qty * price)}
+                />
               );
-            })
-          )}
-        </div>
-      </div>
+            })}
+          </div>
+        )}
+      </section>
 
-      {/* ── Production Batches (Owner-only delete section) ── */}
+      {/* Confirmed batches, with owner-only removal */}
       {onDeleteProduction && (
-        <div className="glass p-6 rounded-3xl premium-shadow overflow-hidden border-t-4 border-t-blue-500/30">
-          <div className="flex justify-between items-center mb-6">
-            <div>
-              <h4 className="text-xs font-black uppercase tracking-widest text-slate-500">{t('productionBatches')}</h4>
-              <p className="text-[10px] font-bold text-slate-400 mt-0.5">{sortedProduction.length} {sortedProduction.length === 1 ? t('confirmedBatchesSingle') : t('confirmedBatchesPlural')}</p>
-            </div>
-            <button
-              onClick={() => setShowProduction(!showProduction)}
-              className="text-[10px] font-black uppercase tracking-widest text-blue-500 hover:opacity-80 transition-opacity flex items-center gap-1"
-            >
+        <section className="panel">
+          <div className="section-head">
+            <h3>{t('productionBatches')} <small>{sortedProduction.length} {sortedProduction.length === 1 ? t('confirmedBatchesSingle') : t('confirmedBatchesPlural')}</small></h3>
+            <button type="button" className="text-button" aria-expanded={showProduction} onClick={() => setShowProduction(!showProduction)}>
               {showProduction ? t('hide') : t('manage')}
-              <span className="material-symbols-outlined text-[14px]">{showProduction ? 'expand_less' : 'expand_more'}</span>
             </button>
           </div>
-
-          {showProduction && (
-            <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
-              {sortedProduction.length === 0 ? (
-                <p className="text-center py-8 text-sm font-bold text-slate-400 italic bg-slate-50 dark:bg-slate-800/30 rounded-2xl">
-                  {t('noConfirmedProductionBatches')}
-                </p>
-              ) : (
-                sortedProduction.map(batch => (
-                  <div key={batch.id} className="flex items-center justify-between p-4 bg-blue-50/50 dark:bg-blue-500/5 rounded-2xl border border-blue-100/50 dark:border-blue-900/20 gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-10 flex-shrink-0 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-500">
-                        <span className="material-symbols-outlined">bakery_dining</span>
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-sm font-black text-slate-900 dark:text-slate-100 truncate">{batch.product_type}</p>
-                        <p className="text-[10px] font-bold text-slate-400">
-                          {batch.produced_qty} {t('units')}
-                          {batch.submitted_by && <span className="ml-1">· {staffMap[batch.submitted_by] || 'Staff'}</span>}
-                          {batch.date && <span className="ml-1">· {displayDate(batch.date)}</span>}
-                        </p>
-                      </div>
-                    </div>
-                    <button
-                      onClick={() => handleDelete(onDeleteProduction, batch.id)}
-                      disabled={deletingId === batch.id}
-                      title={t('deleteThisBatch')}
-                      className="flex-shrink-0 w-9 h-9 flex items-center justify-center rounded-xl bg-red-50 dark:bg-red-500/10 text-red-500 hover:bg-red-100 dark:hover:bg-red-500/20 active:scale-95 transition-all disabled:opacity-40"
-                    >
-                      {deletingId === batch.id
-                        ? <span className="material-symbols-outlined text-[18px] animate-spin">progress_activity</span>
-                        : <span className="material-symbols-outlined text-[18px]">delete</span>
-                      }
-                    </button>
-                  </div>
-                ))
-              )}
+          {showProduction && (sortedProduction.length === 0 ? (
+            <EmptyState icon="bakery_dining">{t('noConfirmedProductionBatches')}</EmptyState>
+          ) : (
+            <div className="list">
+              {sortedProduction.map(batch => (
+                <ListRow
+                  key={batch.id}
+                  title={batch.product_type}
+                  meta={<>
+                    {batch.submitted_by && (staffMap[batch.submitted_by] || t('staff'))}
+                    {batch.date && <> · {displayDate(batch.date)}</>}
+                  </>}
+                  value={<>{batch.produced_qty} {t('units')}</>}
+                >
+                  {deleteButton(onDeleteProduction, batch.id, t('deleteThisBatch'))}
+                </ListRow>
+              ))}
             </div>
-          )}
-        </div>
+          ))}
+        </section>
       )}
-
-      {/* ── Sales Breakdown ── */}
-      <div className="glass p-6 rounded-3xl premium-shadow overflow-hidden">
-        <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
-          <div>
-            <h4 className="text-xs font-black uppercase tracking-widest text-slate-500">{t('breakdown')}</h4>
-            {onDeleteSale && (
-              <p className="text-[10px] font-bold text-slate-400 mt-0.5">{sortedSales.length} {sortedSales.length === 1 ? t('transactionSingle') : t('transactionPlural')}</p>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            {/* Mode toggle — only shown when delete capability is active */}
-            {onDeleteSale && (
-              <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
-                <button
-                  onClick={() => setBreakdownMode('product')}
-                  className={`px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${
-                    breakdownMode === 'product'
-                      ? 'bg-white dark:bg-slate-700 text-primary shadow-sm'
-                      : 'text-slate-400 hover:text-slate-600'
-                  }`}
-                >
-                  {t('byProduct')}
-                </button>
-                <button
-                  onClick={() => { setBreakdownMode('records'); setShowBreakdown(true); }}
-                  className={`px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-1 ${
-                    breakdownMode === 'records'
-                      ? 'bg-white dark:bg-slate-700 text-red-500 shadow-sm'
-                      : 'text-slate-400 hover:text-slate-600'
-                  }`}
-                >
-                  <span className="material-symbols-outlined text-[12px]">manage_history</span>
-                  {t('records')}
-                </button>
-              </div>
-            )}
-            {/* Expand toggle — only shown in product mode */}
-            {breakdownMode === 'product' && (
-              <button
-                onClick={() => setShowBreakdown(!showBreakdown)}
-                className="text-[10px] font-black uppercase tracking-widest text-primary hover:opacity-80 transition-opacity flex items-center gap-1"
-              >
-                {showBreakdown ? t('hide') : t('showFullBreakdown')}
-                <span className="material-symbols-outlined text-[14px]">
-                  {showBreakdown ? 'expand_less' : 'expand_more'}
-                </span>
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* ── By Product view (aggregated) ── */}
-        {breakdownMode === 'product' && (
-          <div className="space-y-4">
-            {(showBreakdown ? aggregatedSales : aggregatedSales.slice(0, 3)).map((s, i) => (
-              <div key={i} className="flex justify-between items-center p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800 animate-in fade-in slide-in-from-top-2 duration-300">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-                    <span className="material-symbols-outlined">shopping_basket</span>
-                  </div>
-                  <div>
-                    <p className="text-sm font-black text-slate-900 dark:text-slate-100">{s.product_type}</p>
-                    <p className="text-[10px] font-bold text-slate-400">
-                      {s.qty} x {t('etb')} {Number(s.unit_price || 0).toLocaleString()}
-                    </p>
-                  </div>
-                </div>
-                <p className="font-black text-slate-900 dark:text-slate-100">{t('etb')} {Number(s.total || 0).toLocaleString()}</p>
-              </div>
-            ))}
-
-            {!showBreakdown && aggregatedSales.length > 3 && (
-              <button
-                onClick={() => setShowBreakdown(true)}
-                className="w-full py-4 text-center text-[10px] font-bold text-slate-400 hover:text-primary transition-colors italic border-2 border-dashed border-slate-100 dark:border-slate-800 rounded-2xl"
-              >
-                + {aggregatedSales.length - 3} {t('items')} ({t('clickToExpand')})
-              </button>
-            )}
-          </div>
-        )}
-
-        {/* ── Individual Records view (with delete) ── */}
-        {breakdownMode === 'records' && onDeleteSale && (
-          <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
-            {sortedSales.length === 0 ? (
-              <p className="text-center py-8 text-sm font-bold text-slate-400 italic bg-slate-50 dark:bg-slate-800/30 rounded-2xl">
-                {t('noSalesRecordsPeriod')}
-              </p>
-            ) : (
-              <>
-                <p className="text-[10px] font-bold text-amber-600 bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-800/30 rounded-xl px-4 py-2 flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[16px]">warning</span>
-                  {t('deletionWarning')}
-                </p>
-                {sortedSales.map(sale => (
-                  <div key={sale.id} className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800 gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-10 flex-shrink-0 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-                        <span className="material-symbols-outlined">shopping_basket</span>
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-sm font-black text-slate-900 dark:text-slate-100 truncate">{sale.product_type}</p>
-                        <p className="text-[10px] font-bold text-slate-400">
-                          {sale.qty} x {t('etb')} {Number(sale.unit_price || 0).toLocaleString()}
-                          {sale.sold_by && <span className="ml-1">· {staffMap[sale.sold_by] || 'Staff'}</span>}
-                          {sale.date && <span className="ml-1">· {displayDate(sale.date)}</span>}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-3 flex-shrink-0">
-                      <p className="font-black text-slate-900 dark:text-slate-100 text-sm">{t('etb')} {Number(sale.total || 0).toLocaleString()}</p>
-                      <button
-                        onClick={() => handleDelete(onDeleteSale, sale.id)}
-                        disabled={!!sale.order_id || deletingId === sale.id}
-                        title={t('deleteThisSale')}
-                        className="w-9 h-9 flex items-center justify-center rounded-xl bg-red-50 dark:bg-red-500/10 text-red-500 hover:bg-red-100 dark:hover:bg-red-500/20 active:scale-95 transition-all disabled:opacity-40"
-                      >
-                        {deletingId === sale.id
-                          ? <span className="material-symbols-outlined text-[18px] animate-spin">progress_activity</span>
-                          : <span className="material-symbols-outlined text-[18px]">delete</span>
-                        }
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </>
-            )}
-          </div>
-        )}
-      </div>
     </div>
   );
 };

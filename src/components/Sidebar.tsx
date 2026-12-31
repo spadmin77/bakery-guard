@@ -28,6 +28,19 @@ export function Sidebar() {
     ...(canOpen(user,"dailyhub") ? [item("dailyhub")] : []),
     ["settings", "settings", t("settings")],
   ];
+  // The desktop rail groups pages by the job they belong to.
+  const all = [...primary, ...secondary];
+  const groups = [
+    { label: "", paths: ["dashboard"] },
+    { label: t("navDaily"), paths: ["cashier", "orders", "production", "waste", "expenses"] },
+    { label: t("navStock"), paths: ["stock", "inventory", "products", "targets"] },
+    { label: t("management"), paths: ["financials", "staff", "permissions"] },
+  ]
+    .map(({ label, paths }) => ({
+      label,
+      links: paths.flatMap((path) => all.filter(([key]) => key === path)),
+    }))
+    .filter(({ links }) => links.length);
   const more =
     language === "am" ? "ተጨማሪ" : language === "om" ? "Dabalata" : "More";
   const compact = (path: string, label: string) => {
@@ -70,8 +83,12 @@ export function Sidebar() {
           <strong>{t("bakeryGuard")}</strong>
         </div>
         <nav>
-          {primary.map(link)}
-          {secondary.map(link)}
+          {groups.map(({ label, links }) => (
+            <div className="rail-group" key={label}>
+              {label && <p>{label}</p>}
+              {links.map(link)}
+            </div>
+          ))}
           <div className="rail-tools">{tools.map(link)}</div>
         </nav>
         <div className="identity">

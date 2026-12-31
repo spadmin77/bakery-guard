@@ -45,6 +45,7 @@ export function Staff() {
           <span className="material-symbols-outlined" aria-hidden>
             {adding ? "close" : "person_add"}
           </span>
+          {adding ? t("cancel") : t("addStaff")}
         </button>
       </PageHeader>
       <main className="staff-list">
@@ -135,6 +136,7 @@ export function Staff() {
         </div>
         {staff?.map((s) => (
           <section key={s.id} className="staff-member">
+            <span className="avatar" aria-hidden>{s.name.trim()[0]?.toUpperCase()}</span>
             <div className="staff-name">
               <div>
                 <strong>{s.name}</strong>

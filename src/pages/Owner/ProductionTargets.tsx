@@ -96,44 +96,21 @@ export const ProductionTargets: React.FC = () => {
         <div className="grid target-layout grid-cols-1 md:grid-cols-3 gap-8">
           <div className="md:col-span-1 space-y-6">
             <div className="glass rounded-3xl p-6 premium-shadow space-y-4 border-t-4 border-t-primary">
-              <div className="flex items-center gap-3 mb-2">
-                <span className="material-symbols-outlined text-primary">calendar_month</span>
-                <label htmlFor="productiontargets-selectedDate" className="text-sm font-extrabold text-slate-900 dark:text-slate-100">{t('date') || 'Select Date'}</label>
-              </div>
+              <label htmlFor="productiontargets-selectedDate">{t('date')}</label>
               <input id="productiontargets-selectedDate"
                 type="date"
                 value={selectedDate}
                 onChange={(e) => { vibrateShort(); setSelectedDate(e.target.value); }}
                 className="w-full px-4 py-3.5 bg-white/70 dark:bg-slate-800/70 border-2 border-slate-200 dark:border-slate-700 rounded-2xl text-slate-900 dark:text-slate-100 font-bold focus:outline-none focus:border-primary transition-all cursor-pointer"
               />
-              <div className="flex gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => { vibrateShort(); setSelectedDate(todayStr); }}
-                  className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all border-2 ${
-                    selectedDate === todayStr
-                      ? 'bg-primary text-white border-primary shadow-md shadow-primary/20 scale-105'
-                      : 'bg-transparent border-slate-200 dark:border-slate-700 text-slate-500 hover:border-primary hover:text-primary'
-                  }`}
-                >
-                  {t('today') || 'Today'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { vibrateShort(); setSelectedDate(tomorrowStr); }}
-                  className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all border-2 ${
-                    selectedDate === tomorrowStr
-                      ? 'bg-primary text-white border-primary shadow-md shadow-primary/20 scale-105'
-                      : 'bg-transparent border-slate-200 dark:border-slate-700 text-slate-500 hover:border-primary hover:text-primary'
-                  }`}
-                >
-                  {t('tomorrow') || 'Tomorrow'}
-                </button>
+              <div className="periods">
+                <button type="button" aria-pressed={selectedDate === todayStr} onClick={() => { vibrateShort(); setSelectedDate(todayStr); }}>{t('today')}</button>
+                <button type="button" aria-pressed={selectedDate === tomorrowStr} onClick={() => { vibrateShort(); setSelectedDate(tomorrowStr); }}>{t('tomorrow')}</button>
               </div>
             </div>
 
             <form onSubmit={handleSetTarget} className="glass rounded-3xl p-6 premium-shadow space-y-5 border-t-4 border-t-primary">
-              <h2 className="text-lg font-extrabold text-slate-900 dark:text-slate-100">{t('setTarget')}</h2>
+              <h2>{t('setTarget')}</h2>
 
               <div className="space-y-4">
                 <div className="space-y-2 relative">
@@ -166,7 +143,7 @@ export const ProductionTargets: React.FC = () => {
 
               <button
                 type="submit"
-                className="w-full bg-primary text-white font-bold py-4 rounded-xl shadow-lg shadow-primary/20 hover:opacity-90 active:scale-95 transition-all focus:outline-none"
+                className="action w-full"
               >
                 {t('save')}
               </button>
@@ -174,16 +151,13 @@ export const ProductionTargets: React.FC = () => {
           </div>
 
           <div className="md:col-span-2 space-y-6">
-            <h3 className="text-lg font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <span className="material-symbols-outlined text-primary">list_alt</span>
-              {t('productionTargets')} - {displayDate(selectedDate)}
-            </h3>
+            <h2>{t('productionTargets')} <small className="hint">{displayDate(selectedDate)}</small></h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {targetsWithProgress.length === 0 ? (
                 <div className="sm:col-span-2 panel target-empty">
                   <span className="material-symbols-outlined" aria-hidden>event_note</span>
-                  <p>No targets set for this date.</p>
+                  <p>{t('noEntries')}</p>
                 </div>
               ) : (
                 targetsWithProgress.map((target: any) => {
@@ -191,45 +165,27 @@ export const ProductionTargets: React.FC = () => {
                   const isDone = progress >= 100;
 
                   return (
-                    <div key={target.id} className="glass p-6 rounded-[2rem] border border-slate-100 dark:border-slate-800 premium-shadow group hover:border-primary/30 transition-all">
-                      <div className="flex justify-between items-start mb-4">
-                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${isDone ? 'bg-green-100 text-green-600' : 'bg-primary/10 text-primary'}`}>
-                          <span className="material-symbols-outlined">{isDone ? 'check_circle' : 'inventory_2'}</span>
-                        </div>
+                    <div key={target.id} className="panel target-card">
+                      <div className="target-line">
+                        <h3>{target.product_type}</h3>
                         <button
-                           onClick={async () => {
-                             vibrateShort();
-                             if(confirm('Delete target?')) {
-                               await storage.delete('production_targets', target.id);
-                             }
-                           }}
-                           className="p-2 text-slate-300 hover:text-red-500 transition-colors"
+                          type="button"
+                          className="icon-button danger"
+                          aria-label={t('delete') + ' ' + target.product_type}
+                          onClick={async () => {
+                            vibrateShort();
+                            if (confirm('Delete target?')) {
+                              await storage.delete('production_targets', target.id);
+                            }
+                          }}
                         >
-                          <span className="material-symbols-outlined text-sm">delete</span>
+                          <span className="material-symbols-outlined" aria-hidden>delete</span>
                         </button>
                       </div>
-
-                      <div>
-                        <h4 className="font-extrabold text-slate-900 dark:text-slate-100">{target.product_type}</h4>
-
-                        <div className="mt-4 space-y-2">
-                          <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest">
-                            <span className="text-slate-400">{t('progress')}</span>
-                            <span className={isDone ? 'text-green-500' : 'text-primary'}>{Math.round(progress)}%</span>
-                          </div>
-                          <div className="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                            <div
-                              className={`h-full transition-all duration-1000 ease-out rounded-full ${isDone ? 'bg-green-500' : 'bg-primary'}`}
-                              style={{ width: `${progress}%` }}
-                            />
-                          </div>
-                          <div className="flex justify-between items-end mt-1">
-                            <p className="text-2xl font-black text-slate-900 dark:text-white">
-                              {target.actual}<span className="text-slate-400 text-sm font-bold ml-1">/ {target.target_qty}</span>
-                            </p>
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{t('units')}</span>
-                          </div>
-                        </div>
+                      <progress className={isDone ? 'done' : ''} max={100} value={progress} aria-label={target.product_type} />
+                      <div className="target-line list-meta">
+                        <span>{target.actual} / {target.target_qty} {t('units')}</span>
+                        <span>{Math.round(progress)}%</span>
                       </div>
                     </div>
                   );

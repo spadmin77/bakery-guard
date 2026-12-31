@@ -56,7 +56,7 @@ export const DailyHub: React.FC = () => {
       {/* Header */}
       <PageHeader title={t('dailyHub')}></PageHeader>
 
-      <main className="px-4 max-w-4xl mx-auto">
+      <main className="narrow">
         <div
           ref={scrollRef}
           className="glass dark:glass-dark rounded-[2.5rem] p-4 h-[calc(100dvh-260px)] overflow-y-auto space-y-4 mb-4 scroll-smooth custom-scrollbar"
@@ -123,12 +123,14 @@ export const DailyHub: React.FC = () => {
             <input
               type="text"
               value={message}
+              maxLength={2000}
               onChange={(e) => setMessage(e.target.value)}
               aria-label={t('typeMessage')} placeholder={t('typeMessage')}
               className="flex-1 bg-transparent border-none outline-none px-4 py-2 text-sm font-bold text-slate-800 dark:text-slate-100 placeholder:text-slate-400"
             />
             <button
               type="submit"
+              aria-label={t('send')}
               disabled={!message.trim() || sending}
               className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
                 message.trim() && !sending

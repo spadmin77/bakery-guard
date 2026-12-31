@@ -1,5 +1,5 @@
 import { canOpen } from "../../lib/pages";
-import { canReviewBatches, managesOperations } from "../../types";
+import { canApproveBatch, canReviewBatches, managesOperations } from "../../types";
 import {PageHeader} from '../../components/PageHeader'
 import {businessDate} from '../../lib/business'
 import React, { useState, useEffect } from 'react';
@@ -9,6 +9,7 @@ import { useRealtime } from '../../hooks/useRealtime';
 import { storage } from '../../lib/storage';
 import { vibrateShort, vibrateConfirm } from '../../lib/haptics';
 import { LoadingScreen } from '../../components/ui/LoadingScreen';
+import { EmptyState, Tag } from '../../components/ui/List';
 import { AuditReport } from '../../components/ui/AuditReport';
 import { aggregateProduction, getProductName } from '../../lib/productUtils';
 
@@ -220,6 +221,10 @@ export const Dashboard: React.FC = () => {
 
   const toggleLock = async () => {
     if (!managesOperations(user?.role) || !user) return;
+    const isOwner = user.role === 'Owner';
+    if (isLocked && !isOwner) return;
+    // Only the owner can undo this, so a manager confirms first.
+    if (!isLocked && !isOwner && !window.confirm(t('confirmLockDay'))) return;
     const today = businessDate();
     try {
       vibrateConfirm();
@@ -252,7 +257,7 @@ export const Dashboard: React.FC = () => {
         <section className="daily-summary">
  <div className="shop-line">
  <span className={isLocked?'closed':'open'}>{isLocked?t('shopClosed'):t('shopOpen')} {lockTime && <small>{lockTime}</small>}</span>
- <button className="secondary" onClick={toggleLock}><span className="material-symbols-outlined" aria-hidden>{isLocked?'lock_open':'lock'}</span>{isLocked?t('unlockDay'):t('lockDay')}</button>
+ {(!isLocked || user?.role === 'Owner') && <button className="secondary" onClick={toggleLock}><span className="material-symbols-outlined" aria-hidden>{isLocked?'lock_open':'lock'}</span>{isLocked?t('unlockDay'):t('lockDay')}</button>}
  </div>
  <div className="metrics">
  {[
@@ -260,84 +265,27 @@ export const Dashboard: React.FC = () => {
  [t('productionTargets'),dailyTargets.length,t('items'),'track_changes'],
  [t('pending'),approvals.length,'','pending_actions'],
  [t('waste'),dailyWaste.reduce((sum,w)=>sum+Number(w.qty),0),t('units'),'delete_sweep']
- ].map(([name,value,unit,icon])=><section className="metric" key={icon}><div><span className="material-symbols-outlined" aria-hidden>{icon}</span>{name}</div><strong>{value} <small>{unit}</small></strong></section>)}
+ ].map(([name,value,unit,icon])=><section className={'metric' + (icon==='pending_actions' && approvals.length ? ' attention' : '')} key={icon}><div><span className="material-symbols-outlined" aria-hidden>{icon}</span>{name}</div><strong>{value} <small>{unit}</small></strong></section>)}
  </div></section>
- {/* Target vs Actual Grid */}
-        {dailyTargets.length > 0 && (
-          <div className="space-y-6 animate-fade-in">
-            <h3 className="text-lg md:text-xl font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <span className="material-symbols-outlined text-primary">analytics</span>
-              {t('productionTargets')} vs {t('actual')}
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {dailyTargets.map(target => {
-                const actualQty=(realtimeConfirmed||[]).filter(b=>b.product_type===target.product_type && b.date===target.date).reduce((sum,b)=>sum+Number(b.produced_qty),0)
-                const progress = Math.min((actualQty / target.target_qty) * 100, 100);
-                const isOver = actualQty >= target.target_qty;
-
-                return (
-                  <div key={target.id} className="glass p-6 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 premium-shadow">
-                    <div className="flex justify-between items-start mb-4">
-                      <h4 className="font-extrabold text-slate-900 dark:text-slate-100">{target.product_type}</h4>
-                      <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${isOver ? 'bg-emerald-100 text-emerald-600' : 'bg-amber-100 text-amber-600'}`}>
-                        {isOver ? 'Met' : 'Pending'}
-                      </span>
-                    </div>
-
-                    <div className="space-y-2">
-                      <div className="flex justify-between text-xs font-bold text-slate-500">
-                        <span>{actualQty} / {target.target_qty} {t('units')}</span>
-                        <span>{Math.round((actualQty / (target.target_qty || 1)) * 100)}%</span>
-                      </div>
-                      <div className="h-3 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                        <div
-                          className={`h-full transition-all duration-1000 ${isOver ? 'bg-emerald-500' : 'bg-primary'}`}
-                          style={{ width: `${progress}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-between">
-                      <div>
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">{t('variance')}</p>
-                        <p className={`font-bold ${actualQty - target.target_qty >= 0 ? 'text-emerald-500' : 'text-red-500'}`}>
-                          {actualQty - target.target_qty > 0 ? '+' : ''}{actualQty - target.target_qty}
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">{t('target')}</p>
-                        <p className="font-bold text-slate-600 dark:text-slate-300">{target.target_qty}</p>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
         <div className="review-grid">
           {/* Approvals Section */}
           <section className="space-y-4">
-            <h2 className="text-lg md:text-xl font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <span className="material-symbols-outlined text-amber-500">inventory</span> {t('pendingApprovals')}
-            </h2>
+            <h2>{t('pendingApprovals')}</h2>
             <div className="space-y-4">
               {approvals.length === 0 ? (
-                <div className="empty-panel"><span className="material-symbols-outlined" aria-hidden>task_alt</span>{t('noPendingApprovals')}</div>
+                <EmptyState icon="task_alt">{t('noPendingApprovals')}</EmptyState>
  ) : approvals.map(batch => <div key={batch.id} className="batch-row">
  <div><h3>{batch.product_type}</h3><p>{batch.qty} {t('units')} · {staffMap[batch.submitted_by] || t('staff')}</p>
- {batch.materials?.map((m:{id:string;item_name:string;qty:number;uom:string})=><small key={m.id} className="block">{m.item_name} · −{m.qty} {m.uom}</small>)}</div>
+ {batch.materials?.map((m:{id:string;item_name:string;qty:number;uom:string})=><small key={m.id} className="block">{m.item_name} · −{m.qty} {m.uom}</small>)}
+{canReviewBatches(user) && !canApproveBatch(user,batch) && <small className="block">{t('needsOtherReviewer')}</small>}</div>
  {canReviewBatches(user) && <div className="batch-buttons"><button className="secondary" onClick={()=>handleDecline(batch.id)}>{t('decline')}</button>
- <button className="action" onClick={()=>handleApprove(batch)}>{t('approve')}</button></div>}
+ {canApproveBatch(user,batch) && <button className="action" onClick={()=>handleApprove(batch)}>{t('approve')}</button>}</div>}
  </div>)}</div></section>
  {/* Business Rules & Alerts */}
           <section className="space-y-4">
-            <h2 className="text-lg md:text-xl font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <span className="material-symbols-outlined text-primary">monitoring</span> {t('stockAlerts')}
-            </h2>
+            <h2>{t('stockAlerts')}</h2>
             <div>
- {slowProducts.length===0?<div className="empty-panel"><span className="material-symbols-outlined" aria-hidden>inventory_2</span>{language==='am'?'የክምችት ማስጠንቀቂያ የለም':language==='om'?'Akeekkachiisni kuusaa hin jiru':'No stock alerts'}</div>:slowProducts.map((p,i)=><div className="stock-row" key={i}><strong>{p.name}</strong><span>{p.stock} / {p.threshold} {p.uom||t('units')}</span></div>)}
+ {slowProducts.length===0?<EmptyState icon="inventory_2">{language==='am'?'የክምችት ማስጠንቀቂያ የለም':language==='om'?'Akeekkachiisni kuusaa hin jiru':'No stock alerts'}</EmptyState>:slowProducts.map((p,i)=><div className="stock-row" key={i}><strong>{p.name}</strong><span>{p.stock} / {p.threshold} {p.uom||t('units')}</span></div>)}
  <div hidden={!canOpen(user,'products') || !changeRequests.length} className="pt-4">
  <div className="space-y-4">
                   <div className="flex flex-col sm:flex-row gap-4 items-center justify-between mb-2">
@@ -374,10 +322,10 @@ export const Dashboard: React.FC = () => {
                         })
                         .slice(0, requestSearch ? 10 : 3)
                         .map((req: any) => (
-                      <div key={req.id} className="p-5 rounded-[2rem] bg-indigo-50/50 dark:bg-indigo-500/5 border border-indigo-100 dark:border-indigo-900/20">
+                      <div key={req.id} className="request">
                          <div className="flex justify-between items-start mb-3">
                            <div>
-                            <span className="text-[10px] font-black uppercase text-indigo-500 tracking-wider">
+                            <span className="text-xs text-slate-500">
                               {req.request_type}
                             </span>
                             <h4 className="font-extrabold text-slate-800 dark:text-slate-200">
@@ -404,13 +352,13 @@ export const Dashboard: React.FC = () => {
                          <div className="flex gap-2">
                             <button
                               onClick={() => handleApproveRequest(req)}
-                              className="flex-1 px-4 py-2.5 rounded-xl bg-indigo-500 text-white font-bold text-xs hover:bg-indigo-600 transition-colors shadow-md shadow-indigo-500/10"
+                              className="action flex-1"
                             >
                               {t('approve')}
                             </button>
                             <button
                               onClick={() => handleRejectRequest(req)}
-                              className="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-xs text-slate-500 hover:text-red-500 transition-colors"
+                              className="secondary"
                             >
                               {t('decline')}
                             </button>
@@ -425,24 +373,43 @@ export const Dashboard: React.FC = () => {
           </section>
         </div>
 
-        {/* Audit Report Section */}
-        {canOpen(user,'financials') && <div className="animate-in fade-in duration-700 delay-300">
-           <div className="periods">
-              {(['day', 'week', 'month', 'year'] as const).map(p => (
-                <button
-                  key={p}
-                  onClick={() => setAuditPeriod(p)}
-                  className={`px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
-                    auditPeriod === p
-                    ? 'bg-white dark:bg-slate-700 text-primary shadow-sm scale-105'
-                    : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
-                  }`}
-                >
-                  {t(p) || p}
-                </button>
-              ))}
+        {dailyTargets.length > 0 && (
+          <section className="panel">
+            <div className="section-head"><h2>{t('productionTargets')}</h2></div>
+            <div className="target-list">
+              {dailyTargets.map(target => {
+                const actualQty=(realtimeConfirmed||[]).filter(b=>b.product_type===target.product_type && b.date===target.date).reduce((sum,b)=>sum+Number(b.produced_qty),0)
+                const gap = actualQty - target.target_qty;
+                return (
+                  <div key={target.id}>
+                    <div className="target-line">
+                      <h3>{target.product_type}</h3>
+                      {gap >= 0
+                        ? <Tag tone="good">{t('completed')}{gap > 0 && ` +${gap}`}</Tag>
+                        : <Tag tone="warn">{-gap} {t('remaining')}</Tag>}
+                    </div>
+                    <progress className={gap >= 0 ? 'done' : ''} max={target.target_qty || 1} value={Math.min(actualQty, target.target_qty)} aria-label={target.product_type} />
+                    <div className="target-line list-meta">
+                      <span>{actualQty} / {target.target_qty} {t('units')}</span>
+                      <span>{Math.round((actualQty / (target.target_qty || 1)) * 100)}%</span>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
+          </section>
+        )}
+
+        {/* Audit Report Section */}
+        {canOpen(user,'financials') && <div>
            <AuditReport
+             controls={
+               <div className="periods">
+                 {(['day', 'week', 'month', 'year'] as const).map(p => (
+                   <button type="button" key={p} aria-pressed={auditPeriod === p} onClick={() => setAuditPeriod(p)}>{t(p)}</button>
+                 ))}
+               </div>
+             }
              sales={auditSales}
              production={auditProduction}
              expenses={auditExpenses}

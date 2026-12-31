@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { canOpen } from '../../lib/pages';
 import {PageHeader} from '../../components/PageHeader'
 import {businessDate} from '../../lib/business'
 import React, { useState, useEffect } from 'react';
@@ -99,14 +101,12 @@ export const BakerDashboard: React.FC = () => {
       <PageHeader title={t('dashboard')}></PageHeader>
 
       <main className="w-full max-w-7xl mx-auto px-4 md:px-8 space-y-8">
-        <div className="grid gap-4">
- {[[t('todayProduction'),stats.todayTotal,'bakery_dining'],[t('myProduction'),stats.confirmedTotal,'task_alt']].map(([label,value,icon])=><div key={icon} className="metric"><div><span className="material-symbols-outlined" aria-hidden>{icon}</span>{label}</div><strong>{value.toLocaleString()} {icon==='payments'&&<small>{t('etb')}</small>}</strong></div>)}
- </div>
+        {canOpen(user,'production') && <Link className="action home-action" to="/production"><span className="material-symbols-outlined" aria-hidden>oven</span>{t('production')}</Link>}
+        <div className="metrics">
+          {[[t('todayProduction'),stats.todayTotal],[t('pending'),stats.pendingTotal],[t('myProduction'),stats.confirmedTotal],[t('rejected'),stats.rejectedTotal]].map(([label,value])=><section key={label} className="metric"><div>{label}</div><strong>{value.toLocaleString()}</strong></section>)}
+        </div>
  <section className="glass rounded-3xl p-5 sm:p-6 md:p-8 premium-shadow">
-          <div className="flex items-center gap-3 mb-6 sm:mb-8 pb-4 border-b border-slate-100 dark:border-slate-800/50">
-             <span className="material-symbols-outlined text-primary text-2xl">trending_up</span>
-             <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-slate-100 uppercase tracking-widest leading-tight">{language==='en'?'Batches by day':t('personalPerformance')}</h2>
-          </div>
+          <div className="section-head"><h2>{language==='en'?'Batches by day':t('personalPerformance')}</h2></div>
 
           <div className="flex items-end h-[220px] gap-1.5 sm:gap-4 pb-2 mt-4">
             {stats.weeklyData.map((d, i) => (
@@ -119,7 +119,7 @@ export const BakerDashboard: React.FC = () => {
                 <div className="w-full max-w-[2.5rem] bg-primary group-hover:from-primary group-hover:to-primary rounded-t-lg sm:rounded-t-xl transition-all shadow-sm"
                   style={{ height: `${(d.qty / maxQty) * 75}%`, minHeight: 0 }}
                 ></div>
-                <div className="mt-2 sm:mt-3 text-center w-full border-t-[3px] border-slate-100 dark:border-slate-800/50 pt-2">
+                <div className="mt-2 sm:mt-3 text-center w-full border-t border-slate-100 dark:border-slate-800/50 pt-2">
                   <span className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-widest text-slate-500">{d.day}</span>
                 </div>
               </div>
@@ -180,7 +180,6 @@ export const BakerDashboard: React.FC = () => {
           </section>
         )}
 
-        <section className="panel setting-line"><span>{t('pending')} <strong>{stats.pendingTotal}</strong></span><span>{t('rejected')} <strong>{stats.rejectedTotal}</strong></span></section>
  </main>
     </div>
   );

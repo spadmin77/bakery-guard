@@ -1,7 +1,8 @@
-import { defineConfig, loadEnv } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import business from "./business.json";
+import { headers as hosting } from "./vercel.json";
 const name = business.name.trim();
 if (
   !name ||
@@ -12,6 +13,34 @@ if (
 )
   throw Error("Check business.json");
 new Intl.DateTimeFormat("en", { timeZone: business.timeZone });
+// vercel.json is the only place to edit security headers. The build copies them to
+// _headers (Netlify, Cloudflare Pages) and puts the content policy in index.html,
+// where it applies on any host.
+const securityHeaders = (): Plugin => ({
+  name: "security-headers",
+  apply: "build",
+  transformIndexHtml() {
+    const policy = hosting[0].headers.find((h) => h.key === "Content-Security-Policy");
+    if (!policy) throw Error("Missing Content-Security-Policy in vercel.json");
+    // Browsers accept frame-ancestors only as a real header.
+    const content = policy.value.replace(/\s*frame-ancestors [^;]+;/, "");
+    return [
+      {
+        tag: "meta",
+        attrs: { "http-equiv": "Content-Security-Policy", content },
+        injectTo: "head-prepend",
+      },
+    ];
+  },
+  generateBundle() {
+    const lines = hosting[0].headers.map((h) => "  " + h.key + ": " + h.value);
+    this.emitFile({
+      type: "asset",
+      fileName: "_headers",
+      source: ["/*", ...lines, ""].join("\n"),
+    });
+  },
+});
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
   const fixture = mode === "fixture";
@@ -59,6 +88,7 @@ export default defineConfig(({ mode }) => {
 
     plugins: [
       react(),
+      securityHeaders(),
       VitePWA({
         registerType: "prompt",
         manifest: {

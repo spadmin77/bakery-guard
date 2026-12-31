@@ -1,6 +1,8 @@
 import { managesOperations } from "../../types";
+import { businessDate } from '../../lib/business';
 import {ProductPhoto} from '../../components/ProductPhoto'
 import {PageHeader} from '../../components/PageHeader'
+import { EmptyState, Tag } from '../../components/ui/List';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import { storage } from '../../lib/storage';
@@ -34,6 +36,9 @@ export const Products: React.FC = () => {
 
   // Realtime hook
   const realtimeMenu = useRealtime<any[]>('product_menu');
+
+  const locks = useRealtime<any[]>('day_locks');
+  const priceLocked = user?.role === 'Manager' && !!locks?.some(l => l.date === businessDate());
 
   const loading = realtimeMenu === undefined;
   const products = useMemo<LocalizedProduct[]>(() => (realtimeMenu || []).map((p: any) => ({
@@ -231,6 +236,7 @@ export const Products: React.FC = () => {
                     type="text"
                     placeholder="e.g. White Sugar Bread"
                     value={newName}
+                    maxLength={200}
                     onChange={(e) => setNewName(e.target.value)}
                     className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:border-primary focus:outline-none transition-colors"
                     required
@@ -263,6 +269,7 @@ export const Products: React.FC = () => {
                     type="text"
                     placeholder="e.g. kg, pcs, g"
                     value={newUom}
+                    maxLength={50}
                     onChange={(e) => setNewUom(e.target.value)}
                     className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:border-primary focus:outline-none transition-colors"
                   />
@@ -293,6 +300,7 @@ export const Products: React.FC = () => {
                     type="text"
                     placeholder="ለምሳሌ፡ ነጭ ስኳር ዳቦ"
                     value={newNameAm}
+                    maxLength={200}
                     onChange={(e) => setNewNameAm(e.target.value)}
                     className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:border-primary focus:outline-none transition-colors"
                   />
@@ -307,13 +315,14 @@ export const Products: React.FC = () => {
                     type="text"
                     placeholder="fkn. Daabboo Sukkaara Adii"
                     value={newNameOm}
+                    maxLength={200}
                     onChange={(e) => setNewNameOm(e.target.value)}
                     className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:border-primary focus:outline-none transition-colors"
                   />
                 </div>
               </div>
 
-              <button type="submit" className="w-full md:w-auto px-8 py-4 rounded-xl bg-primary text-white font-bold shadow-lg shadow-primary/20 hover:opacity-90 active:scale-95 transition-all mt-4">
+              <button type="submit" className="action">
                 {t('save')} {t('product')}
               </button>
             </form>
@@ -322,25 +331,23 @@ export const Products: React.FC = () => {
 
         <div className="catalog-grid">
           {filteredProducts.length === 0 ? (
-            <div className="col-span-full p-12 text-center text-slate-500 font-medium glass rounded-3xl border-dashed">
-              <span className="material-symbols-outlined text-6xl text-slate-300 dark:text-slate-700 mb-4 block">inventory_2</span>
-              {searchTerm ? t('noResults') : t('menuEmpty')}
-            </div>
+            <EmptyState icon="inventory_2">{searchTerm ? t('noResults') : t('menuEmpty')}</EmptyState>
           ) : (
             filteredProducts.map(p => (
               <div key={p.id} className="glass catalog-item" data-editing={editingId===p.id}>
  <div className="catalog-name">
  <ProductPhoto product={p} editable={canManage}/>
- <div>{p.status==='Pending'&&<small>{t('pending')}</small>}
+ <div>{p.status==='Pending'&&<Tag tone="warn">{t('pending')}</Tag>}
  <h3>{getProductName(p, language)}
                   </h3>
                   {/* Show English name as subtitle when viewing a different language */}
                   {language !== 'en' && (
-                    <p className="text-xs text-slate-400 mt-1 font-medium">{p.name}</p>
-                  )}</div>
+                    <p className="hint">{p.name}</p>
+                  )}
+                  <p className="catalog-price">{t('etb')} {(p.base_unit_price || 0).toFixed(2)}{p.uom && <small> / {p.uom}</small>}</p></div>
                 </div>
 
-                <div className="pt-4 border-t border-slate-100 dark:border-slate-800/50">
+                <div className="catalog-foot">
                   {editingId === p.id ? (
                     <div className="space-y-3 animate-fade-in">
                       <div className="space-y-1">
@@ -352,6 +359,7 @@ export const Products: React.FC = () => {
                           type="text"
                           placeholder="English Name"
                           value={editName}
+                          maxLength={200}
                           onChange={(e) => setEditName(e.target.value)}
                           className="w-full px-3 py-1.5 rounded-lg border-2 border-primary/20 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-bold focus:border-primary focus:outline-none transition-colors text-sm"
                         />
@@ -367,6 +375,7 @@ export const Products: React.FC = () => {
                             type="text"
                             placeholder="Amharic Name"
                             value={editNameAm}
+                            maxLength={200}
                             onChange={(e) => setEditNameAm(e.target.value)}
                             className="w-full px-3 py-1.5 rounded-lg border-2 border-primary/20 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-bold focus:border-primary focus:outline-none transition-colors text-sm"
                           />
@@ -380,6 +389,7 @@ export const Products: React.FC = () => {
                             type="text"
                             placeholder="Oromo Name"
                             value={editNameOm}
+                            maxLength={200}
                             onChange={(e) => setEditNameOm(e.target.value)}
                             className="w-full px-3 py-1.5 rounded-lg border-2 border-primary/20 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-bold focus:border-primary focus:outline-none transition-colors text-sm"
                           />
@@ -393,6 +403,8 @@ export const Products: React.FC = () => {
                             type="number"
                             step="0.01"
                             value={editPrice}
+                            disabled={priceLocked}
+                            aria-describedby={priceLocked ? 'price-locked' : undefined}
                             onChange={(e) => setEditPrice(e.target.value)}
                             className="w-full px-3 py-1.5 rounded-lg border-2 border-primary/20 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-bold focus:border-primary focus:outline-none transition-colors text-sm"
                           />
@@ -403,6 +415,7 @@ export const Products: React.FC = () => {
                             type="text"
                             placeholder="kg, pcs, etc."
                             value={editUom}
+                            maxLength={50}
                             onChange={(e) => setEditUom(e.target.value)}
                             className="w-full px-3 py-1.5 rounded-lg border-2 border-primary/20 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-bold focus:border-primary focus:outline-none transition-colors text-sm"
                           />
@@ -420,44 +433,32 @@ export const Products: React.FC = () => {
                           </select>
                         </div>
                       </div>
+                      {priceLocked && <p id="price-locked" className="hint">{t('priceLocked')}</p>}
                       <button
                         onClick={() => handleUpdateProduct(p.id)}
-                        className="w-full py-2 bg-primary text-white font-black rounded-lg shadow-lg shadow-primary/20 hover:opacity-90 active:scale-95 transition-all text-xs flex items-center justify-center gap-2 mt-1"
+                        className="action w-full"
                       >
-                        <span className="material-symbols-outlined text-sm">save_as</span>
+                        <span className="material-symbols-outlined" aria-hidden>save</span>
                         {t('save')} {t('product')}
                       </button>
                     </div>
-                  ) : (
-                    <div className="flex items-center justify-between mt-2">
-                      <div className="space-y-1">
-                        <p className="text-2xl font-extrabold text-slate-900 dark:text-slate-100 flex items-baseline gap-1">
-                          <span className="text-sm text-slate-500 font-semibold">{t('etb')}</span>
-                          {(p.base_unit_price || 0).toFixed(2)}
-                          {p.uom && (
-                            <span className="text-sm text-slate-400 font-bold ml-1 italic tracking-tight">/ {p.uom}</span>
-                          )}
-                        </p>
-                      </div>
-                      {canManage && (
-                        <div className="text-left">
-                          <p className="text-[9px] font-bold text-slate-400 uppercase tracking-normal mb-1">{t('minStock')}</p>
-                          <input
-                            type="number"
-                            aria-label={t("minStock")+" "+p.name} defaultValue={p.min_stock || 0}
-                            onBlur={(e) => handleUpdateMinStock(p.id, e.target.value)}
-                            className="w-20 text-left bg-transparent border-b border-primary/20 focus:border-primary focus:outline-none text-xs font-black text-primary"
-                          />
-                        </div>
-                      )}
-                    </div>
+                  ) : canManage && (
+                    <label className="catalog-min">
+                      {t('minStock')}
+                      <input
+                        type="number"
+                        aria-label={t("minStock")+" "+p.name} defaultValue={p.min_stock || 0}
+                        onBlur={(e) => handleUpdateMinStock(p.id, e.target.value)}
+                      />
+                    </label>
                   )}
 
                   <div className="catalog-actions">
                     {canManage && p.status === 'Pending' && (
                       <button
                         onClick={() => handleConfirmProduct(p.id)}
-                        className="p-2 text-green-500 hover:bg-green-500/10 rounded-full transition-colors focus:outline-none"
+                        className="confirm"
+                        aria-label={t('confirm')+' '+p.name}
                         title={t('confirm')}
                       >
                         <span className="material-symbols-outlined text-[20px]">check_circle</span>
@@ -480,13 +481,13 @@ export const Products: React.FC = () => {
                               setEditCategory(p.category || 'Other');
                             }
                           }}
-                          aria-label={t('edit')+' '+p.name} className="p-2 text-slate-400 hover:text-primary hover:bg-primary/10 rounded-full transition-colors focus:outline-none"
+                          aria-label={t('edit')+' '+p.name} className="edit"
                         >
                           <span className="material-symbols-outlined text-[20px]">{editingId === p.id ? 'close' : 'edit'}</span>{editingId===p.id?t('cancel'):t('edit')}
                         </button>
                         <button
                           aria-label={t('delete')+' '+p.name} onClick={() => handleDelete(p.id)}
-                          className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-500/10 rounded-full transition-colors focus:outline-none"
+                          className="danger"
                         >
                           <span className="material-symbols-outlined text-[20px]">delete</span>
                         </button>

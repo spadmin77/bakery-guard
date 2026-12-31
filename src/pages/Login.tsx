@@ -10,6 +10,7 @@ export function Login() {
   const { language, t } = useLanguage();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [visible, setVisible] = useState(false);
   const labels =
     language === "am"
       ? ["ኢሜይል ወይም ስልክ ቁጥር", "የይለፍ ቃል", "ግባ", "መግባት አልተቻለም"]
@@ -52,30 +53,43 @@ export function Login() {
         >
           <LanguageToggle />
           <BusinessLogo />
-          <h1 className="font-bold text-2xl">
+          <h1>
             {t("bakeryGuard")}
           </h1>
           {!configured && (
             <p role="alert">Supabase configuration is missing.</p>
           )}
           {["email", "password"].map((name, i) => (
-            <label className="block" key={name}>
-              {labels[i]}
+            <div className="login-field" key={name}>
+              <label htmlFor={"login-" + name}>{labels[i]}</label>
               <input
                 required
-                className="block border rounded-lg p-3 w-full"
+                id={"login-" + name}
                 name={name}
-                type={i ? "password" : "text"}
+                type={i && !visible ? "password" : "text"}
                 autoCapitalize="none"
                 autoComplete={i ? "current-password" : "username"}
               />
-            </label>
+              {i === 1 && (
+                <button
+                  type="button"
+                  aria-label={t("showPassword")}
+                  aria-pressed={visible}
+                  title={t("showPassword")}
+                  onClick={() => setVisible(!visible)}
+                >
+                  <span className="material-symbols-outlined" aria-hidden>
+                    {visible ? "visibility_off" : "visibility"}
+                  </span>
+                </button>
+              )}
+            </div>
           ))}
           {error && <p role="alert">{error}</p>}
           <button
             type="submit"
             disabled={busy || !configured}
-            className="rounded-xl bg-amber-400 w-full p-3 font-bold"
+            className="action"
           >
             {busy ? "…" : labels[2]}
           </button>

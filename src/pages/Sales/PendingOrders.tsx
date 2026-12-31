@@ -1,6 +1,7 @@
 import { managesOperations } from "../../types";
 import {displayDate} from '../../lib/business'
 import {PageHeader} from '../../components/PageHeader'
+import { EmptyState, Tag } from '../../components/ui/List';
 import {businessDate} from '../../lib/business'
 import React, { useState, useEffect } from 'react';
 import { storage } from '../../lib/storage';
@@ -130,17 +131,12 @@ export const PendingOrders: React.FC = () => {
 
       {/* Ready Alert for Sales/Owner */}
       {(user?.role === 'Salesperson' || managesOperations(user?.role)) && readyOrdersCount > 0 && (
-        <div className="mx-4 md:mx-8 mb-6 p-4 bg-green-500 text-white rounded-2xl shadow-lg shadow-green-500/20 flex items-center justify-between animate-bounce-subtle">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
-              <span className="material-symbols-outlined">notifications_active</span>
-            </div>
-            <div>
-              <p className="font-extrabold text-sm">{readyOrdersCount} {t('ordersReadyAlert')}</p>
-              <p className="text-[10px] opacity-90 font-bold uppercase tracking-wider">{t('pickupPrompt')}</p>
-            </div>
+        <div className="ready-note" role="status">
+          <span className="material-symbols-outlined" aria-hidden>notifications_active</span>
+          <div>
+            <strong>{readyOrdersCount} {t('ordersReadyAlert')}</strong>
+            <p>{t('pickupPrompt')}</p>
           </div>
-          <span className="material-symbols-outlined opacity-50">arrow_forward_ios</span>
         </div>
       )}
 
@@ -152,39 +148,39 @@ export const PendingOrders: React.FC = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="space-y-2 relative">
-                <span className="material-symbols-outlined absolute left-4 top-10 text-slate-400">person</span>
                 <label htmlFor="pendingorders-customerName" className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('customer')}</label>
                 <input id="pendingorders-customerName"
                   type="text"
                   placeholder={t('customer')}
                   value={customerName}
+                  maxLength={200}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  className="w-full pl-12 pr-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:border-primary focus:outline-none transition-colors"
+                  className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:border-primary focus:outline-none transition-colors"
                   required
                 />
               </div>
 
               <div className="space-y-2 relative">
-                <span className="material-symbols-outlined absolute left-4 top-10 text-slate-400">phone</span>
                 <label htmlFor="pendingorders-customerPhone" className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('phone')}</label>
                 <input id="pendingorders-customerPhone"
                   type="tel"
                   placeholder={t('phone')}
                   value={customerPhone}
+                  maxLength={50}
                   onChange={(e) => setCustomerPhone(e.target.value)}
-                  className="w-full pl-12 pr-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:border-primary focus:outline-none transition-colors"
+                  className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:border-primary focus:outline-none transition-colors"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div className="flex gap-3 space-y-2 md:space-y-0 items-end">
+              <div className="flex gap-3 items-end">
                 <div className="flex-[2] space-y-2 relative">
                   <label htmlFor="pendingorders-selectedProductId" className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('product')}</label>
                   <select id="pendingorders-selectedProductId"
                     value={selectedProductId}
                     onChange={(e) => setSelectedProductId(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:border-primary focus:outline-none transition-colors appearance-none"
+                    className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:border-primary focus:outline-none transition-colors"
                     required
                   >
                     <option value="">{t('selectProduct')}</option>
@@ -192,7 +188,6 @@ export const PendingOrders: React.FC = () => {
                       <option key={p.id} value={p.id}>{getProductName(p, language)}</option>
                     ))}
                   </select>
-                  <span className="material-symbols-outlined absolute right-4 top-10 text-slate-400 pointer-events-none">arrow_drop_down</span>
                 </div>
                 <div className="flex-1 space-y-2">
                   <label htmlFor="pendingorders-qty" className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('qty')}</label>
@@ -208,39 +203,37 @@ export const PendingOrders: React.FC = () => {
               </div>
 
               <div className="space-y-2 relative">
-                <span className="material-symbols-outlined absolute left-4 top-10 text-slate-400">event</span>
                 <label htmlFor="pendingorders-deliveryDate" className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('deliveryDate')}</label>
                 <input id="pendingorders-deliveryDate"
                   type="date"
                   value={deliveryDate}
                   onChange={(e) => setDeliveryDate(e.target.value)}
-                  className="w-full pl-12 pr-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:border-primary focus:outline-none transition-colors"
+                  className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:border-primary focus:outline-none transition-colors"
                   required
                 />
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="space-y-2 relative">
-                <span className="material-symbols-outlined absolute left-4 top-10 text-slate-400">payments</span>
                 <label htmlFor="pendingorders-advancePayment" className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('advancePayment')}</label>
                 <input id="pendingorders-advancePayment"
                   type="number"
                   placeholder="0"
                   value={advancePayment}
                   onChange={(e) => setAdvancePayment(e.target.value)}
-                  className="w-full pl-12 pr-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:border-primary focus:outline-none transition-colors"
+                  className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:border-primary focus:outline-none transition-colors"
                 />
               </div>
 
               <div className="space-y-2 relative">
-                <span className="material-symbols-outlined absolute left-4 top-10 text-slate-400">notes</span>
                 <label htmlFor="pendingorders-additionalNote" className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('additionalNote')}</label>
                 <input id="pendingorders-additionalNote"
                   type="text"
                   placeholder={t('additionalNote')}
                   value={additionalNote}
+                  maxLength={2000}
                   onChange={(e) => setAdditionalNote(e.target.value)}
-                  className="w-full pl-12 pr-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:border-primary focus:outline-none transition-colors"
+                  className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:border-primary focus:outline-none transition-colors"
                 />
               </div>
             </div>
@@ -267,9 +260,7 @@ export const PendingOrders: React.FC = () => {
             <button
               type="submit"
               disabled={isLocked}
-              className={`w-full md:w-auto mt-4 px-8 py-4 rounded-xl font-bold shadow-lg transition-all focus:outline-none active:scale-95 ${
-                isLocked ? 'bg-slate-200 dark:bg-slate-800 text-slate-400 shadow-none cursor-not-allowed' : 'bg-primary text-white shadow-primary/20 hover:opacity-90'
-              }`}
+              className="action"
             >
               {isLocked ? t('dayLocked') : t('confirmOrder')}
             </button>
@@ -280,114 +271,68 @@ export const PendingOrders: React.FC = () => {
           {allOrderView.map(order => (
             <div
               key={order.id}
-              className={`glass rounded-3xl p-6 md:p-8 premium-shadow flex flex-col justify-between transition-all ${
-                order.type === 'direct' ? 'bg-blue-50/50 dark:bg-blue-900/10 border-blue-100 dark:border-blue-900/30' : ''
-              } ${order.status === 'Completed' ? 'opacity-70 grayscale-[0.3]' : ''}`}
+              className={'glass order-card' + (order.status === 'Completed' ? ' done' : '')}
             >
-              <div className="flex justify-between items-start mb-6 border-b border-slate-100 dark:border-slate-800/50 pb-4">
-                <h3 className="text-xl font-extrabold text-slate-900 dark:text-slate-100">{order.customer_name}</h3>
-                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest text-right">
-                  {order.created_at ? new Date(order.created_at).toLocaleString((language === 'am' || language === 'om') ? undefined : 'en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : (order.date || '')}
-                </span>
+              <div className="order-head">
+                <div>
+                  <h3>{order.customer_name}</h3>
+                  <p className="hint">
+                    {order.created_at ? new Date(order.created_at).toLocaleString((language === 'am' || language === 'om') ? undefined : 'en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : (order.date || '')}
+                  </p>
+                </div>
+                {order.status === 'Pending Approval' ? <Tag tone="warn">{t('waitingApproval')}</Tag>
+                  : order.status === 'Received' ? <Tag>{t('awaitingProduction')}</Tag>
+                  : order.status === 'In Progress' ? <Tag tone="warn">{t('productionInProgress')}</Tag>
+                  : order.status === 'Ready' ? <Tag tone="good">{t('ready')}</Tag>
+                  : order.status === 'Completed' ? <Tag tone="good">{t('completed')}</Tag> : null}
               </div>
 
-              <div className="mb-6 space-y-3">
-                 <div>
-                   <p className="font-extrabold text-lg text-slate-900 dark:text-slate-100">
-                     {getProductName(productMenu.find(p => p.name === order.product_type || p.id === order.product_type) || { name: order.product_type, name_am: order.product_type, name_om: order.product_type } as any, language)} <span className="text-primary ml-1">x{order.qty}</span>
-                   </p>
-                   {order.total_price !== undefined && (
-                     <div className="flex flex-wrap items-center gap-2 mt-1">
-                       <span className="text-xs font-bold text-slate-500">{t('etb')} {order.total_price.toLocaleString()}</span>
-                       {order.advance_payment || order.status==='Completed' ? (
-                         <span className="text-[10px] bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-400 px-2 py-0.5 rounded-full font-bold">
-                           {t('paid')}: {t('etb')} {(order.status==='Completed'?order.total_price:order.advance_payment).toLocaleString()}
-                         </span>
-                       ) : null}
-                       {order.remaining_balance ? (
-                         <span className="text-[10px] bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400 px-2 py-0.5 rounded-full font-bold">
-                           {t('due')}: {t('etb')} {order.remaining_balance.toLocaleString()}
-                         </span>
-                       ) : null}
-                     </div>
-                   )}
-                 </div>
-                 {order.additional_note && (
-                   <div className="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-lg border border-slate-100 dark:border-slate-700">
-                     <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">{t('additionalNote')}</p>
-                     <p className="text-sm font-medium text-slate-700 dark:text-slate-300 italic">"{order.additional_note}"</p>
-                   </div>
-                 )}
-                 {order.delivery_date && (
-                   <p className="text-xs font-bold text-amber-500 uppercase tracking-wider flex items-center gap-1 pt-1">
-                     <span className="material-symbols-outlined text-[14px]">local_shipping</span>
-                     {t('deliveryLabel')} {displayDate(order.delivery_date)}
-                   </p>
-                 )}
+              <div className="order-body">
+                <p className="order-item">
+                  {getProductName(productMenu.find(p => p.name === order.product_type || p.id === order.product_type) || { name: order.product_type, name_am: order.product_type, name_om: order.product_type } as any, language)} <span>× {order.qty}</span>
+                </p>
+                {order.delivery_date && (
+                  <p className="order-date">
+                    <span className="material-symbols-outlined" aria-hidden>event</span>
+                    {t('deliveryLabel')} {displayDate(order.delivery_date)}
+                  </p>
+                )}
+                {order.additional_note && (
+                  <p className="order-note"><small>{t('additionalNote')}</small>{order.additional_note}</p>
+                )}
+                {order.total_price !== undefined && (
+                  <dl>
+                    <div><dt>{t('total')}</dt><dd>{t('etb')} {order.total_price.toLocaleString()}</dd></div>
+                    {order.advance_payment || order.status==='Completed' ? (
+                      <div><dt>{t('paid')}</dt><dd>{t('etb')} {(order.status==='Completed'?order.total_price:order.advance_payment).toLocaleString()}</dd></div>
+                    ) : null}
+                    {order.remaining_balance ? (
+                      <div className="due"><dt>{t('due')}</dt><dd>{t('etb')} {order.remaining_balance.toLocaleString()}</dd></div>
+                    ) : null}
+                  </dl>
+                )}
               </div>
 
-              {order.status === 'Pending Approval' ? (
-                <div className="bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400 p-4 rounded-xl text-center font-extrabold text-sm border-2 border-amber-200 dark:border-amber-500/30">
-                  {t('waitingApproval')}
-                </div>
-              ) : order.status === 'Received' ? (
-                user?.role === 'Baker' || managesOperations(user?.role) ? (
-                  <button
-                    onClick={() => handleStatusChange(order.id, order.status)}
-                    className="w-full py-4 rounded-xl border-none font-extrabold text-sm bg-primary text-white shadow-lg shadow-primary/20 hover:opacity-90 transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer"
-                  >
-                    {t('startProduction')} <span className="material-symbols-outlined text-[18px]">chevron_right</span>
-                  </button>
-                ) : (
-                  <div className="bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400 p-4 rounded-xl text-center font-extrabold text-sm">
-                    {t('awaitingProduction')}
-                  </div>
-                )
-              ) : order.status === 'In Progress' ? (
-                user?.role === 'Baker' || managesOperations(user?.role) ? (
-                  <button
-                    onClick={() => handleStatusChange(order.id, order.status)}
-                    className="w-full py-4 rounded-xl border-none font-extrabold text-sm bg-amber-500 text-white shadow-lg shadow-amber-500/20 hover:opacity-90 transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer"
-                  >
-                     {t('markReady')} <span className="material-symbols-outlined text-[18px]">chevron_right</span>
-                  </button>
-                ) : (
-                  <div className="bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400 p-4 rounded-xl text-center font-extrabold text-sm">
-                     {t('productionInProgress')}
-                  </div>
-                )
-              ) : order.status === 'Ready' ? (
-                user?.role === 'Salesperson' || managesOperations(user?.role) ? (
-                  <button
-                    onClick={() => {
-                      if (isLocked) return;
-                      handleStatusChange(order.id, order.status);
-                    }}
-                    disabled={isLocked}
-                    className={`w-full py-4 rounded-xl border-none font-extrabold text-sm shadow-lg transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer
-                     ${isLocked ? 'bg-slate-200 text-slate-400 shadow-none' : 'bg-green-500 text-white shadow-green-500/20 hover:opacity-90'}
-                    `}
-                  >
-                     {isLocked ? t('dayLocked') : t('completeOrder')} <span className="material-symbols-outlined text-[18px]">chevron_right</span>
-                  </button>
-                ) : (
-                  <div className="bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-400 p-4 rounded-xl text-center font-extrabold text-sm">
-                     {t('ready')}
-                  </div>
-                )
-              ) : order.status === 'Completed' ? (
-                <div className="flex items-center justify-center gap-2 text-green-500 font-extrabold text-sm uppercase tracking-widest p-4 rounded-xl border-2 border-green-500/20 bg-green-500/5">
-                  <span className="material-symbols-outlined text-[20px]">check_circle</span> {t('completed')}
-                </div>
-              ) : null}
+              {order.status === 'Received' && (user?.role === 'Baker' || managesOperations(user?.role)) && (
+                <button type="button" className="action" onClick={() => handleStatusChange(order.id, order.status)}>
+                  {t('startProduction')}
+                </button>
+              )}
+              {order.status === 'In Progress' && (user?.role === 'Baker' || managesOperations(user?.role)) && (
+                <button type="button" className="action" onClick={() => handleStatusChange(order.id, order.status)}>
+                  {t('markReady')}
+                </button>
+              )}
+              {order.status === 'Ready' && (user?.role === 'Salesperson' || managesOperations(user?.role)) && (
+                <button type="button" className="action" disabled={isLocked} onClick={() => handleStatusChange(order.id, order.status)}>
+                  {isLocked ? t('dayLocked') : t('completeOrder')}
+                </button>
+              )}
             </div>
           ))}
 
           {allOrderView.length === 0 && (
-            <div className="col-span-full p-12 text-center text-slate-500 font-medium glass rounded-3xl border-dashed">
-              <span className="material-symbols-outlined text-6xl text-slate-300 dark:text-slate-700 mb-4 block">receipt_long</span>
-              <p className="font-extrabold text-xl">{t('noActiveOrders')}</p>
-            </div>
+            <EmptyState icon="receipt_long">{t('noActiveOrders')}</EmptyState>
           )}
         </div>
       </main>
