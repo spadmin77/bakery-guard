@@ -1,249 +1,275 @@
+import { useMemo, useState } from "react";
+import { PageHeader } from "../../components/PageHeader";
+import { ProductPhoto } from "../../components/ProductPhoto";
+import { EmptyState, ListRow } from "../../components/ui/List";
+import { ReceiptModal, type Receipt } from "../../components/ui/ReceiptModal";
+import { useAuth } from "../../context/AuthContext";
+import { useLanguage } from "../../hooks/useLanguage";
+import { useRealtime } from "../../hooks/useRealtime";
+import { businessDate } from "../../lib/business";
+import { vibrateConfirm, vibrateShort } from "../../lib/haptics";
 import { can } from "../../lib/permissions";
-import {ProductPhoto} from '../../components/ProductPhoto'
-import {PageHeader} from '../../components/PageHeader'
-import { EmptyState, ListRow } from '../../components/ui/List';
-import {businessDate} from '../../lib/business'
-import React, { useState, useEffect } from 'react';
-import { vibrateConfirm, vibrateShort } from '../../lib/haptics';
-import { useAuth } from '../../context/AuthContext';
-import { storage } from '../../lib/storage';
-import { useLanguage } from '../../hooks/useLanguage';
-import { useRealtime } from '../../hooks/useRealtime';
-import { ReceiptModal } from '../../components/ui/ReceiptModal';
-import { getProductName, aggregateProduction } from '../../lib/productUtils';
-import type { LocalizedProduct } from '../../lib/productUtils';
+import { aggregateProduction, getProductName, type LocalizedProduct } from "../../lib/productUtils";
+import { receiptNumber } from "../../lib/report";
+import { storage } from "../../lib/storage";
 
-export const CashFlow: React.FC = () => {
+type Row = Record<string, any>;
+/** Product name → quantity as typed, in the order added. */
+type Cart = [product: string, units: string][];
+
+export const CashFlow = () => {
   const { user } = useAuth();
   const { language, t } = useLanguage();
-  const [confirmedProducts, setConfirmedProducts] = useState<any[]>([]);
-  const [salesRecords, setSalesRecords] = useState<any[]>([]);
-  const [isLocked, setIsLocked] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [productMenuMap, setProductMenuMap] = useState<Record<string, LocalizedProduct>>({});
-  const [searchQuery, setSearchQuery] = useState('');
+  const confirmed = useRealtime<Row[]>("confirmed_production");
+  const sales = useRealtime<Row[]>("sales_records");
+  const locks = useRealtime<Row[]>("day_locks");
+  const menu = useRealtime<LocalizedProduct[]>("product_menu");
+  const [search, setSearch] = useState("");
+  const [receipt, setReceipt] = useState<Receipt | null>(null);
+  const [selling, setSelling] = useState(false);
+  const [open, setOpen] = useState(false);
+  /** The product whose typed quantity was just lowered to the stock left. */
+  const [limited, setLimited] = useState("");
 
-  // Realtime hooks
-  const realtimeConfirmed = useRealtime<any[]>('confirmed_production');
-  const realtimeSales = useRealtime<any[]>('sales_records');
-  const realtimeLocks = useRealtime<any[]>('day_locks');
-  const realtimeMenu = useRealtime<any[]>('product_menu');
-
-  useEffect(() => {
-    if (realtimeConfirmed !== undefined && realtimeSales !== undefined && realtimeLocks !== undefined) {
-      const today = businessDate();
-      setIsLocked(realtimeLocks.some((l: any) => l.date === today));
-
-      const aggregated = aggregateProduction(realtimeConfirmed || []);
-      setConfirmedProducts(aggregated.filter((p: any) => p.qty > 0));
-      setSalesRecords(realtimeSales.filter((sale:any)=>sale.date===today));
-      setLoading(false);
-    }
-  }, [realtimeConfirmed, realtimeSales, realtimeLocks]);
-
-  // Build product_type -> LocalizedProduct map from menu
-  useEffect(() => {
-    if (realtimeMenu) {
-      const map: Record<string, LocalizedProduct> = {};
-      (realtimeMenu as any[]).forEach((p: any) => {
-        map[p.name] = {
-          id: p.id,
-          name: p.name, photo:p.photo,
-          name_am: p.name_am ?? null,
-          name_om: p.name_om ?? null,
-          base_unit_price: p.base_unit_price ?? 0,
-          status: p.status || 'Confirmed'
-        };
-      });
-      setProductMenuMap(map);
-    }
-  }, [realtimeMenu]);
-
-  const [selectedProduct, setSelectedProduct] = useState('');
-  const [saleQty, setSaleQty] = useState('');
-  const [activeReceipt, setActiveReceipt] = useState<any>(null);
-  const sells = can(user,'sales.record');
-  const reverses = can(user,'sales.reverse');
-
-  const handleReverse = async (id: string) => {
-    if (!window.confirm(t('deleteThisSale') + '?')) return;
+  // The cart survives a look at another page, and belongs to one person.
+  const cartKey = "cart_" + user?.id;
+  const [cart, setCart] = useState<Cart>(() => {
     try {
-      await storage.rpc('reverse_sale', { sale_id: id });
-    } catch (e: any) {
-      alert(e.message || t('syncError'));
+      return JSON.parse(sessionStorage.getItem(cartKey) ?? "[]");
+    } catch {
+      return [];
     }
+  });
+  function changeCart(next: Cart) {
+    setCart(next);
+    sessionStorage.setItem(cartKey, JSON.stringify(next));
+  }
+
+  const stock = useMemo(() => aggregateProduction(confirmed ?? []).filter((p) => p.qty > 0), [confirmed]);
+  if (!confirmed || !sales || !locks) return null;
+
+  const today = businessDate();
+  const isLocked = locks.some((l) => l.date === today);
+  const todaySales = sales
+    .filter((sale) => sale.date === today)
+    .sort((a, b) => (b.created_at || b.date).localeCompare(a.created_at || a.date));
+  const sells = can(user, "sales.record");
+  const reverses = can(user, "sales.reverse");
+  const listed = (name: string) => menu?.find((p) => p.name === name);
+  const label = (name: string) => {
+    const product = listed(name);
+    return product ? getProductName(product, language) : name;
   };
+  const money = (value: number) => t("etb") + " " + value.toLocaleString();
+  const found = stock.filter((p) => label(p.product_type).toLowerCase().includes(search.toLowerCase()));
 
-  const handleSale = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!sells || isLocked || !selectedProduct || !Number.isInteger(Number(saleQty)) || Number(saleQty)<1) return;
+  const lines = cart.map(([product, typed]) => {
+    const item = stock.find((p) => p.product_type === product);
+    const units = Number(typed);
+    const available = item?.qty ?? 0;
+    return {
+      product,
+      typed,
+      units,
+      available,
+      price: Number(item?.unit_price ?? 0),
+      problem: units > available ? available + " " + t("left") : !Number.isInteger(units) || units < 1 ? t("enterQuantity") : "",
+    };
+  });
+  const problem = lines.some((line) => line.problem);
+  const count = lines.reduce((sum, line) => sum + (line.units || 0), 0);
+  const total = lines.reduce((sum, line) => sum + (line.units || 0) * line.price, 0);
+  const expanded = open || problem;
 
-    const product = confirmedProducts.find(p => p.id === selectedProduct);
-    if (!product || product.qty < parseInt(saleQty)) {
-      alert(t('insufficientStock'));
-      return;
-    }
+  /** Whole numbers up to the stock left. Zero or an empty box takes the product out of the cart. */
+  function setUnits(product: string, wanted: number) {
+    const available = stock.find((p) => p.product_type === product)?.qty ?? 0;
+    const units = Math.min(Math.trunc(wanted) || 0, available);
+    setLimited(wanted > available ? product : "");
+    if (units <= 0) changeCart(cart.filter(([name]) => name !== product));
+    else if (cart.some(([name]) => name === product))
+      changeCart(cart.map(([name, old]) => [name, name === product ? String(units) : old]));
+    else changeCart([...cart, [product, String(units)]]);
+  }
+  function step(product: string, units: number) {
+    vibrateShort();
+    setUnits(product, units);
+  }
+  function empty() {
+    changeCart([]);
+    setLimited("");
+    setOpen(false);
+  }
 
+  async function sell() {
+    if (!sells || isLocked || selling || problem || !lines.length) return;
     vibrateConfirm();
+    (document.activeElement as HTMLElement | null)?.blur();
+    setSelling(true);
     try {
-      const newSale=await storage.stock({product:product.product_type,units:Number(saleQty),expected_price:product.unit_price,category_name:null,note:null,business_day:businessDate()})
-      // 3. SHOW RECEIPT
-      if(!newSale.queued) setActiveReceipt({ ...newSale, type: 'sale' });
-
-      setSelectedProduct('');
-      setSaleQty('');
-    } catch (e: any) {
-      console.error('Sale failed:', e);
-      alert(e.message || t('syncError'));
+      const sale = await storage.sell(lines.map(({ product, units, price }) => ({ product, units, price })), today);
+      if (!sale.queued) setReceipt(sale);
+      empty();
+    } catch (e) {
+      const message = e instanceof Error ? e.message : t("syncError");
+      alert(/could not find the function/i.test(message) ? t("cartUpgrade") : message);
+    } finally {
+      setSelling(false);
     }
-  };
-
-  if (loading) return null;
-
+  }
+  async function reverse(id: string) {
+    if (!window.confirm(t("deleteThisSale") + "?")) return;
+    try {
+      await storage.rpc("reverse_sale", { sale_id: id });
+    } catch (e) {
+      alert(e instanceof Error ? e.message : t("syncError"));
+    }
+  }
 
   return (
-    <div className="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen pb-24 font-manrope">
-      {/* Header */}
-      <PageHeader title={t('pointOfSale')}></PageHeader>
-
-      <main className="w-full max-w-7xl mx-auto px-4 md:px-8 space-y-8">
-        <div className="grid grid-cols-1 gap-8">
-
-          {/* Product Grid */}
-          <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-              <h2>{t('selectItemRecordSale')}</h2>
-              <div className="relative w-full sm:w-80 group">
-                <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors">search</span>
+    <div>
+      <PageHeader title={t("pointOfSale")} />
+      <main>
+        {isLocked && (
+          <p className="notice">
+            <span className="material-symbols-outlined" aria-hidden>lock</span>
+            {t("dayLocked")}
+          </p>
+        )}
+        <div className={sells ? "checkout" : ""}>
+          <section>
+            <div className="section-head">
+              <h2>{t("selectItemRecordSale")}</h2>
+              <label className="checkout-search">
+                <span className="material-symbols-outlined" aria-hidden>search</span>
                 <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  aria-label={t('searchProducts')} placeholder={t('searchProducts')}
-                  className="w-full pl-12 pr-4 py-3 rounded-2xl glass border-2 border-transparent focus:border-primary/30 focus:outline-none font-bold text-slate-900 dark:text-slate-100 transition-all premium-shadow"
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  aria-label={t("searchProducts")}
+                  placeholder={t("searchProducts")}
                 />
-              </div>
+              </label>
             </div>
-            {(() => {
-              const filteredProducts = confirmedProducts.filter(p => {
-                const name = productMenuMap[p.product_type]
-                  ? getProductName(productMenuMap[p.product_type], language).toLowerCase()
-                  : p.product_type.toLowerCase();
-                return name.includes(searchQuery.toLowerCase());
-              });
-
-              if (filteredProducts.length === 0) {
-                return (
-                  <EmptyState icon="inventory_2">{searchQuery ? t('noResults') : t('noAvailableStock')}</EmptyState>
-                );
-              }
-
-              return (
-                <div className="picker-grid">
-                  {filteredProducts.map(p => {
-                    const isActive = selectedProduct === p.id;
-                    const currentTotal = isActive && saleQty ? parseInt(saleQty) * p.unit_price : 0;
-                    const name = productMenuMap[p.product_type]
-                      ? getProductName(productMenuMap[p.product_type], language)
-                      : p.product_type;
-                    const units = Number(saleQty) || 0;
-                    const hasEnoughStock = isActive && saleQty ? parseInt(saleQty) <= p.qty : true;
-
-                    return (
-                      <div
-                        key={p.id}
-                        onClick={() => {
-                          if (sells && !isLocked && !isActive) {
-                            vibrateShort();
-                            setSelectedProduct(p.id);
-                            setSaleQty('');
-                          }
-                        }}
-                        tabIndex={isActive?-1:0} onKeyDown={e=>{if(!isActive && (e.key==='Enter'||e.key===' ')){e.preventDefault();e.currentTarget.click()}}}
- className={isActive ? 'product-picker selected' : 'product-picker glass'}
-                      >
-                        {!isActive&&<ProductPhoto product={productMenuMap[p.product_type]}/>}
-{/* Info vs Input */}
-                        {!isActive ? (
-                          <div className="picker-info">
-                            <h3>{name}</h3>
-                            <p><span>{t('etb')} {p.unit_price}</span><span>{p.qty} {t('left')}</span></p>
-                          </div>
-                        ) : (
-                          <div className="picker-form" onClick={(e) => e.stopPropagation()}>
-                            <div className="picker-title">
-                              <div>
-                                <h3>{name}</h3>
-                                <p>{t('etb')} {p.unit_price} · {p.qty} {t('available')}</p>
-                              </div>
-                              <button
-                                type="button"
-                                className="icon-button"
-                                aria-label={t('cancel')}
-                                onClick={() => { setSelectedProduct(''); setSaleQty(''); }}
-                              >
-                                <span className="material-symbols-outlined" aria-hidden>close</span>
-                              </button>
-                            </div>
-                            <div className="stepper">
-                              <button type="button" aria-label={t('qty') + ' −1'} disabled={units <= 1} onClick={() => setSaleQty(String(units - 1))}>−</button>
-                              <input
-                                autoFocus
-                                type="number"
-                                aria-label={t("qty")} min={1} step={1} inputMode="numeric"
-                                value={saleQty}
-                                onChange={(e) => {
-                                  if (e.target.value.length <= 4) setSaleQty(e.target.value);
-                                }}
-                                placeholder="0"
-                              />
-                              <button type="button" aria-label={t('qty') + ' +1'} disabled={units >= p.qty} onClick={() => setSaleQty(String(Math.floor(units) + 1))}>+</button>
-                            </div>
-                            <div className="picker-total">
-                              <span>{t('totalAmount')}</span>
-                              <strong>{t('etb')} {currentTotal.toLocaleString()}</strong>
-                            </div>
-                            <button
-                              type="button"
-                              className="action"
-                              onClick={handleSale}
-                              disabled={!Number.isInteger(Number(saleQty)) || Number(saleQty) <= 0 || !hasEnoughStock || loading}
-                            >
-                              {hasEnoughStock ? (
-                                <><span className="material-symbols-outlined" aria-hidden>check_circle</span>{t('sell')}</>
-                              ) : t('insufficientStock')}
-                            </button>
-                          </div>
-                        )}
+            {found.length === 0 ? (
+              <EmptyState icon="inventory_2">{search ? t("noResults") : t("noAvailableStock")}</EmptyState>
+            ) : (
+              <div className="picker-grid">
+                {found.map((p) => {
+                  const inCart = lines.find((line) => line.product === p.product_type);
+                  const name = label(p.product_type);
+                  const units = inCart?.units ?? 0;
+                  const off = isLocked || selling;
+                  return (
+                    <div key={p.product_type} className={"stock-card sale-card glass" + (inCart ? " in-cart" : "")}>
+                      <ProductPhoto product={listed(p.product_type)} />
+                      <div className="picker-info">
+                        <h3>{name}</h3>
+                        <p><span>{money(p.unit_price)}</span><span role="status" className={inCart?.problem || limited === p.product_type ? "tone-bad" : ""}>{limited === p.product_type ? t("onlyLeft").replace("{n}", String(p.qty)) : p.qty + " " + t("left")}</span></p>
                       </div>
-                    );
-                  })}
+                      {sells && (
+                        <div className="stepper">
+                          <button type="button" aria-label={name + " −1"} disabled={off || units <= 0} onClick={() => step(p.product_type, Math.ceil(units) - 1)}>−</button>
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            min={0}
+                            step={1}
+                            placeholder="0"
+                            aria-label={t("qty") + " " + name}
+                            aria-invalid={!!inCart?.problem}
+                            disabled={off}
+                            value={inCart?.typed ?? ""}
+                            onFocus={(e) => e.currentTarget.select()}
+                            onChange={(e) => setUnits(p.product_type, Number(e.target.value))}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") e.currentTarget.blur();
+                              if (/^[.,eE+-]$/.test(e.key)) e.preventDefault();
+                            }}
+                          />
+                          <button type="button" aria-label={name + " +1"} disabled={off || units >= p.qty} onClick={() => step(p.product_type, Math.floor(units) + 1)}>+</button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          {sells && (
+            <section
+              className={"panel cart" + (expanded ? " open" : "")}
+              aria-label={t("cart")}
+              // On phones the bar moves when typing ends. Keep the focus, so a tap on Sell cannot miss.
+              onMouseDown={(e) => !(e.target instanceof HTMLInputElement) && e.preventDefault()}
+            >
+              <div className="cart-lines">
+                <div className="section-head">
+                  <h2>{t("cart")}</h2>
+                  {lines.length > 0 && (
+                    <button type="button" className="text-button" disabled={selling} onClick={empty}>{t("clearAll")}</button>
+                  )}
                 </div>
-              );
-            })()}
-          </div>
+                {lines.length === 0 ? (
+                  <EmptyState icon="shopping_basket">{t("cartEmpty")}</EmptyState>
+                ) : (
+                  <ul>
+                    {lines.map(({ product, units, price, problem }) => (
+                      <li key={product}>
+                        <div className="cart-name">
+                          <div>
+                            <h3>{label(product)}</h3>
+                            <small className={problem ? "tone-bad" : ""} role={problem ? "alert" : undefined}>{problem || units + " × " + money(price)}</small>
+                          </div>
+                          <strong>{money((units || 0) * price)}</strong>
+                          <button type="button" className="icon-button" disabled={selling} aria-label={t("removeFromCart") + " " + label(product)}
+                            onClick={() => setUnits(product, 0)}>
+                            <span className="material-symbols-outlined" aria-hidden>delete</span>
+                          </button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              <div className="cart-foot">
+                  <button type="button" className="cart-toggle" aria-expanded={expanded} onClick={() => setOpen(!expanded)}>
+                    <span>{t("cart")} · {count} {t("items")} <i className="material-symbols-outlined" aria-hidden>{expanded ? "expand_more" : "expand_less"}</i></span>
+                    <strong>{money(total)}</strong>
+                  </button>
+                  <div className="cart-total">
+                    <span>{t("total")} · {count} {t("items")}</span>
+                    <strong>{money(total)}</strong>
+                  </div>
+                  <button type="button" className="action" disabled={problem || !lines.length || isLocked || selling} onClick={sell}>
+                    <span className="material-symbols-outlined" aria-hidden>check_circle</span>
+                    {selling ? t("saving") : t("sell")}
+                  </button>
+              </div>
+            </section>
+          )}
         </div>
 
-        {/* History Section for Owner */}
-        {can(user,'sales.history') && (
+        {can(user, "sales.history") && (
           <section className="panel">
-            <div className="section-head"><h2>{t('historyLog')} <small>{t('today')}</small></h2></div>
-            {salesRecords.length === 0 ? (
-              <EmptyState icon="receipt_long">{t('noSalesRecordedToday')}</EmptyState>
+            <div className="section-head"><h2>{t("historyLog")} <small>{t("today")}</small></h2></div>
+            {todaySales.length === 0 ? (
+              <EmptyState icon="receipt_long">{t("noSalesRecordedToday")}</EmptyState>
             ) : (
               <div className="list">
-                {[...salesRecords].sort((a,b) => new Date(b.created_at || b.date).getTime() - new Date(a.created_at || a.date).getTime()).map(sale => (
+                {todaySales.map((sale) => (
                   <ListRow
                     key={sale.id}
                     title={sale.product_type}
                     meta={<>
-                      <p>{sale.qty} {t('units')} × {t('etb')} {sale.unit_price}</p>
-                      <p>Sold by: {sale.seller_name || (sale.sold_by === user?.id ? user?.name : t('staff'))}</p>
+                      <p>{sale.qty} {t("units")} × {money(sale.unit_price)} · {t("receipt")} #{receiptNumber(sale)}</p>
+                      <p>{t("soldBy")}: {sale.seller_name || (sale.sold_by === user?.id ? user?.name : t("staff"))}</p>
                     </>}
-                    value={<>{t('etb')} {sale.total.toLocaleString()}</>}
+                    value={money(sale.total)}
                   >
                     {reverses && !sale.order_id && !sale.queued && !isLocked && (
-                      <button type="button" className="icon-button danger" title={t('deleteThisSale')} aria-label={t('deleteThisSale') + ' ' + sale.product_type} onClick={() => handleReverse(sale.id)}>
+                      <button type="button" className="icon-button danger" title={t("deleteThisSale")} aria-label={t("deleteThisSale") + " " + sale.product_type} onClick={() => reverse(sale.id)}>
                         <span className="material-symbols-outlined" aria-hidden>undo</span>
                       </button>
                     )}
@@ -254,12 +280,7 @@ export const CashFlow: React.FC = () => {
           </section>
         )}
       </main>
-
-      <ReceiptModal
-        isOpen={!!activeReceipt}
-        onClose={() => setActiveReceipt(null)}
-        data={activeReceipt}
-      />
+      {receipt && <ReceiptModal data={receipt} onClose={() => setReceipt(null)} />}
     </div>
   );
 };

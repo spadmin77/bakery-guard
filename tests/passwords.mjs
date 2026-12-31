@@ -20,6 +20,7 @@ await db.exec(readFileSync("supabase/migrations/20270104000100_business_and_repo
 await db.exec(readFileSync("supabase/migrations/20270105000100_limits_and_controls.sql", "utf8"));
 await db.exec(readFileSync("supabase/migrations/20270106000100_owner_reopens_day.sql", "utf8"));
 await db.exec(readFileSync("supabase/migrations/20270107000100_permissions.sql", "utf8"));
+await db.exec(readFileSync("supabase/migrations/20270108000100_cart_sales.sql", "utf8"));
 const owner = "owner@example.invalid",
   staff = "251912345678@phone.invalid";
 const ownerPassword = crypto.randomUUID();
@@ -400,8 +401,7 @@ try {
   await row.locator("button.action").click();
   await expect.poll(bread).toMatchObject({status:"Confirmed",qty:5});
   await page.reload();
-  await loaf.first().click();
-  await page.locator('input[type=number]').fill("2");
+  await page.getByLabel("Qty Bread").fill("2");
   await page.getByRole("button",{name:/Sell/i}).last().click();
   await expect(page.getByText("Receipt",{exact:true})).toBeVisible();
   await expect.poll(bread).toMatchObject({qty:3});
@@ -423,8 +423,7 @@ try {
   await till.context().setOffline(true);
   await expect(till.getByText("Offline",{exact:true})).toBeVisible();
   async function sellOffline(){
-    await item.click();
-    await till.locator("input[type=number]").fill("1");
+    await till.getByLabel("Qty Bread").fill("1");
     await till.getByRole("button",{name:/Sell/i}).last().click();
     await expect(till.getByText("1 unconfirmed entry")).toBeVisible();
     await expect(till.locator(".receipt-logo")).toHaveCount(0);

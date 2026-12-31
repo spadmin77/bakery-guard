@@ -26,15 +26,15 @@ Use a three-letter uppercase currency and an integer cutoff from 0 to 23. The ow
 
 Create an empty Supabase project for this bakery. Record its name and reference. Leave Authentication → Users empty until step 4. Keep bakery_private outside the exposed API schemas.
 
-**Run one SQL file for a fresh installation.** It includes the database, password setup, business logo, Manager role, the permission matrix, seller names and report authorization.
+**Run one SQL file for a fresh installation.** It includes the database, password setup, business logo, Manager role, the permission matrix, cart sales, seller names and report authorization.
 
-1. Open [new-client.sql](supabase/new-client.sql). On GitHub choose **Raw** and copy the entire file.
+1. Open [database.sql](supabase/database.sql). On GitHub choose **Raw** and copy the entire file.
 2. In the new Supabase project, open **SQL Editor → New query** and paste the file.
 3. If you changed the business day in business.json, find **insert into bakery_private.settings(zone,cutoff)** in the pasted SQL. Replace only the values 'Africa/Addis_Ababa' and 0 with your matching time zone and cutoff. Otherwise leave them unchanged.
-4. Check the project reference. Run the whole query once with no text selected. Wait for success. Record the installed release or commit.
-5. Continue to step 3. Do not run the individual migrations as well. Creating the owner in step 4 remains separate because it requires the verified Auth user UID.
+4. Check the project reference. Run the whole query once with no text selected. Wait for the result **New installation complete**. Record the installed release or commit.
+5. Continue to step 3. Creating the owner in step 4 remains separate because it requires the verified Auth user UID.
 
-The installer runs as a single transaction. If it fails, stop and inspect the error before retrying. It refuses projects with existing public tables or Auth users. For an existing bakery, follow the [upgrade checklist](#existing-client).
+The file runs as a single transaction. If it fails, nothing is changed. Inspect the error before retrying. It refuses projects that hold other tables or users. For an existing bakery, follow the [upgrade checklist](#existing-client).
 
 ### 3. Configure authentication
 
@@ -113,34 +113,22 @@ Use the [user guide](UserGuide.md) to set up products, supplies and targets. Ver
 
 ## Existing client
 
-**Never run new-client.sql on an existing bakery.** Use the following list to identify missing upgrades. File 1 is shown for reference only. The current combined installer includes all files below.
+Run the same file as for a new bakery: [database.sql](supabase/database.sql). It checks which parts the database already has and adds only the missing ones. Records, accounts and access stay as they are. You do not need to know which version is installed.
 
-| Order | SQL file | Purpose |
-| --- | --- | --- |
-| 1 | [20261228000100_bakery.sql](supabase/migrations/20261228000100_bakery.sql) | Empty projects only. Creates tables, access policies and stock operations |
-| 2 | [20261230000100_password_setup.sql](supabase/migrations/20261230000100_password_setup.sql) | Owner activation and staff password change |
-| 3 | [20261231000100_business_branding.sql](supabase/migrations/20261231000100_business_branding.sql) | Shared logo |
-| 4 | [20270101000100_manager.sql](supabase/migrations/20270101000100_manager.sql) | Manager role |
-| 5 | [20270102000100_batch_permissions.sql](supabase/migrations/20270102000100_batch_permissions.sql) | Per-manager review switch and salesperson stock isolation |
-| 6 | [20270103000100_page_access.sql](supabase/migrations/20270103000100_page_access.sql) | Owner-controlled page access for each employee |
-| 7 | [20270104000100_business_and_reports.sql](supabase/migrations/20270104000100_business_and_reports.sql) | Editable business name, seller names and report authorization |
-| 8 | [20270105000100_limits_and_controls.sql](supabase/migrations/20270105000100_limits_and_controls.sql) | Text size limits, no self-approval by managers and no manager price changes on a closed day |
-| 9 | [20270106000100_owner_reopens_day.sql](supabase/migrations/20270106000100_owner_reopens_day.sql) | Only the owner can reopen a closed day |
-| 10 | [20270107000100_permissions.sql](supabase/migrations/20270107000100_permissions.sql) | Permission matrix for every page and feature, by role or person. Existing access carries over |
-
-1. Verify the project reference and site, take a backup, record the running commit and confirm the applied SQL filenames. If uncertain, inspect the project before proceeding. Do not run the first migration, reset the database or delete Auth users.
-2. Check for pending unconfirmed users before upgrading older authentication. Confirm their identities with the administrator. The old schema relies on email verification. Change Auth settings only after the password migration succeeds.
-3. Apply only missing migrations in the table’s order. If the business name upgrade is already installed, run files 8 to 10. If the last migration was page access, run files 7 to 10. If it was batch permissions, run files 6 to 10. Configure direct reports in step 6 of the new client instructions. Existing active accounts keep their roles. Create no new owner if one is already active.
+1. Verify the project reference and site, take a backup and record the running commit. Do not reset the database or delete Auth users.
+2. Check for pending unconfirmed users if the bakery still uses email confirmation from the first version. Confirm their identities with the administrator. Change Auth settings only after the upgrade succeeds.
+3. Paste the whole file into **SQL Editor → New query** and run it once with no text selected. The result shows **Upgrade complete** and the number of parts added, or **Already up to date**. If it fails, nothing is changed. Create no new owner if one is already active. Configure direct reports in step 6 of the new client instructions if they are not set up yet.
 4. Keep this client’s own business settings and build variables. Deploy the matching frontend, reopen installed apps and verify the owner, manager switch and sales flow. Do not change the business cutoff mid-shift.
 
 ## Troubleshooting
 
 | Symptom | Check |
 | --- | --- |
-| Requires an empty project | The installer detected existing public tables or Auth users. Stop. Check the selected project and migration history. Use a new empty project for a new bakery. |
+| Requires an empty project | This project has tables or users but no Bakery Guard database. Check that you selected the right project. Use a new empty project for a new bakery. |
+| Part … is installed but part … is missing | The upgrades were applied out of order. Nothing was changed. Compare the database with supabase/migrations before trying again. |
 | Build fails or login is blank | Check the deployment log, root directory, Node version, production variables, project reference and publishable key. Redeploy after edits. Verify the browser loaded the current bundle. |
 | Refresh returns 404 | Check the site root, dist output and SPA fallback. |
 | Owner cannot sign in | Verify the reserved email, confirmed Auth user, matching active profile UID and deployed project. Do not activate an unknown account. |
 | Add staff fails | Check the password migration, allowed signups, email confirmation setting, password minimum and duplicate identifiers. Retry only after checking whether the account exists. |
-| Permissions asks for an SQL file | Run migration 10, then reload the app. |
+| Permissions asks for an SQL file | Run [database.sql](supabase/database.sql), then reload the app. |
 | Another device is stale | Check connectivity, the Supabase Realtime publication for bakery_changes and business_branding, and WebSocket access. Refresh and verify history before repeating a sale. |

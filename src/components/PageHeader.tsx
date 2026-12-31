@@ -1,5 +1,6 @@
 import { BusinessLogo } from "./BusinessLogo";
 import type { ReactNode } from "react";
+import { CalculatorButton } from "./Calculator";
 import { LanguageToggle } from "./ui/LanguageToggle";
 import { NotificationButton } from "./NotificationButton";
 import { useLanguage } from "../hooks/useLanguage";
@@ -26,6 +27,7 @@ export function PageHeader({
         })}
       </time>
       {children}
+      <CalculatorButton />
       <LanguageToggle />
       <NotificationButton />
     </header>

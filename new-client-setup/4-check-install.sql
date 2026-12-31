@@ -15,6 +15,8 @@ union all select 'Permission matrix installed',
   case when to_regclass('public.role_permissions') is not null
     and exists(select from pg_policies where tablename='day_locks' and policyname='remove'
       and qual like '%day.reopen%') then 'OK' else 'PROBLEM' end
+union all select 'Cart sales installed',
+  case when to_regprocedure('public.record_sale(uuid,jsonb,date)') is not null then 'OK' else 'PROBLEM' end
 union all select 'Live updates enabled',
   case when (select count(*) from pg_publication_tables where pubname='supabase_realtime'
     and tablename in ('bakery_changes','business_branding'))=2 then 'OK' else 'PROBLEM' end

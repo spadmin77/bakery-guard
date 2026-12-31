@@ -23,6 +23,7 @@ const functions = {
   prepare_staff: "staff_email staff_name staff_role",
   record_stock:
     "op product units expected_price category_name note business_day",
+  record_sale: "op items business_day",
   reverse_sale: "sale_id",
   advance_order: "order_key previous business_day",
   set_page_access: "member page enabled",

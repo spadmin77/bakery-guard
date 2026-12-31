@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from "./context/AuthContext";
 import { LanguageProvider } from "./context/LanguageContext";
 import { NotificationProvider } from "./context/NotificationContext";
 import { Layout } from "./components/Layout";
+import { UpdateNotice } from "./components/UpdateNotice";
 import { RealtimeManager } from "./components/RealtimeManager";
 
 import { Login } from "./pages/Login";
@@ -97,6 +98,7 @@ export const App: React.FC = () => {
         <LanguageProvider>
           <NotificationProvider>
             <RealtimeManager />
+            <UpdateNotice />
             <BrowserRouter>
               <Routes>
                 <Route path="/login" element={<Login />} />

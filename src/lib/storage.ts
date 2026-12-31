@@ -200,27 +200,49 @@ export const storage = {
     await storage.refreshAll();
     return data;
   },
-  async stock(args: Record<string, unknown>) {
-    const key = JSON.stringify(args);
-    if (busy.has(key)) throw Error("Already processing");
-    busy.add(key);
-    const op = pending.get(key) || crypto.randomUUID();
-    pending.set(key, op);
-    try {
-      const current = scope;
-      if (!current) throw Error("Sign in first.");
-      let result;
-      try {
-        result = await storage.rpc("record_stock", { ...args, op });
-      } catch (e) {
-        if (!networkError(e)) throw e;
-        result = await enqueue(current, "record_stock", { ...args, op });
-        await refresh("confirmed_production");
-      }
-      pending.delete(key);
-      return result;
-    } finally {
-      busy.delete(key);
+  stock: (args: Record<string, unknown>) => submit("record_stock", args),
+  /** Sells every line or none. Resolves to a receipt, or { queued } while offline. */
+  async sell(cart: { product: string; units: number; price: number }[], business_day: string) {
+    if (cart.length === 1) {
+      const [{ product, units, price }] = cart;
+      const sale = await submit("record_stock", {
+        product, units, expected_price: price, category_name: null, note: null, business_day,
+      });
+      return sale.queued ? sale : { id: sale.id, date: sale.date, total: sale.total, items: [sale] };
     }
+    return submit("record_sale", { items: cart, business_day }, (args) => ({
+      ...args,
+      items: cart.map((line) => ({ ...line, id: crypto.randomUUID() })),
+    }));
   },
 };
+
+/** Records a sale or waste once, even when it is retried or sent after reconnecting. */
+async function submit(
+  name: "record_stock" | "record_sale",
+  values: Record<string, unknown>,
+  prepare = (args: Record<string, unknown>) => args,
+) {
+  const key = JSON.stringify([name, values]);
+  if (busy.has(key)) throw Error("Already processing");
+  busy.add(key);
+  const op = pending.get(key) || crypto.randomUUID();
+  pending.set(key, op);
+  try {
+    const current = scope;
+    if (!current) throw Error("Sign in first.");
+    const args = { ...prepare(values), op };
+    let result;
+    try {
+      result = await storage.rpc(name, args);
+    } catch (e) {
+      if (!networkError(e)) throw e;
+      result = await enqueue(current, name, args);
+      await refresh("confirmed_production");
+    }
+    pending.delete(key);
+    return result;
+  } finally {
+    busy.delete(key);
+  }
+}

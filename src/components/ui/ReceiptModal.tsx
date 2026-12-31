@@ -1,28 +1,19 @@
 import {BusinessLogo} from "../BusinessLogo";
 import {displayDate} from '../../lib/business'
-import React from 'react';
+import { receiptNumber } from '../../lib/report';
 import { useLanguage } from '../../hooks/useLanguage';
 import { vibrateShort } from '../../lib/haptics';
 
-interface ReceiptModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  data: {
-    id: string;
-    date: string;
-    product_type?: string;
-    qty?: number;
-    unit_price?: number;
-    total: number;
-    seller?: string;
-    type: 'sale';
-  } | null;
-}
+export type Receipt = {
+  id: string;
+  date: string;
+  total: number;
+  items: { id: string; product_type: string; qty: number; unit_price: number; total: number }[];
+};
 
-export const ReceiptModal: React.FC<ReceiptModalProps> = ({ isOpen, onClose, data }) => {
+export const ReceiptModal = ({ data, onClose }: { data: Receipt; onClose: () => void }) => {
   const { t } = useLanguage();
-
-  if (!isOpen || !data) return null;
+  const money = (value: number) => t('etb') + ' ' + value.toLocaleString();
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300">
@@ -48,21 +39,20 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ isOpen, onClose, dat
             </div>
             <div className="text-right">
               <p className="text-[10px] uppercase font-black text-slate-400 tracking-wider mb-1">{t('orderNumber')}</p>
-              <p className="font-mono font-bold text-slate-900 dark:text-slate-100">#{data.id.slice(0, 8).toUpperCase()}</p>
+              <p className="font-mono font-bold text-slate-900 dark:text-slate-100">#{receiptNumber(data)}</p>
             </div>
           </div>
 
-          <div className="py-6 border-y-2 border-dashed border-slate-100 dark:border-slate-800 space-y-4">
-            <div className="flex justify-between items-center text-lg font-black">
-              <span className="text-slate-900 dark:text-slate-100">{data.product_type}</span>
-              <span className="text-primary">{t('etb')} {(data.total || 0).toLocaleString()}</span>
-            </div>
-            {data.qty && (
-              <div className="flex justify-between text-sm font-bold text-slate-500">
-                <span>{data.qty} {t('units')} × {t('etb')} {data.unit_price}</span>
-                <span>{t('total')}</span>
-              </div>
-            )}
+          <div className="receipt-items">
+            <ul>
+              {data.items.map((item) => (
+                <li key={item.id}>
+                  <span>{item.product_type}<small>{item.qty} × {money(item.unit_price)}</small></span>
+                  <b>{money(item.total)}</b>
+                </li>
+              ))}
+            </ul>
+            <p><span>{t('total')}</span><strong>{money(data.total)}</strong></p>
           </div>
 
           <div className="text-center space-y-1">
