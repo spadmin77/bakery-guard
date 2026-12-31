@@ -1,5 +1,6 @@
 import {displayDate} from '../../lib/business'
 import {PageHeader} from '../../components/PageHeader'
+import { ListRow } from '../../components/ui/List';
 import {businessDate} from '../../lib/business'
 import React, { useState, useEffect } from 'react';
 import { vibrateConfirm } from '../../lib/haptics';
@@ -96,7 +97,7 @@ export const Expenses: React.FC = () => {
       {/* Header */}
       <PageHeader title={t('expenses')}></PageHeader>
 
-      <main className="w-full max-w-3xl mx-auto px-4 md:px-8 space-y-8">
+      <main className="narrow space-y-8">
 
         {/* Form */}
         <div className="relative">
@@ -113,48 +114,40 @@ export const Expenses: React.FC = () => {
 
             {/* Amount */}
             <div className="space-y-4">
-              <label htmlFor="expenses-amount" className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2 px-1">
-                <span className="material-symbols-outlined text-[16px]">payments</span> {t('total')}
-              </label>
+              <label htmlFor="expenses-amount">{t('total')}</label>
               <div className="relative group/input">
-                <span className={`absolute left-6 top-1/2 -translate-y-1/2 font-black text-lg transition-colors duration-300 ${category ? 'text-slate-900 dark:text-white' : 'text-slate-400'}`}>{t('etb')}</span>
+                <span className="input-prefix">{t('etb')}</span>
                 <input id="expenses-amount"
                   type="number"
                   inputMode="decimal"
                   value={amount}
                   onChange={e => setAmount(e.target.value)}
                   placeholder="0.00"
-                  className="w-full pl-20 pr-6 py-4 rounded-2xl border-2 border-slate-200 dark:border-slate-800 text-2xl font-black bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 transition-all duration-300 focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 tracking-tight"
+                  className="has-prefix"
                 />
               </div>
             </div>
 
             {/* Description */}
             <div className="space-y-4">
-               <label htmlFor="expenses-desc" className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2 px-1">
-                <span className="material-symbols-outlined text-[16px]">notes</span> {t('description')} <span className="font-normal opacity-50 lowercase transition-opacity duration-300">({t('optional')})</span>
-              </label>
+              <label htmlFor="expenses-desc">{t('description')} <small>({t('optional')})</small></label>
               <textarea id="expenses-desc"
                 value={desc}
+                maxLength={2000}
                 onChange={e => setDesc(e.target.value)}
                 placeholder={t('whatFor')}
                 rows={2}
-                className="w-full p-5 rounded-[1.5rem] border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 font-semibold focus:border-indigo-500 focus:outline-none transition-all resize-none shadow-inner"
               />
             </div>
 
             <button
               type="submit"
               disabled={!isFormValid || saving || isLocked}
-              className={`w-full py-5 flex items-center justify-center gap-3 rounded-[1.5rem] font-black text-xl transition-all active:scale-[0.98] ${
-                isFormValid && !isLocked
-                  ? 'bg-primary text-white shadow-xl hover:shadow-2xl hover:-translate-y-0.5'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed border-2 border-dashed border-slate-200 dark:border-slate-700'
-              }`}
+              className="action w-full"
             >
               {saved ? (
-                <div className="flex items-center gap-2 animate-bounce">
-                  <span className="material-symbols-outlined font-black">check_circle</span> {t('received')}!
+                <div className="flex items-center gap-2">
+                  <span className="material-symbols-outlined" aria-hidden>check_circle</span> {t('received')}!
                 </div>
               ) : saving ? (
                  <div className="flex items-center gap-3">
@@ -162,11 +155,11 @@ export const Expenses: React.FC = () => {
                    {t('saving')}
                  </div>
               ) : isLocked ? (
-                 <div className="flex items-center gap-2 text-red-500">
-                   <span className="material-symbols-outlined font-black">lock</span> {t('dayLocked')}
+                 <div className="flex items-center gap-2">
+                   <span className="material-symbols-outlined" aria-hidden>lock</span> {t('dayLocked')}
                  </div>
               ) : (
-                 <><span className="material-symbols-outlined font-black">add</span> {t('add')} {t('expenses')}</>
+                 <><span className="material-symbols-outlined" aria-hidden>add</span> {t('add')} {t('expenses')}</>
               )}
             </button>
           </form>
@@ -174,35 +167,19 @@ export const Expenses: React.FC = () => {
 
         {/* History */}
         {history.length > 0 && (
-          <section className="space-y-6">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
-              <h2 className="text-sm font-black text-slate-500 uppercase tracking-[0.2em]">{t('history')} Log</h2>
-              <span className="text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 px-2 py-1 rounded-md">{t('last30Days')}</span>
-            </div>
-            <div className="grid gap-3">
+          <section className="panel">
+            <div className="section-head"><h2>{t('history')} <small>{t('last30Days')}</small></h2></div>
+            <div className="list">
               {history.slice(0, 10).map((exp) => {
                 const cat = categories.find(c => c.value === exp.category);
                 return (
-                  <div key={exp.id}
-                    className="glass rounded-[1rem] p-4 premium-shadow flex items-center gap-4 border border-transparent"
-                  >
-                    <div className="w-10 h-10 rounded-full flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 shrink-0">
-                      <span className="material-symbols-outlined text-[18px]">{cat?.icon || 'receipt_long'}</span>
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className="text-sm font-black text-slate-900 dark:text-slate-100">{cat?.label || exp.category}</h4>
-                      {exp.description && (
-                         <p className="text-xs font-semibold text-slate-500 truncate mt-0.5">{exp.description}</p>
-                      )}
-                      <div className="flex items-center gap-2 mt-1">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{displayDate(exp.date)}</span>
-                      </div>
-                    </div>
-                    <div className="font-black text-slate-900 dark:text-white text-base tracking-tight shrink-0">
-                      <span className="text-slate-500 font-bold text-sm mr-1">{t('etb')}</span>
-                      {Number(exp.amount).toFixed(2)}
-                    </div>
-                  </div>
+                  <ListRow
+                    key={exp.id}
+                    icon={cat?.icon || 'receipt_long'}
+                    title={cat?.label || exp.category}
+                    meta={<>{exp.description && <>{exp.description} · </>}{displayDate(exp.date)}</>}
+                    value={<>{t('etb')} {Number(exp.amount).toFixed(2)}</>}
+                  />
                 );
               })}
             </div>

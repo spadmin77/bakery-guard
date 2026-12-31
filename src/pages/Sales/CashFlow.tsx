@@ -1,6 +1,7 @@
 import { managesOperations } from "../../types";
 import {ProductPhoto} from '../../components/ProductPhoto'
 import {PageHeader} from '../../components/PageHeader'
+import { EmptyState, ListRow } from '../../components/ui/List';
 import {businessDate} from '../../lib/business'
 import React, { useState, useEffect } from 'react';
 import { vibrateConfirm, vibrateShort } from '../../lib/haptics';
@@ -101,9 +102,7 @@ export const CashFlow: React.FC = () => {
           {/* Product Grid */}
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-              <h2 className="text-lg font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                <span className="material-symbols-outlined text-primary">shopping_cart_checkout</span> {t('selectItemRecordSale')}
-              </h2>
+              <h2>{t('selectItemRecordSale')}</h2>
               <div className="relative w-full sm:w-80 group">
                 <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors">search</span>
                 <input
@@ -125,18 +124,19 @@ export const CashFlow: React.FC = () => {
 
               if (filteredProducts.length === 0) {
                 return (
-                  <div className="glass rounded-3xl p-10 border-2 border-dashed border-slate-200 dark:border-slate-800 text-center opacity-50 premium-shadow">
-                    <span className="material-symbols-outlined text-6xl text-slate-300 dark:text-slate-700 mb-4 block">inventory_2</span>
-                    <p className="font-bold italic text-slate-500">{searchQuery ? t('noStock') : t('noAvailableStock')}</p>
-                  </div>
+                  <EmptyState icon="inventory_2">{searchQuery ? t('noResults') : t('noAvailableStock')}</EmptyState>
                 );
               }
 
               return (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                <div className="picker-grid">
                   {filteredProducts.map(p => {
                     const isActive = selectedProduct === p.id;
                     const currentTotal = isActive && saleQty ? parseInt(saleQty) * p.unit_price : 0;
+                    const name = productMenuMap[p.product_type]
+                      ? getProductName(productMenuMap[p.product_type], language)
+                      : p.product_type;
+                    const units = Number(saleQty) || 0;
                     const hasEnoughStock = isActive && saleQty ? parseInt(saleQty) <= p.qty : true;
 
                     return (
@@ -150,36 +150,34 @@ export const CashFlow: React.FC = () => {
                           }
                         }}
                         tabIndex={isActive?-1:0} onKeyDown={e=>{if(!isActive && (e.key==='Enter'||e.key===' ')){e.preventDefault();e.currentTarget.click()}}}
- className={`product-picker relative overflow-hidden p-6 rounded-[2rem] border-2 transition-all cursor-pointer group premium-shadow ${
-                          isActive
-                            ? 'bg-primary border-primary shadow-lg shadow-primary/20 text-white flex flex-col gap-4'
-                            : 'glass border-transparent hover:border-primary/30 text-slate-900 dark:text-slate-100 flex items-center gap-4'
-                        }`}
+ className={isActive ? 'product-picker selected' : 'product-picker glass'}
                       >
                         {!isActive&&<ProductPhoto product={productMenuMap[p.product_type]}/>}
 {/* Info vs Input */}
                         {!isActive ? (
-                          <div className="flex-1 overflow-hidden">
-                            <h3 className="font-extrabold tracking-tight text-base truncate leading-tight mb-1">
-                              {productMenuMap[p.product_type]
-                                ? getProductName(productMenuMap[p.product_type], language)
-                                : p.product_type}
-                            </h3>
-                            <div className="flex items-center justify-between">
-                              <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">{t('etb')} {p.unit_price}</span>
-                              <span className="text-[10px] font-black px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600">
-                                {p.qty} {t('left')}
-                              </span>
-                            </div>
+                          <div className="picker-info">
+                            <h3>{name}</h3>
+                            <p><span>{t('etb')} {p.unit_price}</span><span>{p.qty} {t('left')}</span></p>
                           </div>
                         ) : (
-                          <div className="flex-1 flex flex-col gap-4" onClick={(e) => e.stopPropagation()}>
-                            <div className="space-y-3">
-                               <div className="flex items-center justify-between">
-                                 <h3 className="font-extrabold tracking-tight text-white/90 text-[10px] uppercase tracking-wider">{t('saleQuantity')}</h3>
-                                 <span className="text-[10px] font-black bg-white/20 px-2 py-0.5 rounded-full">{p.qty} {t('available')}</span>
-                               </div>
-                               <input
+                          <div className="picker-form" onClick={(e) => e.stopPropagation()}>
+                            <div className="picker-title">
+                              <div>
+                                <h3>{name}</h3>
+                                <p>{t('etb')} {p.unit_price} · {p.qty} {t('available')}</p>
+                              </div>
+                              <button
+                                type="button"
+                                className="icon-button"
+                                aria-label={t('cancel')}
+                                onClick={() => { setSelectedProduct(''); setSaleQty(''); }}
+                              >
+                                <span className="material-symbols-outlined" aria-hidden>close</span>
+                              </button>
+                            </div>
+                            <div className="stepper">
+                              <button type="button" aria-label={t('qty') + ' −1'} disabled={units <= 1} onClick={() => setSaleQty(String(units - 1))}>−</button>
+                              <input
                                 autoFocus
                                 type="number"
                                 aria-label={t("qty")} min={1} step={1} inputMode="numeric"
@@ -188,36 +186,23 @@ export const CashFlow: React.FC = () => {
                                   if (e.target.value.length <= 4) setSaleQty(e.target.value);
                                 }}
                                 placeholder="0"
-                                className="w-full bg-white/10 border-2 border-white/20 rounded-xl px-4 py-2 text-2xl font-black text-white placeholder:text-white/30 focus:outline-none focus:border-white/50"
                               />
-                              <div className="flex justify-between items-center px-1">
-                                 <span className="text-[10px] font-bold uppercase tracking-widest text-white/70">{t('totalAmount')}</span>
-                                 <span className="text-sm font-black">{t('etb')} {currentTotal.toLocaleString()}</span>
-                              </div>
+                              <button type="button" aria-label={t('qty') + ' +1'} disabled={units >= p.qty} onClick={() => setSaleQty(String(Math.floor(units) + 1))}>+</button>
                             </div>
-
-                            <div className="flex gap-2">
-                               <button
-                                onClick={handleSale}
-                                disabled={!Number.isInteger(Number(saleQty)) || Number(saleQty) <= 0 || !hasEnoughStock || loading}
-                                className="flex-1 bg-white text-primary font-bold py-3 px-4 rounded-xl shadow-lg transition-all active:scale-95 disabled:opacity-50 disabled:scale-100 flex items-center justify-center gap-2"
-                              >
-                                {!hasEnoughStock ? (
-                                  <span className="text-xs uppercase whitespace-nowrap">{t('tooMuch')}!</span>
-                                ) : (
-                                  <>
-                                    <span className="material-symbols-outlined text-[20px]">check_circle</span>
-                                    {t('sell')}
-                                  </>
-                                )}
-                              </button>
-                              <button
-                                onClick={(e) => { e.stopPropagation(); setSelectedProduct(''); setSaleQty(''); }}
-                                className="w-12 h-12 flex items-center justify-center rounded-xl bg-white/20 text-white hover:bg-white/30 transition-colors"
-                              >
-                                <span className="material-symbols-outlined text-[20px]">close</span>
-                              </button>
+                            <div className="picker-total">
+                              <span>{t('totalAmount')}</span>
+                              <strong>{t('etb')} {currentTotal.toLocaleString()}</strong>
                             </div>
+                            <button
+                              type="button"
+                              className="action"
+                              onClick={handleSale}
+                              disabled={!Number.isInteger(Number(saleQty)) || Number(saleQty) <= 0 || !hasEnoughStock || loading}
+                            >
+                              {hasEnoughStock ? (
+                                <><span className="material-symbols-outlined" aria-hidden>check_circle</span>{t('sell')}</>
+                              ) : t('insufficientStock')}
+                            </button>
                           </div>
                         )}
                       </div>
@@ -231,32 +216,26 @@ export const CashFlow: React.FC = () => {
 
         {/* History Section for Owner */}
         {canManage && (
-          <div className="pt-8 border-t border-slate-200 dark:border-slate-800/50">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
-                <h2 className="text-sm font-black text-slate-500 uppercase tracking-[0.2em]">{t('historyLog')}</h2>
-                <span className="text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 px-2 py-1 rounded-md">{t('today')}</span>
+          <section className="panel">
+            <div className="section-head"><h2>{t('historyLog')} <small>{t('today')}</small></h2></div>
+            {salesRecords.length === 0 ? (
+              <EmptyState icon="receipt_long">{t('noSalesRecordedToday')}</EmptyState>
+            ) : (
+              <div className="list">
+                {[...salesRecords].sort((a,b) => new Date(b.created_at || b.date).getTime() - new Date(a.created_at || a.date).getTime()).map(sale => (
+                  <ListRow
+                    key={sale.id}
+                    title={sale.product_type}
+                    meta={<>
+                      <p>{sale.qty} {t('units')} × {t('etb')} {sale.unit_price}</p>
+                      <p>Sold by: {sale.seller_name || (sale.sold_by === user?.id ? user.name : t('staff'))}</p>
+                    </>}
+                    value={<>{t('etb')} {sale.total.toLocaleString()}</>}
+                  />
+                ))}
               </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-              {salesRecords.length === 0 ? (
-                <div className="col-span-full p-8 text-center text-slate-500 font-medium glass rounded-2xl border-dashed">
-                  {t('noSalesRecordedToday')}
-                </div>
-              ) : (
-                [...salesRecords].sort((a,b) => new Date(b.created_at || b.date).getTime() - new Date(a.created_at || a.date).getTime()).map(sale => (
-                  <div key={sale.id} className="glass p-5 rounded-2xl premium-shadow flex justify-between items-center group hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                    <div>
-                      <h4 className="font-bold text-slate-900 dark:text-slate-100 text-sm">{sale.product_type}</h4>
-                      <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider mt-1">{sale.qty} {t('stock')} • {t('etb')} {sale.unit_price}/ea</p>
-                      <p className="text-[9px] text-slate-400 mt-1 opacity-70">Sold by: {sale.seller_name || (sale.sold_by === user?.id ? user.name : t('staff'))}</p>
-                    </div>
-                    <div className="font-black text-green-500 text-lg">
-                      +{t('etb')} {sale.total.toLocaleString()}
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
+            )}
+          </section>
         )}
       </main>
 

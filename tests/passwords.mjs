@@ -17,6 +17,8 @@ await db.exec(readFileSync("supabase/migrations/20270101000100_manager.sql", "ut
 await db.exec(readFileSync("supabase/migrations/20270102000100_batch_permissions.sql", "utf8"));
 await db.exec(readFileSync("supabase/migrations/20270103000100_page_access.sql", "utf8"));
 await db.exec(readFileSync("supabase/migrations/20270104000100_business_and_reports.sql", "utf8"));
+await db.exec(readFileSync("supabase/migrations/20270105000100_limits_and_controls.sql", "utf8"));
+await db.exec(readFileSync("supabase/migrations/20270106000100_owner_reopens_day.sql", "utf8"));
 const owner = "owner@example.invalid",
   staff = "251912345678@phone.invalid";
 const ownerPassword = crypto.randomUUID();
@@ -229,12 +231,21 @@ try {
     expect((await tx.query("select bakery_private.staff_role() as role")).rows[0].role).toBe("Manager");
     await tx.query("insert into product_menu(name,status,base_unit_price) values('Roll','Confirmed',5)");
     await tx.query("insert into production_batches(product_type,qty,status,submitted_by) values('Roll',3,'Pending',auth.uid())");
+    // A manager cannot approve their own batch, so the owner reviews it.
+    await tx.exec("savepoint own");
+    await expect(tx.query("update production_batches set status='Confirmed' where product_type='Roll'")).rejects.toThrow(/row-level security/);
+    await tx.exec("rollback to savepoint own");
+    await tx.query("select set_config('bakery.user_id',$1,true)", [ownerId]);
     await tx.query("update production_batches set status='Confirmed' where product_type='Roll'");
+    await tx.query("select set_config('bakery.user_id',$1,true)", [id]);
     expect((await tx.query("delete from production_batches where product_type='Roll' returning id")).rows).toHaveLength(0);
     await tx.query("select record_stock(gen_random_uuid(),'Roll',1,5,null,null,bakery_private.today())");
     expect((await tx.query("select * from sales_records")).rows).toHaveLength(1);
     await tx.query("insert into day_locks(locked_by) values(auth.uid())");
+    expect((await tx.query("delete from day_locks returning id")).rows).toHaveLength(0);
+    await tx.query("select set_config('bakery.user_id',$1,true)", [ownerId]);
     expect((await tx.query("delete from day_locks returning id")).rows).toHaveLength(1);
+    await tx.query("select set_config('bakery.user_id',$1,true)", [id]);
     expect(
       (await tx.query("select * from product_menu")).rows.length,
     ).toBeGreaterThan(0);
@@ -353,7 +364,31 @@ try {
   }
   await toggle.click();
   await expect(toggle).toBeChecked();
+  await asManager("insert into production_batches(product_type,qty,status,submitted_by) values('Roll',4,'Pending',auth.uid())");
   await manager.reload();
+  manager.on("dialog", (d) => void d.accept());
+  const ownRow = manager.locator(".batch-row").filter({hasText:"Roll"});
+  await expect(ownRow.getByText("Someone else must approve your batch")).toBeVisible();
+  await expect(ownRow.locator("button.action")).toHaveCount(0);
+  await ownRow.getByRole("button",{name:"Decline",exact:true}).click();
+  await expect(ownRow).toHaveCount(0);
+  const dayButton = (p, name) => p.getByRole("button",{name});
+  await dayButton(manager, /Lock day/).click();
+  await expect(manager.getByText(/Shop closed/i).first()).toBeVisible();
+  await expect.poll(async () => (await query("select count(*)::int as n from day_locks")).n).toBe(1);
+  await expect(dayButton(manager, /ock day/)).toHaveCount(0);
+  await manager.goto(origin + "/products");
+  const rollCard = manager.locator(".catalog-item").filter({hasText:"Roll"});
+  await rollCard.getByRole("button",{name:/edit/i}).first().click();
+  await expect(manager.locator("#products-editPrice")).toBeDisabled();
+  await admin.goto(origin + "/dashboard");
+  await dayButton(admin, /Unlock day/).click();
+  await expect.poll(async () => (await query("select count(*)::int as n from day_locks")).n).toBe(0);
+  await admin.goto(origin + "/permissions");
+  await manager.reload();
+  await rollCard.getByRole("button",{name:/edit/i}).first().click();
+  await expect(manager.locator("#products-editPrice")).toBeEnabled();
+  await manager.goto(origin + "/dashboard");
   await row.locator("button.action").click();
   await expect.poll(bread).toMatchObject({status:"Confirmed",qty:5});
   await page.reload();

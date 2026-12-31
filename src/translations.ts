@@ -72,7 +72,10 @@ export interface TranslationContent {
   rejected: string;
   lockDay: string;
   unlockDay: string;
+  confirmLockDay: string;
   dayLocked: string;
+  needsOtherReviewer: string;
+  priceLocked: string;
   leftovers: string;
   error: string;
   syncError: string;
@@ -258,11 +261,19 @@ export interface TranslationContent {
   deleteThisBatch: string;
   deleteThisSale: string;
   etb: string;
+  navDaily: string;
+  navStock: string;
+  noEntries: string;
+  showPassword: string;
 }
 
 export const translations: Record<Language, TranslationContent> = {
   en: {
     dashboard: "Dashboard",
+    navDaily: "Daily work",
+    navStock: "Stock and menu",
+    noEntries: "No entries yet",
+    showPassword: "Show password",
     products: "Products",
     financials: "Finances",
     inventory: "Inventory",
@@ -333,7 +344,10 @@ export const translations: Record<Language, TranslationContent> = {
     rejected: "Rejected",
     lockDay: "Lock day",
     unlockDay: "Unlock day",
+    confirmLockDay: "Lock the day? Only the owner can unlock it.",
     dayLocked: "This day is locked",
+    needsOtherReviewer: "Someone else must approve your batch",
+    priceLocked: "Day closed. Only the owner can change prices.",
     leftovers: "Leftovers",
     error: "Error",
     syncError: "Production request failed. Please check your internet connection.",
@@ -522,6 +536,10 @@ export const translations: Record<Language, TranslationContent> = {
   },
   am: {
     dashboard: "ዳሽቦርድ",
+    navDaily: "የዕለት ሥራ",
+    navStock: "ክምችት እና ምርቶች",
+    noEntries: "እስካሁን ምንም መዝገብ የለም",
+    showPassword: "የይለፍ ቃል አሳይ",
     products: "ምርቶች",
     financials: "ፋይናንስ",
     inventory: "መጋዘን",
@@ -592,7 +610,10 @@ export const translations: Record<Language, TranslationContent> = {
     rejected: "ተቀባይነት የሌለው",
     lockDay: "ቀኑን ዝጋ",
     unlockDay: "ቀኑን ክፈት",
+    confirmLockDay: "ቀኑ ይዘጋ? መልሶ መክፈት የሚችለው ባለቤቱ ብቻ ነው።",
     dayLocked: "ይህ ቀን ተዘግቷል",
+    needsOtherReviewer: "ያስገቡትን ምርት ሌላ ሰው ማጽደቅ አለበት",
+    priceLocked: "ቀኑ ተዘግቷል። ዋጋ መቀየር የሚችለው ባለቤቱ ብቻ ነው።",
     leftovers: "የተረፉ ምርቶች",
     error: "ስህተት",
     syncError: "የምርት ጥያቄው አልተሳካም። እባክዎ የበይነመረብ ግንኙነትዎን ያረጋግጡ።",
@@ -781,6 +802,10 @@ export const translations: Record<Language, TranslationContent> = {
   },
   om: {
     dashboard: "Daashibordii",
+    navDaily: "Hojii guyyaa",
+    navStock: "Kuusaa fi oomishaalee",
+    noEntries: "Hanga ammaatti galmeen hin jiru",
+    showPassword: "Jecha icciitii agarsiisi",
     products: "Oomishoota",
     financials: "Faayinaansii",
     inventory: "Kuusaa",
@@ -851,7 +876,10 @@ export const translations: Record<Language, TranslationContent> = {
     rejected: "Kufaa",
     lockDay: "Guyyaa Cufi",
     unlockDay: "Guyyaa Bani",
+    confirmLockDay: "Guyyaan haa cufamuu? Deebisee banuu kan danda'u abbaa qabeenyaa qofa.",
     dayLocked: "Guyyaan kun cufameera",
+    needsOtherReviewer: "Oomisha keessan namni biraa mirkaneessuu qaba",
+    priceLocked: "Guyyaan cufameera. Gatii jijjiiruu kan danda'u abbaa qabeenyaa qofa.",
     leftovers: "Hambaalee",
     error: "Dogoggora",
     syncError: "Gaaffiin oomishaa hin milkoofne. Interneetii kee mirkaneessi.",

@@ -1,5 +1,6 @@
 import {displayDate} from '../../lib/business'
 import {PageHeader} from '../../components/PageHeader'
+import { EmptyState, ListRow, Tag } from '../../components/ui/List';
 import {businessDate} from '../../lib/business'
 import React, { useState, useEffect } from 'react';
 import { vibrateConfirm } from '../../lib/haptics';
@@ -128,7 +129,7 @@ export const Waste: React.FC = () => {
                       setSelectedProductId(e.target.value);
                       if (e.target.value) setSearchQuery(''); // Clear search when item picked
                     }}
-                    className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:border-red-500 focus:outline-none transition-colors appearance-none shadow-sm"
+                    className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:border-red-500 focus:outline-none transition-colors shadow-sm"
                     required
                   >
                     <option value="">{t('selectProduct')}</option>
@@ -141,7 +142,6 @@ export const Waste: React.FC = () => {
                       </option>
                     )}
                   </select>
-                  <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">arrow_drop_down</span>
                 </div>
               </div>
             </div>
@@ -163,7 +163,7 @@ export const Waste: React.FC = () => {
               <select
                 id="waste-category" value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:border-red-500 focus:outline-none transition-colors appearance-none"
+                className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:border-red-500 focus:outline-none transition-colors"
                 required
               >
                 <option value="" disabled hidden>{t('selectCategory')}</option>
@@ -172,7 +172,6 @@ export const Waste: React.FC = () => {
                 <option value="Damaged">{t('damaged')}</option>
                 <option value="Rejected">{t('rejected')}</option>
               </select>
-              <span className="material-symbols-outlined absolute right-4 top-10 text-slate-400 pointer-events-none">arrow_drop_down</span>
             </div>
 
             <div className="space-y-2">
@@ -181,6 +180,7 @@ export const Waste: React.FC = () => {
                 type="text"
                 placeholder={t('reason')}
                 value={reason}
+                maxLength={2000}
                 onChange={(e) => setReason(e.target.value)}
                 className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:border-red-500 focus:outline-none transition-colors"
               />
@@ -189,41 +189,29 @@ export const Waste: React.FC = () => {
 
           <button
             type="submit"
-            className="w-full md:w-auto px-8 py-4 rounded-xl font-bold bg-red-500 text-white shadow-lg shadow-red-500/20 hover:opacity-90 active:scale-95 transition-all focus:outline-none mt-4"
+            className="action"
           >
             {t('recordWaste')}
           </button>
         </form>
 
-        <div className="space-y-6">
-          <h3 className="text-lg font-black text-slate-900 dark:text-slate-100 mb-4">{t('history')}</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[...wasteRecords].sort((a,b) => new Date(b.created_at || b.date).getTime() - new Date(a.created_at || a.date).getTime()).slice(0, 10).map((record) => (
-              <div key={record.id} className="glass p-5 rounded-3xl border border-slate-100 dark:border-slate-800 flex justify-between items-center">
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <p className="font-extrabold text-slate-900 dark:text-slate-100">{record.product_type}</p>
-                    {record.category && (
-                      <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${
-                        record.category === 'Leftover' ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400' :
-                        record.category === 'Spoilage' ? 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400' :
-                        record.category === 'Damaged' ? 'bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-400' :
-                        'bg-slate-100 text-slate-700 dark:bg-slate-500/20 dark:text-slate-400'
-                      }`}>
-                        {t(record.category.toLowerCase() as any) || record.category}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs font-bold text-slate-500">{record.qty} {t('units')}</p>
-                  {record.reason && <p className="text-[10px] italic text-slate-400 mt-1">{record.reason}</p>}
-                </div>
-                <div className="text-right">
-                  <p className="text-[10px] font-bold text-slate-400 capitalize">{displayDate(record.date)}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        <section className="panel">
+          <div className="section-head"><h2>{t('history')}</h2></div>
+          {wasteRecords.length === 0 ? <EmptyState icon="task_alt">{t('noWasteRecorded')}</EmptyState> : (
+            <div className="list">
+              {[...wasteRecords].sort((a,b) => new Date(b.created_at || b.date).getTime() - new Date(a.created_at || a.date).getTime()).slice(0, 10).map((record) => (
+                <ListRow
+                  key={record.id}
+                  title={record.product_type}
+                  meta={<>{displayDate(record.date)}{record.reason && <> · {record.reason}</>}</>}
+                  value={<>{record.qty} {t('units')}</>}
+                >
+                  {record.category && <Tag tone="warn">{t(record.category.toLowerCase() as any) || record.category}</Tag>}
+                </ListRow>
+              ))}
+            </div>
+          )}
+        </section>
       </main>
     </div>
   );

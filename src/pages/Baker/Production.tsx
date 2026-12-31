@@ -1,6 +1,7 @@
 import { displayDate } from "../../lib/business";
 import { ProductPhoto } from "../../components/ProductPhoto";
 import { PageHeader } from "../../components/PageHeader";
+import { EmptyState, ListRow, Tag } from '../../components/ui/List';
 import { businessDate } from "../../lib/business";
 import React, { useState, useEffect } from "react";
 import { useAuth } from "../../context/AuthContext";
@@ -182,9 +183,10 @@ export const Production: React.FC = () => {
         {/* Product Selection Grid */}
         <section>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-            <h2 className="text-sm font-bold text-slate-500 uppercase tracking-widest leading-none">
-              {t("products")}
-            </h2>
+            <div>
+              <h2>{t("products")}</h2>
+              <p className="hint">{t("batchReviewHelp")}</p>
+            </div>
 
             <div className="relative w-full sm:w-auto sm:min-w-[300px] group">
               <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors text-xl">
@@ -195,10 +197,12 @@ export const Production: React.FC = () => {
                 aria-label={t('searchProducts')} placeholder={t("searchProducts")}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-12 pr-12 py-3 bg-white/70 dark:bg-slate-800/70 backdrop-blur-xl border-2 border-slate-200/50 dark:border-slate-700/50 rounded-2xl text-slate-900 dark:text-slate-100 font-bold placeholder:text-slate-400 placeholder:font-medium focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all shadow-sm group-hover:shadow-md"
+                className="w-full pl-12 pr-12"
               />
               {searchTerm && (
                 <button
+                  type="button"
+                  aria-label={t("cancel")}
                   onClick={() => {
                     vibrateShort();
                     setSearchTerm("");
@@ -213,11 +217,9 @@ export const Production: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <div className="picker-grid">
             {filteredMenu.length === 0 ? (
-              <div className="col-span-full p-8 text-center text-slate-500 font-medium glass rounded-3xl border-dashed">
-                {searchTerm ? t("noResults") : t("menuEmpty")}
-              </div>
+              <EmptyState icon="bakery_dining">{searchTerm ? t("noResults") : t("menuEmpty")}</EmptyState>
             ) : (
               filteredMenu.map((p) => {
                 const isActive = selectedProductId === p.id;
@@ -239,23 +241,15 @@ export const Production: React.FC = () => {
                         e.currentTarget.click();
                       }
                     }}
-                    className={`product-picker relative overflow-hidden p-4 sm:p-5 rounded-3xl border-2 transition-all cursor-pointer group premium-shadow ${
-                      isActive
-                        ? "bg-primary border-primary shadow-lg shadow-primary/20 text-white flex flex-col gap-3"
-                        : "glass border-transparent hover:border-primary/30 text-slate-900 dark:text-slate-100 flex items-center gap-3"
-                    }`}
+                    className={isActive ? "product-picker selected" : "product-picker glass"}
                   >
                     {!isActive && <ProductPhoto product={p} />}
                     {/* Info or Input */}
                     {!isActive ? (
-                      <div className="flex-1 overflow-hidden">
-                        <h3 className="font-extrabold tracking-tight text-base truncate leading-tight mb-1">
-                          {getProductName(p, language)}
-                        </h3>
-                        <div className="flex items-center justify-between">
-                          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">
-                            {t("etb")} {p.base_unit_price}
-                          </p>
+                      <div className="picker-info">
+                        <h3>{getProductName(p, language)}</h3>
+                        <div>
+                          <span>{t("etb")} {p.base_unit_price}</span>
                           {(() => {
                             const today = businessDate();
                             const target = (realtimeTargets || []).find(
@@ -274,39 +268,31 @@ export const Production: React.FC = () => {
                               );
                             const isDone = actual >= target.target_qty;
                             return (
-                              <div
-                                className={`flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[9px] font-black uppercase tracking-tighter ${isDone ? "bg-green-100 text-green-600" : "bg-slate-100 text-slate-500"}`}
-                              >
-                                <span className="material-symbols-outlined text-[12px]">
-                                  {isDone ? "star" : "flag"}
-                                </span>
-                                {actual}/{target.target_qty}
-                              </div>
+                              <Tag tone={isDone ? "good" : "plain"}>
+                                {t("target")} {actual}/{target.target_qty}
+                              </Tag>
                             );
                           })()}
                         </div>
                       </div>
                     ) : (
                       <div
-                        className="flex-1 flex flex-col gap-3 mt-1"
+                        className="picker-form"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <div className="flex items-center justify-between">
-                          <div className="min-w-0 pr-2">
-                            <h3 className="font-extrabold tracking-tight text-white text-sm sm:text-base leading-tight truncate">
-                              {getProductName(p, language)}
-                            </h3>
-                          </div>
+                        <div className="picker-title">
+                          <h3>{getProductName(p, language)}</h3>
                           <button
-                            onClick={(e) => {
-                              e.stopPropagation();
+                            type="button"
+                            className="icon-button"
+                            aria-label={t("cancel")}
+                            onClick={() => {
                               setUsage({});
                               setSelectedProductId("");
                               setQty("");
                             }}
-                            className="w-7 h-7 shrink-0 flex items-center justify-center rounded-full bg-white/20 text-white hover:bg-white hover:text-primary transition-colors focus:outline-none"
                           >
-                            <span className="material-symbols-outlined text-[16px]">
+                            <span className="material-symbols-outlined" aria-hidden>
                               close
                             </span>
                           </button>
@@ -346,7 +332,7 @@ export const Production: React.FC = () => {
                             {t("inventory")} · {t("error")}
                           </small>
                         )}
-                        <div className="flex gap-2 sm:gap-3 h-[46px]">
+                        <div className="picker-submit">
                           <input
                             autoFocus
                             type="number"
@@ -357,7 +343,6 @@ export const Production: React.FC = () => {
                                 setQty(e.target.value);
                             }}
                             placeholder={t("qty")}
-                            className="w-20 sm:w-24 bg-white/10 border-2 border-white/20 rounded-xl px-2 py-0 text-lg sm:text-xl text-center font-black text-white placeholder:text-white/40 focus:outline-none focus:border-white/50 transition-colors shadow-inner"
                           />
                           <button
                             onClick={handleSubmit}
@@ -367,13 +352,14 @@ export const Production: React.FC = () => {
                               saving ||
                               invalid
                             }
-                            className="flex-1 bg-white text-primary font-extrabold px-3 rounded-xl shadow-lg shadow-black/10 transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-1.5 text-[13px] sm:text-sm shrink-0"
+                            type="button"
+                            className="action"
                           >
                             {saving ? (
-                              <div className="w-4 h-4 border-2 border-primary/20 border-t-primary rounded-full animate-spin"></div>
+                              <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                             ) : (
                               <>
-                                <span className="material-symbols-outlined text-[18px]">
+                                <span className="material-symbols-outlined">
                                   add_task
                                 </span>
                                 {t("add")}
@@ -391,88 +377,25 @@ export const Production: React.FC = () => {
         </section>
 
         {/* Recent Submissions and History */}
-        <section className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-          <div className="space-y-6">
-            <h2 className="text-sm font-bold text-slate-500 uppercase tracking-widest">
-              {t("recentSubmissions")}
-            </h2>
-            <div className="space-y-3">
-              {history.length === 0 ? (
-                <div className="glass p-10 rounded-[2rem] border-2 border-dashed border-slate-200 dark:border-slate-800 text-center opacity-50 premium-shadow">
-                  <span className="material-symbols-outlined text-4xl mb-2 text-slate-400">
-                    history
-                  </span>
-                  <p className="font-bold italic text-slate-500">
-                    {t("readyFirstBatch")}
-                  </p>
-                </div>
-              ) : (
-                history.map((item, idx) => (
-                  <div
-                    key={item.id}
-                    className={`glass p-5 rounded-3xl premium-shadow flex justify-between items-center group transition-all ${
-                      idx === 0 ? "ring-2 ring-primary/30" : ""
-                    }`}
-                  >
-                    <div className="flex gap-3 sm:gap-4 items-center min-w-0 flex-1">
-                      <div
-                        className={`w-10 h-10 sm:w-12 sm:h-12 flex-shrink-0 rounded-xl sm:rounded-2xl flex items-center justify-center ${
-                          item.status === "Confirmed"
-                            ? "bg-green-100 text-green-600 dark:bg-green-500/20 dark:text-green-400"
-                            : "bg-primary/10 text-primary"
-                        }`}
-                      >
-                        <span className="material-symbols-outlined text-[20px] sm:text-[24px]">
-                          soup_kitchen
-                        </span>
-                      </div>
-                      <div className="min-w-0 flex-1 pr-2">
-                        <h4 className="font-extrabold text-slate-900 dark:text-slate-100 text-sm md:text-base group-hover:text-primary transition-colors truncate">
-                          {item.product_type}
-                        </h4>
-                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-1 truncate">
-                          {item.produced_qty} {t("units")} •{" "}
-                          {displayDate(item.date)}
-                        </p>
-                      </div>
-                    </div>
-                    <div
-                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[9px] font-extrabold uppercase tracking-widest ${
-                        item.status === "Confirmed"
-                          ? "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400"
-                          : "bg-primary/10 text-primary dark:bg-primary/20"
-                      }`}
-                    >
-                      <span className="material-symbols-outlined text-[14px]">
-                        {item.status === "Confirmed"
-                          ? "check_circle"
-                          : "schedule"}
-                      </span>
-                      <span className="hidden sm:inline-block">
-                        {item.status === "Confirmed"
-                          ? t("confirmed")
-                          : t("pending")}
-                      </span>
-                    </div>
-                  </div>
-                ))
-              )}
+        <section className="panel">
+          <div className="section-head"><h2>{t("recentSubmissions")}</h2></div>
+          {history.length === 0 ? (
+            <EmptyState icon="history">{t("readyFirstBatch")}</EmptyState>
+          ) : (
+            <div className="list">
+              {history.map((item) => (
+                <ListRow
+                  key={item.id}
+                  title={item.product_type}
+                  meta={<>{item.produced_qty} {t("units")} · {displayDate(item.date)}</>}
+                >
+                  <Tag tone={item.status === "Confirmed" ? "good" : "warn"}>
+                    {item.status === "Confirmed" ? t("confirmed") : t("pending")}
+                  </Tag>
+                </ListRow>
+              ))}
             </div>
-          </div>
-
-          <div className="glass p-8 rounded-[2rem]  flex flex-col justify-center items-center text-center gap-4 border border-primary/20">
-            <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center text-primary mb-2 shadow-lg shadow-primary/10">
-              <span className="material-symbols-outlined text-4xl">
-                inventory
-              </span>
-            </div>
-            <h3 className="font-manrope font-black text-xl text-slate-900 dark:text-slate-100 leading-tight">
-              {t("batchReviewTitle")}
-            </h3>
-            <p className="text-sm text-slate-600 dark:text-slate-400 max-w-xs leading-relaxed">
-              {t("batchReviewHelp")}
-            </p>
-          </div>
+          )}
         </section>
       </main>
     </div>

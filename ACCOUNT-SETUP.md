@@ -85,6 +85,8 @@ npm run build
 
 Upload the contents of dist to the site root. Serve static files normally and rewrite unmatched application routes to /index.html. Use HTTPS. Allow HTTPS and WSS to the selected Supabase project. Refresh /dashboard to verify routing.
 
+Security headers are defined once, in vercel.json. The build copies them to dist/_headers for Netlify and Cloudflare Pages, and puts the content policy in index.html for every host. On any other host, also set **X-Content-Type-Options**, **Referrer-Policy** and the full **Content-Security-Policy** from vercel.json in the server settings. The rule that stops other sites from framing the app works only as a server header.
+
 ### 6. Set up direct email reports
 
 The browser calls the [send-report Edge Function](supabase/functions/send-report/index.ts) while signed in. Each client project needs its own function deployment. The SQL installer provides the authorization and rate limit. The frontend host does not deploy the function.
@@ -122,10 +124,12 @@ Use the [user guide](UserGuide.md) to set up products, supplies and targets. Ver
 | 5 | [20270102000100_batch_permissions.sql](supabase/migrations/20270102000100_batch_permissions.sql) | Per-manager review switch and salesperson stock isolation |
 | 6 | [20270103000100_page_access.sql](supabase/migrations/20270103000100_page_access.sql) | Owner-controlled page access for each employee |
 | 7 | [20270104000100_business_and_reports.sql](supabase/migrations/20270104000100_business_and_reports.sql) | Editable business name, seller names and report authorization |
+| 8 | [20270105000100_limits_and_controls.sql](supabase/migrations/20270105000100_limits_and_controls.sql) | Text size limits, no self-approval by managers and no manager price changes on a closed day |
+| 9 | [20270106000100_owner_reopens_day.sql](supabase/migrations/20270106000100_owner_reopens_day.sql) | Only the owner can reopen a closed day |
 
 1. Verify the project reference and site, take a backup, record the running commit and confirm the applied SQL filenames. If uncertain, inspect the project before proceeding. Do not run the first migration, reset the database or delete Auth users.
 2. Check for pending unconfirmed users before upgrading older authentication. Confirm their identities with the administrator. The old schema relies on email verification. Change Auth settings only after the password migration succeeds.
-3. Apply only missing migrations in the table’s order. If page access is already installed, run only file 7. If the last migration was batch permissions, run files 6 and 7. Configure direct reports in step 6 of the new client instructions. Existing active accounts keep their roles. Create no new owner if one is already active.
+3. Apply only missing migrations in the table’s order. If the business name upgrade is already installed, run files 8 and 9. If the last migration was page access, run files 7 to 9. If it was batch permissions, run files 6 to 9. Configure direct reports in step 6 of the new client instructions. Existing active accounts keep their roles. Create no new owner if one is already active.
 4. Keep this client’s own business settings and build variables. Deploy the matching frontend, reopen installed apps and verify the owner, manager switch and sales flow. Do not change the business cutoff mid-shift.
 
 ## Troubleshooting

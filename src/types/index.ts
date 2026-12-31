@@ -24,6 +24,11 @@ export function managesOperations(role?: string) {
   return role === 'Owner' || role === 'Manager';
 }
 
+// Matches the database rule: managers cannot approve a batch they submitted.
+export function canApproveBatch(user: { id: string; role: UserRole } | null, batch: { submitted_by?: string | null }) {
+  return user?.role !== 'Manager' || batch.submitted_by !== user.id;
+}
+
 export function canReviewBatches(user?: { role: UserRole; can_review_batches?: boolean } | null) {
   return user?.role === 'Owner' || (user?.role === 'Manager' && user.can_review_batches !== false);
 }

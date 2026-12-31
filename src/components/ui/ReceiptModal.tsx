@@ -29,24 +29,18 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ isOpen, onClose, dat
       <div className="bg-white dark:bg-slate-900 w-full max-w-sm rounded-[2.5rem] overflow-hidden shadow-2xl premium-shadow border border-white/20 text-center">
 
         {/* Receipt Header */}
-        <div className="bg-primary p-8 text-white relative">
-          <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
+        <div className="receipt-head">
+          <div className="w-14 h-14 mx-auto mb-2">
             <BusinessLogo className="receipt-logo"/>
           </div>
           <h2 className="text-2xl font-black tracking-tight">{t('bakeryGuard')}</h2>
           <p>{import.meta.env.VITE_RECEIPT_CONTACT}</p>
           <p className="text-[10px] uppercase tracking-[0.2em] font-bold opacity-80 mt-1">{t('receipt')}</p>
 
-          {/* Decorative Circles */}
-          <div className="absolute -bottom-3 left-0 right-0 flex justify-between px-6">
-            {[...Array(8)].map((_, i) => (
-              <div key={i} className="w-6 h-6 rounded-full bg-white dark:bg-slate-900"></div>
-            ))}
-          </div>
         </div>
 
         {/* Receipt Body */}
-        <div className="p-8 pt-10 space-y-6">
+        <div className="p-6 space-y-6">
           <div className="flex justify-between items-start text-left">
             <div>
               <p className="text-[10px] uppercase font-black text-slate-400 tracking-wider mb-1">{t('date')}</p>
@@ -73,18 +67,11 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({ isOpen, onClose, dat
 
           <div className="text-center space-y-1">
              <p className="text-[10px] uppercase font-black text-slate-400 tracking-[0.3em] mb-4">{t('thankYou')}</p>
-             <div className="w-full h-12 bg-slate-100 dark:bg-slate-800 rounded-lg flex items-center justify-center overflow-hidden opacity-50">
-               <div className="flex gap-1">
-                 {[...Array(40)].map((_, i) => (
-                   <div key={i} className={`w-1 h-8 bg-slate-400 ${i % 3 === 0 ? 'h-10' : 'h-6'} rounded-full`}></div>
-                 ))}
-               </div>
-             </div>
           </div>
 
           <button
             onClick={() => { vibrateShort(); onClose(); }}
-            className="w-full py-5 bg-primary text-white rounded-[1.5rem] font-black text-lg shadow-xl shadow-primary/20 hover:shadow-2xl active:scale-95 transition-all mt-4"
+            className="action w-full"
           >
             {t('received')}
           </button>

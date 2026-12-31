@@ -43,7 +43,8 @@ These are role defaults. In **Permissions**, the owner can check or uncheck page
 | Take orders, collect payments and use checkout | Yes | Yes | No | Yes |
 | Record expenses | Yes | Yes | No | Yes |
 | View financial reports and petty cash ledger | Yes | Yes | No | No |
-| Lock or reopen the current day | Yes | Yes | No | No |
+| Lock the current day | Yes | Yes | No | No |
+| Reopen the current day | Yes | No | No | No |
 | Post petty cash entries | Yes | No | No | No |
 | Reverse direct sales or delete unused confirmed batches | Yes | No | No | No |
 | Manage staff accounts or change the business logo | Yes | No | No | No |
@@ -71,7 +72,7 @@ In **Settings**, the owner edits Business name and chooses **Save name**. Select
 2. Enter its selling price, category, unit and minimum stock. Add translated names where available. Save and check the price before producing a batch.
 3. Select the camera on a product to add a photo. Center the item for the square crop. A minimum stock of zero disables the low-stock threshold.
 
-A catalog entry sets up a product for production. It becomes available at Checkout when approved units are in stock. A price change in the catalog does not rewrite old batch records. Verify the displayed checkout price before taking payment.
+A catalog entry sets up a product for production. It becomes available at Checkout when approved units are in stock. A price change in the catalog does not rewrite old batch records. While the day is closed, only the owner can change prices. Verify the displayed checkout price before taking payment.
 
 ### Enter supplies
 
@@ -96,7 +97,8 @@ In **Targets**, choose Today, Tomorrow or a date. Select a product, enter the qu
 1. Open **Dashboard → Approvals**. Compare the product, quantity and listed supplies with the baker’s actual output.
 2. Choose **Approve** for a correct batch. The app deducts tracked materials and adds finished units together. Pending batches do not reserve materials.
 3. Choose **Decline** for an incorrect batch and confirm. Tell the baker what needs correcting before they submit a replacement.
-4. If approval fails, check for insufficient supplies, another reviewer’s decision or a locked day. Refresh and check the batch before trying again.
+4. A manager cannot approve a batch they submitted. The owner or another manager must review it. The manager can still decline their own batch.
+5. If approval fails, check for insufficient supplies, another reviewer’s decision or a locked day. Refresh and check the batch before trying again.
 
 ### Salesperson — verify availability
 
@@ -146,7 +148,7 @@ Waste removes approved units. A batch declined before approval never entered sto
 2. Compare physical counts with Stock. Record missing waste and check product names, quantities and prices. Use the dashboard audit period controls to investigate differences.
 3. For a mistaken direct sale, the owner can reverse it in the dashboard audit while that business day is open. Verify the restored stock. Only unused confirmed batches can be deleted by the owner. Escalate incorrect completed orders.
 4. Choose **Lock day** on the dashboard. Confirm the closed status. New sales, expenses, waste and production changes are blocked for the closed day.
-5. For a current-day correction, an owner or manager can choose **Unlock day**. Record the reason in the team handover, correct the entry, reconcile again and lock the day. Lock changes are logged.
+5. For a current-day correction, only the owner can choose **Unlock day**. Record the reason in the team handover, correct the entry, reconcile again and lock the day. Lock changes are logged.
 
 ### Reading the figures
 
@@ -186,7 +188,7 @@ Use **Team chat** for shift notes, stock shortages and order updates. Keep passw
 - **No approvals.** Check that the baker submitted the run, that it is still pending and that the owner enabled the manager’s review switch. Refresh the dashboard.
 - **Product missing at checkout.** Check for a pending or declined batch, zero balance, active search filter or a sale at another till. Creating a product alone does not create stock.
 - **Save failed or connection lost.** Check the pending count and follow Working offline. Verify server history before repeating a transaction.
-- **Wrong date or locked day.** Check the displayed business day and ask the owner about the cutoff. Ask a manager before reopening. Never change the device clock to bypass a lock.
+- **Wrong date or locked day.** Check the displayed business day and ask the owner about the cutoff. Only the owner can reopen a locked day. Never change the device clock to bypass a lock.
 - **Blank page after deployment.** Give the administrator the site address, time, browser and error text. They should check the build variables, route rewrites and deployment logs.
 
 ### Report a problem

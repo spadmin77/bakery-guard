@@ -1,6 +1,7 @@
 import { useAuth } from "../../context/AuthContext";
 import { ProductPhoto } from "../../components/ProductPhoto";
 import { PageHeader } from "../../components/PageHeader";
+import { EmptyState, Tag } from '../../components/ui/List';
 import React, { useState, useEffect } from "react";
 import { useLanguage } from "../../hooks/useLanguage";
 import { useRealtime } from "../../hooks/useRealtime";
@@ -78,58 +79,24 @@ export const ProductionList: React.FC = () => {
           />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="stock-grid">
           {filtered.length === 0 ? (
-            <div className="col-span-full p-12 text-center text-slate-500 font-medium glass rounded-3xl border-dashed">
-              <span className="material-symbols-outlined text-6xl text-slate-300 dark:text-slate-700 mb-4 block">
-                inventory_2
-              </span>
-              {t("noStock")}
-            </div>
+            <EmptyState icon="inventory_2">{search ? t("noResults") : t("noStock")}</EmptyState>
           ) : (
             filtered.map((product) => (
-              <div
-                key={product.id}
-                className="glass rounded-3xl p-6 premium-shadow flex flex-col justify-between"
-              >
-                <div className="mb-6">
-                  <ProductPhoto product={product} />
-                  <h4 className="mt-3 text-xl font-extrabold text-slate-900 dark:text-slate-100 leading-tight mb-2 pr-4">
-                    {product.display_name}
-                  </h4>
-                  <div className="flex items-center gap-2">
-                    <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                      {t("price")}:{" "}
-                      <span className="text-slate-900 dark:text-slate-100">
-                        {t("etb")} {product.unit_price}
-                      </span>
-                    </p>
-                    {product.uom && (
-                      <span className="text-[8px] font-black bg-slate-100 dark:bg-slate-800 text-slate-500 px-2 py-0.5 rounded uppercase">
-                        {product.uom}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="pt-4 border-t border-slate-100 dark:border-slate-800/50 flex justify-between items-end">
+              <div key={product.id} className="glass stock-card">
+                <ProductPhoto product={product} />
+                <div className="picker-info">
+                  <h3>{product.display_name}</h3>
+                  <p>
+                    <span>{t("etb")} {product.unit_price}{product.uom && " / " + product.uom}</span>
+                    <span>{t("totalValue")} {t("etb")} {(product.qty * product.unit_price).toLocaleString()}</span>
+                  </p>
                   <div>
-                    <span
-                      className={`inline-block px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-widest
-                      ${product.qty < product.min_stock ? "bg-red-100 text-red-600 dark:bg-red-500/20 dark:text-red-400" : "bg-primary/10 text-primary dark:bg-primary/20"}
-                    `}
-                    >
-                      {product.qty} {t("stock")}
-                    </span>
-                  </div>
-                  <div className="text-right">
-                    <span className="block text-[9px] font-bold text-slate-400 uppercase tracking-widest">
-                      {t("totalValue")}
-                    </span>
-                    <span className="text-lg font-black text-slate-900 dark:text-slate-100">
-                      {t("etb")}{" "}
-                      {(product.qty * product.unit_price).toLocaleString()}
-                    </span>
+                    <strong>{product.qty} <small>{product.uom || t("units")}</small></strong>
+                    {product.qty < product.min_stock && (
+                      <Tag tone="bad">{t("minStock")} {product.min_stock}</Tag>
+                    )}
                   </div>
                 </div>
               </div>
