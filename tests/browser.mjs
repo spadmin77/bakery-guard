@@ -133,6 +133,64 @@ try {
         ).toBe(10);
         expect((await sql("select qty from production_batches")).qty).toBe(3);
       }
+      if (role === "Baker") {
+        // Refresh around a submission: never lose the entry, never save it twice.
+        const batches = async () =>
+          (await sql("select count(*)::int as n from production_batches")).n;
+        const isInsert = (request) =>
+          request.method() === "POST" &&
+          request.url().includes("/rest/v1/production_batches");
+        const quantity = page.locator("input[type=number]");
+        const add = page.getByRole("button", { name: /add_task/i });
+        // One permanent route: removing it could race with requests in progress.
+        let onInsert;
+        await page.route("**/rest/v1/production_batches*", (r) =>
+          onInsert && isInsert(r.request()) ? onInsert(r) : r.fallback(),
+        );
+        const intercept = async (handler) => {
+          const handled = new Promise((resolve, reject) => {
+            onInsert = (r) => {
+              onInsert = undefined;
+              return handler(r).then(resolve, reject);
+            };
+          });
+          await page.getByText(product.name, { exact: true }).first().click();
+          await quantity.fill("6");
+          await add.click();
+          await handled;
+        };
+        const listed = page.getByText("Recent submissions");
+        // Saved, but the reply never arrives.
+        await intercept((r) => r.fetch());
+        expect(await batches()).toBe(2);
+        await page.reload();
+        await expect(listed).toBeVisible();
+        await page.waitForTimeout(600);
+        await expect(quantity).toHaveCount(0);
+        // Never reached the server: the entry is still there to send.
+        await intercept(async () => {});
+        await page.reload();
+        await expect(quantity).toHaveValue("6");
+        expect(await batches()).toBe(2);
+        await add.click();
+        await expect.poll(batches).toBe(3);
+        await expect(quantity).toHaveCount(0);
+        // Saved with the reply lost, then sent again without a refresh.
+        await intercept(async (r) => {
+          await r.fetch();
+          await r.fulfill({ status: 503, json: { message: "Try again" } });
+        });
+        await expect(add).toBeEnabled();
+        expect(await batches()).toBe(4);
+        await add.click();
+        await expect(quantity).toHaveCount(0);
+        expect(await batches()).toBe(4);
+        await db.exec("reset role");
+        await sql("delete from production_batches where qty=6");
+        // The 503 above, then the database refusing the second copy.
+        expect(errors.map((e) => e.slice(-3))).toEqual(["503", "400"]);
+        errors.length = 0;
+      }
       const pathBeforeRefresh = page.url();
       await page.reload();
       await expect(page.locator(".rail nav .active")).toHaveCount(1);

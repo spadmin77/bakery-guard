@@ -3,7 +3,7 @@ import { ProductPhoto } from "../../components/ProductPhoto";
 import { PageHeader } from "../../components/PageHeader";
 import { EmptyState, ListRow, Tag } from '../../components/ui/List';
 import { businessDate } from "../../lib/business";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { useLanguage } from "../../hooks/useLanguage";
 import { useRealtime } from "../../hooks/useRealtime";
@@ -14,6 +14,9 @@ import { getProductName } from "../../lib/productUtils";
 import type { LocalizedProduct } from "../../lib/productUtils";
 
 import type { StoreItem } from "../../types";
+
+type Attempt = { id: string; productId: string; qty: string };
+type Draft = { productId: string; qty: string; attempt?: Attempt };
 export const Production: React.FC = () => {
   const { user } = useAuth();
   const { language, t } = useLanguage();
@@ -88,25 +91,52 @@ export const Production: React.FC = () => {
     }
   }, [realtimeBatches, realtimeConfirmed, user?.id]);
 
+  // The last submission keeps its batch ID in the draft. After a refresh, that ID
+  // shows whether the batch was saved, and the database refuses a second copy.
+  const draftKey = "draft_prod_" + user?.id;
+  const attempt = useRef<Attempt | undefined>(undefined);
+  const [draft, setDraft] = useState<Draft | null>();
+  const [draftReady, setDraftReady] = useState(false);
+  const resetForm = () => {
+    attempt.current = undefined;
+    setUsage({});
+    setSelectedProductId("");
+    setQty("");
+  };
+
   useEffect(() => {
-    const loadDraft = async () => {
-      const draft = await storage.get<{ productId: string; qty: string }>(
-        "draft_prod_" + user?.id,
-      );
-      if (draft) {
-        if (draft.productId) setSelectedProductId(draft.productId);
-        if (draft.qty) setQty(draft.qty);
-      }
-    };
-    loadDraft();
+    storage
+      .get<Draft>(draftKey)
+      .then((saved) => setDraft(saved ?? null))
+      .catch(() => setDraft(null));
   }, []);
 
   useEffect(() => {
-    storage.set("draft_prod_" + user?.id, {
-      productId: selectedProductId,
-      qty,
-    });
-  }, [selectedProductId, qty]);
+    // Wait for the batch lists before restoring, so a saved batch never reappears.
+    if (draft === undefined || !realtimeBatches || !realtimeConfirmed) return;
+    const saved = (id?: string) =>
+      !!id && [...realtimeBatches, ...realtimeConfirmed].some((b) => b.id === id);
+    if (!draftReady) {
+      if (draft && !saved(draft.attempt?.id)) {
+        attempt.current = draft.attempt;
+        setSelectedProductId(draft.productId || "");
+        setQty(draft.qty || "");
+      }
+      setDraftReady(true);
+    } else if (
+      saved(attempt.current?.id) &&
+      attempt.current?.productId === selectedProductId &&
+      attempt.current.qty === qty
+    )
+      resetForm();
+  }, [draft, draftReady, realtimeBatches, realtimeConfirmed, selectedProductId, qty]);
+
+  useEffect(() => {
+    if (!draftReady) return;
+    void storage
+      .set(draftKey, { productId: selectedProductId, qty, attempt: attempt.current })
+      .catch(() => {});
+  }, [draftReady, selectedProductId, qty]);
 
   const loading =
     realtimeBatches === undefined ||
@@ -130,9 +160,19 @@ export const Production: React.FC = () => {
     setSaving(true);
 
     const today = businessDate();
+    // Retrying the same entry reuses its ID. A changed entry is a new batch.
+    const previous = attempt.current;
+    const id =
+      previous?.productId === selectedProductId && previous.qty === qty
+        ? previous.id
+        : crypto.randomUUID();
+    attempt.current = { id, productId: selectedProductId, qty };
     try {
+      await storage
+        .set(draftKey, { productId: selectedProductId, qty, attempt: attempt.current })
+        .catch(() => {});
       const newBatch = {
-        id: crypto.randomUUID(),
+        id,
         date: today,
         product_type: menuItem.name,
         qty: Number(qty),
@@ -145,11 +185,15 @@ export const Production: React.FC = () => {
       };
       // GRANULAR ADD: Much faster than fetching the whole list
       await storage.add("pending_batches", newBatch);
-      setUsage({});
-      setSelectedProductId("");
-      setQty("");
-      await storage.remove("draft_prod_" + user?.id);
+      resetForm();
+      await storage.remove(draftKey);
     } catch (err: any) {
+      if (/production_batches_pkey/.test(err.message)) {
+        // An earlier try was saved even though its reply was lost.
+        resetForm();
+        await storage.changed("production_batches");
+        return;
+      }
       console.error("Production sync failed:", err);
       alert(err.message || t("syncError"));
     } finally {
