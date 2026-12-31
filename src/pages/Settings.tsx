@@ -1,3 +1,4 @@
+import { can } from "../lib/permissions";
 import { supabase } from "../lib/api";
 import {
   BusinessLogo,
@@ -6,7 +7,7 @@ import {
 } from "../components/BusinessLogo";
 import { ActionPanel } from "../components/ui/ActionPanel";
 import { squarePhoto } from "../lib/photo";
-import React, { useState } from "react";
+import React, { useId, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { useNotifications } from "../context/NotificationContext";
 import { useLanguage } from "../hooks/useLanguage";
@@ -17,12 +18,17 @@ import { useAuth } from "../context/AuthContext";
 import { vibrateShort } from "../lib/haptics";
 
 type Theme = "light" | "dark" | "system";
+const languages = [
+  ["en", "English"],
+  ["am", "አማርኛ"],
+  ["om", "Afaan Oromoo"],
+] as const;
 
 export const Settings: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, language, setLanguage } = useLanguage();
   const { user, logout, updateProfile } = useAuth();
   const navigate = useNavigate();
-  const { notificationPermission, requestPermission } = useNotifications();
+  const { notificationPermission, requestPermission, alertsOn, setAlertsOn } = useNotifications();
   const [theme, setThemeState] = useState<Theme>(() => {
     return (localStorage.getItem("theme") as Theme) || "light";
   });
@@ -77,35 +83,21 @@ export const Settings: React.FC = () => {
     }
   }
 
-  const themeOptions = [
-    {
-      id: "light",
-      label: t("light"),
-      icon: "light_mode",
-      color: "text-amber-500",
-      bg: "bg-amber-500/10",
-    },
-    {
-      id: "dark",
-      label: t("dark_theme"),
-      icon: "dark_mode",
-      color: "text-indigo-400",
-      bg: "bg-indigo-500/10",
-    },
-    {
-      id: "system",
-      label: t("system"),
-      icon: "desktop_windows",
-      color: "text-slate-500",
-      bg: "bg-slate-500/10",
-    },
-  ];
+  const themes = [
+    { id: "light", label: t("light"), icon: "light_mode" },
+    { id: "dark", label: t("dark_theme"), icon: "dark_mode" },
+    { id: "system", label: t("system"), icon: "desktop_windows" },
+  ] as const;
+  const links = [
+    { path: "staff", label: t("staff"), icon: "badge", show: can(user, "staff.manage") },
+    { path: "permissions", label: t("permissions"), icon: "admin_panel_settings", show: user?.role === "Owner" },
+  ].filter((link) => link.show);
 
   return (
     <div>
       <PageHeader title={t("settings")} />
       <main className="settings-list">
-        <section className="panel">
+        <Section icon="person" title={t("account")} hint={t("accountHint")}>
           <div className="setting-line">
             <label className="relative cursor-pointer">
               {user?.avatar_url ? (
@@ -128,116 +120,177 @@ export const Settings: React.FC = () => {
               <h2>{user?.name}</h2>
               <p>{user?.role}</p>
             </div>
-            {user?.avatar_url && (
-              <button
-                className="secondary"
-                title={t("deletePhoto")}
-                aria-label={t("deletePhoto")}
-                onClick={() => {
-                  if (confirm(t("confirmDeletePhoto")))
-                    updateProfile({ avatar_url: null }).catch(() =>
-                      alert(t("syncError")),
-                    );
-                }}
-              >
-                <span className="material-symbols-outlined">delete</span>
-              </button>
-            )}
-            <button className="secondary" onClick={logout}>
-              {t("logout")}
-            </button>
-          </div>
-          {user?.role === "Owner" && (
-            <div className="setting-line">
-              <h2>{t("management")}</h2>
-              <button className="secondary" onClick={() => navigate("/staff")}>
-                {t("staff")}
-                <span className="material-symbols-outlined" aria-hidden>
-                  chevron_right
-                </span>
+            <div className="setting-buttons">
+              {user?.avatar_url && (
+                <button
+                  type="button"
+                  className="icon-button danger"
+                  title={t("deletePhoto")}
+                  aria-label={t("deletePhoto")}
+                  onClick={() => {
+                    if (confirm(t("confirmDeletePhoto")))
+                      updateProfile({ avatar_url: null }).catch(() => alert(t("syncError")));
+                  }}
+                >
+                  <span className="material-symbols-outlined" aria-hidden>delete</span>
+                </button>
+              )}
+              <button type="button" className="secondary" onClick={logout}>
+                <span className="material-symbols-outlined" aria-hidden>logout</span>
+                {t("logout")}
               </button>
             </div>
-          )}
-        </section>
-        <section className="panel">
+          </div>
+        </Section>
+
+        <Section icon="palette" title={t("displaySection")} hint={t("displayHint")}>
           <div className="setting-line">
-            <h2>{t("appearance")}</h2>
-            <div className="theme-list" style={{ marginBottom: 0 }}>
-              {themeOptions.map((opt) => (
+            <h3>{t("appearance")}</h3>
+            <div className="theme-list">
+              {themes.map((option) => (
                 <button
-                  key={opt.id}
-                  aria-pressed={theme === opt.id}
-                  onClick={() => handleThemeChange(opt.id as Theme)}
+                  type="button"
+                  key={option.id}
+                  aria-pressed={theme === option.id}
+                  onClick={() => handleThemeChange(option.id)}
                 >
-                  {opt.label}
+                  <span className="material-symbols-outlined" aria-hidden>{option.icon}</span>
+                  {option.label}
                 </button>
               ))}
             </div>
           </div>
           <div className="setting-line">
-            <div>
-              <h2>{t("notifications")}</h2>
-              <p>
-                {notificationPermission === "granted"
-                  ? t("notificationsEnabledHint")
-                  : t("notificationsDisabledHint")}
-              </p>
-            </div>
-            {notificationPermission !== "granted" && (
-              <button className="secondary" onClick={requestPermission}>
-                {t("enableNotifications")}
-              </button>
-            )}
-          </div>
-        </section>
-
-        <ActionPanel icon="bug_report" label={t("reportIssue")}>
-          <div className="grid gap-4">
-            <select
-              aria-label={t("issueType")}
-              value={reportType}
-              onChange={(e) => setReportType(e.target.value)}
-            >
-              {["Bug", "Improvement", "Other"].map((type) => (
-                <option key={type} value={type}>
-                  {t(type.toLowerCase() as keyof TranslationContent)}
-                </option>
+            <h3>{t("languageLabel")}</h3>
+            <div className="theme-list">
+              {languages.map(([code, name]) => (
+                <button
+                  type="button"
+                  key={code}
+                  lang={code}
+                  aria-pressed={language === code}
+                  onClick={() => {
+                    vibrateShort();
+                    setLanguage(code);
+                  }}
+                >
+                  {name}
+                </button>
               ))}
-            </select>
-            <textarea
-              aria-label={t("message")}
-              placeholder={t("reportIssueDesc")}
-              disabled={isSending}
-              maxLength={3000}
-              value={reportMessage}
-              onChange={(e) => {setReportStatus(""); setReportMessage(e.target.value);}}
-            />
+            </div>
+          </div>
+        </Section>
+
+        <Section icon="notifications" title={t("notifications")} hint={t("notificationsHint")}>
+          <div className="setting-line switch-line">
+            <div>
+              <h3 id="alerts-label">{t("notificationsSwitch")}</h3>
+              <p role="status">{alertsOn ? t("notificationsOn") : t("notificationsOff")}</p>
+            </div>
             <button
-              className="action"
-              disabled={isSending || !reportMessage.trim()}
-              onClick={handleSendReport}
-            >
-              {isSending ? "Sending…" : t("sendReport")}
-            </button>
-            {reportStatus && <p role="status">{reportStatus}</p>}
+              type="button"
+              role="switch"
+              className="switch"
+              aria-checked={alertsOn}
+              aria-labelledby="alerts-label"
+              onClick={() => {
+                vibrateShort();
+                setAlertsOn(!alertsOn);
+              }}
+            />
           </div>
-        </ActionPanel>
-        <section className="panel setting-line settings-business">
-          <div>
-            <h2>{t("bakeryGuard")}</h2>
-            <p>
-              {import.meta.env.VITE_TIME_ZONE} · {t("etb")}
-            </p>
-          </div>
-          <BusinessLogo />
-          {user?.role === "Owner" && (
+          {alertsOn && "Notification" in window && notificationPermission !== "granted" && (
+            <div className="setting-line switch-line">
+              <div>
+                <h3>{t("popups")}</h3>
+                {notificationPermission === "denied" && <p>{t("popupsBlocked")}</p>}
+              </div>
+              {notificationPermission === "default" && (
+                <button type="button" className="secondary" onClick={requestPermission}>
+                  {t("enableNotifications")}
+                </button>
+              )}
+            </div>
+          )}
+        </Section>
+
+        {links.length > 0 && (
+          <Section icon="groups" title={t("teamSection")} hint={t("teamHint")}>
+            {links.map((link) => (
+              <button type="button" className="setting-link" key={link.path} onClick={() => navigate("/" + link.path)}>
+                <span className="material-symbols-outlined" aria-hidden>{link.icon}</span>
+                {link.label}
+                <span className="material-symbols-outlined" aria-hidden>chevron_right</span>
+              </button>
+            ))}
+          </Section>
+        )}
+
+        <Section icon="storefront" title={t("businessSection")} hint={t("businessHint")}>
+          {can(user, "branding.manage") ? (
             <>
               <NameEditor />
               <LogoEditor />
             </>
+          ) : (
+            <div className="setting-line">
+              <h3>{t("bakeryGuard")}</h3>
+              <BusinessLogo />
+            </div>
           )}
-        </section>
+          <div className="setting-line">
+            <h3>{t("timeAndCurrency")}</h3>
+            <p>
+              {import.meta.env.VITE_TIME_ZONE} · {t("etb")}
+            </p>
+          </div>
+        </Section>
+
+        <Section icon="help" title={t("helpSection")} hint={t("reportIssueDesc")}>
+          <ActionPanel icon="bug_report" label={t("reportIssue")}>
+            <div className="grid gap-3">
+              <select aria-label={t("issueType")} value={reportType} onChange={(e) => setReportType(e.target.value)}>
+                {["Bug", "Improvement", "Other"].map((type) => (
+                  <option key={type} value={type}>
+                    {t(type.toLowerCase() as keyof TranslationContent)}
+                  </option>
+                ))}
+              </select>
+              <textarea
+                aria-label={t("message")}
+                placeholder={t("message")}
+                disabled={isSending}
+                maxLength={3000}
+                value={reportMessage}
+                onChange={(e) => {
+                  setReportStatus("");
+                  setReportMessage(e.target.value);
+                }}
+              />
+              <button type="button" className="action" disabled={isSending || !reportMessage.trim()} onClick={handleSendReport}>
+                {isSending ? t("sending") : t("sendReport")}
+              </button>
+              {reportStatus && <p role="status">{reportStatus}</p>}
+            </div>
+          </ActionPanel>
+        </Section>
       </main>
     </div>
   );
 };
+
+function Section({ icon, title, hint, children }: { icon: string; title: string; hint: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <section className="settings-section" aria-labelledby={id}>
+      <header>
+        <span className="material-symbols-outlined" aria-hidden>{icon}</span>
+        <div>
+          <h2 id={id}>{title}</h2>
+          <p>{hint}</p>
+        </div>
+      </header>
+      <div className="panel">{children}</div>
+    </section>
+  );
+}

@@ -17,6 +17,7 @@ const fields = {
   hub_messages: "message",
   petty_cash: "date type description amount",
   day_locks: "date locked_by",
+  role_permissions: "",
 };
 const functions = {
   prepare_staff: "staff_email staff_name staff_role",
@@ -26,6 +27,9 @@ const functions = {
   advance_order: "order_key previous business_day",
   set_page_access: "member page enabled",
   set_batch_permission: "member enabled",
+  set_role_permission: "staff permission enabled",
+  set_person_permission: "member permission enabled",
+  reset_person_permissions: "member",
   manage_staff: "member display_name enabled",
   approve_change: "request_id",
 };

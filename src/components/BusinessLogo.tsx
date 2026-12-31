@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useLanguage } from "../hooks/useLanguage";
 import {
   saveLogo,
   useLogo,
@@ -11,6 +12,7 @@ export function BusinessLogo({ className = "" }: { className?: string }) {
   );
 }
 export function LogoEditor() {
+  const { t } = useLanguage();
   const input = useRef<HTMLInputElement>(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -20,7 +22,7 @@ export function LogoEditor() {
     setMessage("");
     try {
       await saveLogo(file);
-      setMessage(file ? "Logo updated." : "Default logo restored.");
+      setMessage(t(file ? "logoUpdated" : "logoRestored"));
     } catch (error) {
       setMessage(
         error instanceof Error ? error.message : "Unable to update the logo.",
@@ -31,12 +33,13 @@ export function LogoEditor() {
   }
   return (
     <div className="logo-editor">
-      <p>Business logo · Visible on the sign-in page and receipts</p>
+      <h3>{t("businessLogo")}</h3>
+      <BusinessLogo />
       <input
         hidden
         ref={input}
         type="file"
-        aria-label="Business logo"
+        aria-label={t("businessLogo")}
         accept="image/png,image/jpeg,image/webp"
         onChange={(e) => {
           const file = e.target.files?.[0];
@@ -52,7 +55,7 @@ export function LogoEditor() {
         <span className="material-symbols-outlined" aria-hidden>
           upload
         </span>
-        {saving ? "Saving…" : "Upload logo"}
+        {saving ? t("saving") : t("uploadLogo")}
       </button>
       {logo !== "/bakery.svg" && (
         <button
@@ -60,7 +63,7 @@ export function LogoEditor() {
           disabled={saving}
           onClick={() => void change(null)}
         >
-          Reset logo
+          {t("resetLogo")}
         </button>
       )}
       {message && <p role="status">{message}</p>}
@@ -69,6 +72,7 @@ export function LogoEditor() {
 }
 
 export function NameEditor() {
+  const { t } = useLanguage();
   const name = useBusinessName();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -81,7 +85,7 @@ export function NameEditor() {
         setBusy(true);
         try {
           await saveBusinessName(String(next));
-          setMessage("Name updated.");
+          setMessage(t("nameUpdated"));
         } catch (error) {
           setMessage(
             error instanceof Error ? error.message : "Unable to save.",
@@ -92,7 +96,7 @@ export function NameEditor() {
       }}
     >
       <label>
-        Business name
+        {t("businessName")}
         <input
           key={name}
           name="business"
@@ -102,7 +106,7 @@ export function NameEditor() {
         />
       </label>
       <button className="action" disabled={busy}>
-        Save name
+        {t("saveName")}
       </button>
       {message && <small role="status">{message}</small>}
     </form>

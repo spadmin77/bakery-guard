@@ -1,3 +1,6 @@
+import { ExportReport } from '../../components/ExportReport';
+import { periodStart } from '../../lib/report';
+import { can } from '../../lib/permissions';
 import { useAuth } from '../../context/AuthContext';
 import {displayDate} from '../../lib/business'
 import {PageHeader} from '../../components/PageHeader'
@@ -11,7 +14,7 @@ import { storage } from '../../lib/storage';
 
 export const Financials: React.FC = () => {
 
-  const owner = useAuth().user?.role === "Owner";
+  const posts = can(useAuth().user, "petty.record");
   const { t } = useLanguage();
   const [sales, setSales] = useState<any[]>([]);
   const [expenses, setExpenses] = useState<any[]>([]);
@@ -40,7 +43,7 @@ export const Financials: React.FC = () => {
 
   const handleAddPetty = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!owner || !pettyAmount || isNaN(Number(pettyAmount))) return;
+    if (!posts || !pettyAmount || isNaN(Number(pettyAmount))) return;
 
     setSaving(true);
     try {
@@ -74,7 +77,7 @@ export const Financials: React.FC = () => {
   return (
     <div className="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen pb-24 font-manrope">
 
-      <PageHeader title={t('financials')}></PageHeader>
+      <PageHeader title={t('financials')}><ExportReport from={businessDate(periodStart('month'))} /></PageHeader>
 
       <main className="w-full max-w-7xl mx-auto px-4 md:px-8 space-y-8">
 
@@ -119,7 +122,7 @@ export const Financials: React.FC = () => {
         <section className="panel">
           <div className="section-head">
             <h2>{t('pettyCash')} <small>{t('currentBalance')}: {t('etb')} {pettyBalance.toLocaleString()}</small></h2>
-            {owner && <div className="batch-buttons">
+            {posts && <div className="batch-buttons">
               <button type="button" className="secondary" onClick={()=>{setPettyType('In');setIsPettyModalOpen(true)}}>{t('addCash')}</button>
               <button type="button" className="secondary" onClick={()=>{setPettyType('Out');setIsPettyModalOpen(true)}}>{t('spendCash')}</button>
             </div>}

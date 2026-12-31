@@ -11,9 +11,10 @@ union all select 'Text limits installed',
   case when exists(select from pg_constraint where conname='message_size') then 'OK' else 'PROBLEM' end
 union all select 'Closed-day price rule installed',
   case when exists(select from pg_trigger where tgname='guard_price') then 'OK' else 'PROBLEM' end
-union all select 'Only the owner reopens a day',
-  case when exists(select from pg_policies where tablename='day_locks' and policyname='remove'
-    and qual like '%Owner%' and qual not like '%Manager%') then 'OK' else 'PROBLEM' end
+union all select 'Permission matrix installed',
+  case when to_regclass('public.role_permissions') is not null
+    and exists(select from pg_policies where tablename='day_locks' and policyname='remove'
+      and qual like '%day.reopen%') then 'OK' else 'PROBLEM' end
 union all select 'Live updates enabled',
   case when (select count(*) from pg_publication_tables where pubname='supabase_realtime'
     and tablename in ('bakery_changes','business_branding'))=2 then 'OK' else 'PROBLEM' end

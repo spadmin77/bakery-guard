@@ -1,4 +1,4 @@
-import { managesOperations } from "../../types";
+import { can } from "../../lib/permissions";
 import { businessDate } from '../../lib/business';
 import {ProductPhoto} from '../../components/ProductPhoto'
 import {PageHeader} from '../../components/PageHeader'
@@ -28,7 +28,7 @@ const categories = [
 
 export const Products: React.FC = () => {
   const { user } = useAuth();
-  const canManage = managesOperations(user?.role);
+  const canManage = can(user,'products.manage');
   const { t, language } = useLanguage();
   const location = useLocation();
   const [searchTerm, setSearchTerm] = useState('');
@@ -38,7 +38,8 @@ export const Products: React.FC = () => {
   const realtimeMenu = useRealtime<any[]>('product_menu');
 
   const locks = useRealtime<any[]>('day_locks');
-  const priceLocked = user?.role === 'Manager' && !!locks?.some(l => l.date === businessDate());
+  const priceAllowed = can(user,'products.price');
+  const priceLocked = !priceAllowed || user?.role !== 'Owner' && !!locks?.some(l => l.date === businessDate());
 
   const loading = realtimeMenu === undefined;
   const products = useMemo<LocalizedProduct[]>(() => (realtimeMenu || []).map((p: any) => ({
@@ -433,7 +434,7 @@ export const Products: React.FC = () => {
                           </select>
                         </div>
                       </div>
-                      {priceLocked && <p id="price-locked" className="hint">{t('priceLocked')}</p>}
+                      {priceLocked && <p id="price-locked" className="hint">{t(priceAllowed ? 'priceLocked' : 'priceNotAllowed')}</p>}
                       <button
                         onClick={() => handleUpdateProduct(p.id)}
                         className="action w-full"

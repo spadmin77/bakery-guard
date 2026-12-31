@@ -5,7 +5,7 @@ import { vibrateShort } from '../lib/haptics';
 import { useNavigate } from 'react-router-dom';
 
 export const NotificationButton: React.FC = () => {
-  const { notifications, unreadCount, markAsRead, clearAll } = useNotifications();
+  const { notifications, unreadCount, markAsRead, clearAll, alertsOn } = useNotifications();
   const { t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
@@ -27,7 +27,7 @@ export const NotificationButton: React.FC = () => {
         aria-label={t('notifications')} aria-expanded={isOpen} onClick={handleToggle}
         className="p-2 sm:p-3 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-primary/10 hover:text-primary transition-all relative"
       >
-        <span className="material-symbols-outlined text-xl sm:text-2xl">notifications</span>
+        <span className="material-symbols-outlined text-xl sm:text-2xl">{alertsOn ? "notifications" : "notifications_off"}</span>
         {unreadCount > 0 && (
           <span className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-red-500 text-white text-[10px] font-black rounded-full flex items-center justify-center border-2 border-white dark:border-slate-900 shadow-sm">
             {unreadCount > 9 ? '9+' : unreadCount}
@@ -56,7 +56,12 @@ export const NotificationButton: React.FC = () => {
             {notifications.length === 0 ? (
               <div className="p-12 text-center text-slate-400">
                 <span className="material-symbols-outlined text-5xl opacity-20 mb-3 block">notifications_off</span>
-                <p className="text-sm font-bold">{t('noNotifications')}</p>
+                <p className="text-sm font-bold">{alertsOn ? t('noNotifications') : t('notificationsOff')}</p>
+                {!alertsOn && (
+                  <button type="button" className="text-button mt-2" onClick={() => { setIsOpen(false); navigate('/settings'); }}>
+                    {t('settings')}
+                  </button>
+                )}
               </div>
             ) : (
               <div className="divide-y divide-slate-50 dark:divide-slate-800/50">

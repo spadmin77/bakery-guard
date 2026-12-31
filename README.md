@@ -9,6 +9,7 @@ Bakery Guard tracks ingredients, production, approved stock, sales and custom or
 | Set up a new client | [Single SQL installer](supabase/new-client.sql) · [Installation and owner activation](ACCOUNT-SETUP.md#new-client) |
 | Update an existing client | [Upgrade checklist](ACCOUNT-SETUP.md#existing-client) |
 | Train staff | [User guide](UserGuide.md) · [Printable PDF](docs/Bakery-Guard-User-Guide.pdf) |
+| Export reports | [Excel and PDF steps](UserGuide.md#export-a-report) |
 | Compare permissions | [Owner, Manager, Baker and Salesperson](UserGuide.md#role-permissions-matrix) |
 | Troubleshoot a deployment | [Setup checks](ACCOUNT-SETUP.md#troubleshooting) |
 
@@ -16,7 +17,7 @@ Bakery Guard tracks ingredients, production, approved stock, sales and custom or
 
 A baker submits a batch with optional material quantities. The owner or a manager with review permission approves it. Approval consumes supplies and releases finished stock together. The salesperson sees only approved units with a positive balance. Direct sales and waste reduce those units. Custom orders are handled separately.
 
-Under **Permissions**, the owner can grant or remove individual pages for each employee. The role matrix shows defaults. The owner can disable batch review separately per manager on that page. By default, managers can view financial reports and lock the current day. Only the owner can reopen it. Staff administration, business branding, petty cash entries and reversals remain owner-only.
+Under **Permissions**, the owner switches every page and feature on or off, by role or for one person. The database enforces each switch. By default, managers can view financial reports and lock the current day, while reopening it, staff administration, business branding, petty cash entries and reversals start as owner-only. Only the owner can change permissions.
 
 ## Offline use and reports
 

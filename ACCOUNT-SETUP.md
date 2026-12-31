@@ -26,7 +26,7 @@ Use a three-letter uppercase currency and an integer cutoff from 0 to 23. The ow
 
 Create an empty Supabase project for this bakery. Record its name and reference. Leave Authentication → Users empty until step 4. Keep bakery_private outside the exposed API schemas.
 
-**Run one SQL file for a fresh installation.** It includes the database, password setup, business logo, Manager role, batch approval permissions individual page access, seller names and report authorization.
+**Run one SQL file for a fresh installation.** It includes the database, password setup, business logo, Manager role, the permission matrix, seller names and report authorization.
 
 1. Open [new-client.sql](supabase/new-client.sql). On GitHub choose **Raw** and copy the entire file.
 2. In the new Supabase project, open **SQL Editor → New query** and paste the file.
@@ -107,7 +107,7 @@ See [Supabase secrets](https://supabase.com/docs/guides/functions/secrets), [fun
 
 ### 7. Hand over the bakery
 
-Sign in with the owner email and password. In Settings, save the business name and upload the logo. Set page and batch review permissions from Permissions. Add staff from Staff → Add staff. Choose email or phone and assign Manager, Baker or Salesperson. Give each person a unique temporary password privately. The internal provisioning authorization lasts five minutes. The temporary password itself does not expire automatically.
+Sign in with the owner email and password. In Settings, save the business name and upload the logo. Choose what each role can open and do in Permissions. Add staff from Staff → Add staff. Choose email or phone and assign Manager, Baker or Salesperson. Give each person a unique temporary password privately. The internal provisioning authorization lasts five minutes. The temporary password itself does not expire automatically.
 
 Use the [user guide](UserGuide.md) to set up products, supplies and targets. Verify staff password rotation in a second browser, review permissions and check live updates across devices. Use a separate test project for practice transactions. On production observe the first real batch and sale to avoid recording fictitious revenue.
 
@@ -126,10 +126,11 @@ Use the [user guide](UserGuide.md) to set up products, supplies and targets. Ver
 | 7 | [20270104000100_business_and_reports.sql](supabase/migrations/20270104000100_business_and_reports.sql) | Editable business name, seller names and report authorization |
 | 8 | [20270105000100_limits_and_controls.sql](supabase/migrations/20270105000100_limits_and_controls.sql) | Text size limits, no self-approval by managers and no manager price changes on a closed day |
 | 9 | [20270106000100_owner_reopens_day.sql](supabase/migrations/20270106000100_owner_reopens_day.sql) | Only the owner can reopen a closed day |
+| 10 | [20270107000100_permissions.sql](supabase/migrations/20270107000100_permissions.sql) | Permission matrix for every page and feature, by role or person. Existing access carries over |
 
 1. Verify the project reference and site, take a backup, record the running commit and confirm the applied SQL filenames. If uncertain, inspect the project before proceeding. Do not run the first migration, reset the database or delete Auth users.
 2. Check for pending unconfirmed users before upgrading older authentication. Confirm their identities with the administrator. The old schema relies on email verification. Change Auth settings only after the password migration succeeds.
-3. Apply only missing migrations in the table’s order. If the business name upgrade is already installed, run files 8 and 9. If the last migration was page access, run files 7 to 9. If it was batch permissions, run files 6 to 9. Configure direct reports in step 6 of the new client instructions. Existing active accounts keep their roles. Create no new owner if one is already active.
+3. Apply only missing migrations in the table’s order. If the business name upgrade is already installed, run files 8 to 10. If the last migration was page access, run files 7 to 10. If it was batch permissions, run files 6 to 10. Configure direct reports in step 6 of the new client instructions. Existing active accounts keep their roles. Create no new owner if one is already active.
 4. Keep this client’s own business settings and build variables. Deploy the matching frontend, reopen installed apps and verify the owner, manager switch and sales flow. Do not change the business cutoff mid-shift.
 
 ## Troubleshooting
@@ -141,6 +142,5 @@ Use the [user guide](UserGuide.md) to set up products, supplies and targets. Ver
 | Refresh returns 404 | Check the site root, dist output and SPA fallback. |
 | Owner cannot sign in | Verify the reserved email, confirmed Auth user, matching active profile UID and deployed project. Do not activate an unknown account. |
 | Add staff fails | Check the password migration, allowed signups, email confirmation setting, password minimum and duplicate identifiers. Retry only after checking whether the account exists. |
-| Page access missing in Permissions | Check that migration 6 ran and the new build is deployed. Sign in as Owner and open Permissions from the navigation. |
-| Manager switch unavailable | Verify the combined installation or the Manager and batch permission upgrades succeeded and that the newest frontend is deployed. |
+| Permissions asks for an SQL file | Run migration 10, then reload the app. |
 | Another device is stale | Check connectivity, the Supabase Realtime publication for bakery_changes and business_branding, and WebSocket access. Refresh and verify history before repeating a sale. |

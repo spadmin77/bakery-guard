@@ -13,7 +13,7 @@ export function identity(user: User) {
     ":" +
     !!user.must_change_password +
     ":" +
-    (user.page_access ?? []).join(",")
+    (user.permissions ?? user.page_access ?? []).join(",")
   );
 }
 export type Role = import("../types").UserRole;
@@ -22,6 +22,8 @@ export interface User {
   name: string;
   role: Role;
   page_access?: string[];
+  permissions?: string[];
+  permission_overrides?: Record<string, boolean>;
   can_review_batches?: boolean;
   must_change_password?: boolean;
   avatar_url?: string | null;

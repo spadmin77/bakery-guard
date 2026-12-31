@@ -1,4 +1,4 @@
-import { managesOperations } from "../../types";
+import { can } from "../../lib/permissions";
 import {displayDate} from '../../lib/business'
 import {PageHeader} from '../../components/PageHeader'
 import { EmptyState, Tag } from '../../components/ui/List';
@@ -52,7 +52,11 @@ export const PendingOrders: React.FC = () => {
   const [deliveryDate, setDeliveryDate] = useState('');
   const [advancePayment, setAdvancePayment] = useState('');
   const [additionalNote, setAdditionalNote] = useState('');
-  const canManage = managesOperations(user?.role);
+  const takes = can(user,'orders.create');
+  const prepares = can(user,'orders.prepare');
+  const completes = can(user,'orders.complete');
+  // Owners and managers also see finished orders here.
+  const seesFinished = user?.role === 'Owner' || user?.role === 'Manager';
 
 
   const handleAddOrder = async (e: React.FormEvent) => {
@@ -118,7 +122,7 @@ export const PendingOrders: React.FC = () => {
   const activeOrders = orders.filter(o => o.status !== 'Completed');
   const readyOrdersCount = orders.filter(o => o.status === 'Ready').length;
   // For the owner, let's just show all true orders (including completed). Do not merge direct sales to avoid confusion.
-  const allOrderView = (canManage ? [...orders] : activeOrders).sort((a, b) => {
+  const allOrderView = (seesFinished ? [...orders] : activeOrders).sort((a, b) => {
     const aDate = new Date(a.created_at || a.date).getTime();
     const bDate = new Date(b.created_at || b.date).getTime();
     return bDate - aDate;
@@ -127,10 +131,10 @@ export const PendingOrders: React.FC = () => {
   return (
     <div className="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen pb-24 font-manrope">
       {/* Header */}
-      <PageHeader title={t('orders')}>{user?.role!=='Baker'&&<button className='action' onClick={()=>{vibrateShort();setIsAdding(!isAdding)}}><span className='material-symbols-outlined' aria-hidden>{isAdding?'close':'add'}</span>{isAdding?t('cancel'):t('newOrder')}</button>}</PageHeader>
+      <PageHeader title={t('orders')}>{takes&&<button className='action' onClick={()=>{vibrateShort();setIsAdding(!isAdding)}}><span className='material-symbols-outlined' aria-hidden>{isAdding?'close':'add'}</span>{isAdding?t('cancel'):t('newOrder')}</button>}</PageHeader>
 
       {/* Ready Alert for Sales/Owner */}
-      {(user?.role === 'Salesperson' || managesOperations(user?.role)) && readyOrdersCount > 0 && (
+      {completes && readyOrdersCount > 0 && (
         <div className="ready-note" role="status">
           <span className="material-symbols-outlined" aria-hidden>notifications_active</span>
           <div>
@@ -142,7 +146,7 @@ export const PendingOrders: React.FC = () => {
 
       <main className="w-full max-w-7xl mx-auto px-4 md:px-8 space-y-8">
 
-        {isAdding && user?.role !== 'Baker' && (
+        {isAdding && takes && (
           <form onSubmit={handleAddOrder} className="glass rounded-3xl p-6 md:p-8 premium-shadow animate-slide-up sm:animate-zoom-in border-t-4 border-t-primary space-y-5">
             <h2 className="text-xl font-extrabold text-slate-900 dark:text-slate-100 mb-6">{t('createNewOrder')}</h2>
 
@@ -313,17 +317,17 @@ export const PendingOrders: React.FC = () => {
                 )}
               </div>
 
-              {order.status === 'Received' && (user?.role === 'Baker' || managesOperations(user?.role)) && (
+              {order.status === 'Received' && prepares && (
                 <button type="button" className="action" onClick={() => handleStatusChange(order.id, order.status)}>
                   {t('startProduction')}
                 </button>
               )}
-              {order.status === 'In Progress' && (user?.role === 'Baker' || managesOperations(user?.role)) && (
+              {order.status === 'In Progress' && prepares && (
                 <button type="button" className="action" onClick={() => handleStatusChange(order.id, order.status)}>
                   {t('markReady')}
                 </button>
               )}
-              {order.status === 'Ready' && (user?.role === 'Salesperson' || managesOperations(user?.role)) && (
+              {order.status === 'Ready' && completes && (
                 <button type="button" className="action" disabled={isLocked} onClick={() => handleStatusChange(order.id, order.status)}>
                   {isLocked ? t('dayLocked') : t('completeOrder')}
                 </button>

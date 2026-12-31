@@ -1,5 +1,8 @@
 import { Link } from 'react-router-dom';
 import { canOpen } from '../../lib/pages';
+import { can } from "../../lib/permissions";
+import { BatchReview } from "../../components/BatchReview";
+import { DayLock } from "../../components/DayLock";
 import {PageHeader} from '../../components/PageHeader'
 import {businessDate} from '../../lib/business'
 import React, { useState, useEffect } from 'react';
@@ -102,9 +105,11 @@ export const BakerDashboard: React.FC = () => {
 
       <main className="w-full max-w-7xl mx-auto px-4 md:px-8 space-y-8">
         {canOpen(user,'production') && <Link className="action home-action" to="/production"><span className="material-symbols-outlined" aria-hidden>oven</span>{t('production')}</Link>}
+        {(can(user,'day.close') || can(user,'day.reopen')) && <DayLock />}
         <div className="metrics">
           {[[t('todayProduction'),stats.todayTotal],[t('pending'),stats.pendingTotal],[t('myProduction'),stats.confirmedTotal],[t('rejected'),stats.rejectedTotal]].map(([label,value])=><section key={label} className="metric"><div>{label}</div><strong>{value.toLocaleString()}</strong></section>)}
         </div>
+        {can(user,'batches.review') && <BatchReview />}
  <section className="glass rounded-3xl p-5 sm:p-6 md:p-8 premium-shadow">
           <div className="section-head"><h2>{language==='en'?'Batches by day':t('personalPerformance')}</h2></div>
 

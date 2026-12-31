@@ -112,7 +112,7 @@ If any row says **PROBLEM**, stop and fix it before going further.
 1. Open the website and sign in as the owner.
 2. In **Settings**, save the business name and upload the logo.
 3. In **Staff → Add staff**, add each person with an email or phone number, a role and a temporary password. Give each person their password privately. They must change it at first sign-in.
-4. In **Permissions**, choose which pages each person can open and which managers can approve batches.
+4. In **Permissions**, choose which pages and features each role can use. Use **By person** for exceptions.
 5. In **Products**, add each product with its price, unit and minimum stock.
 6. In **Inventory**, add ingredients and packaging. In **Targets**, set daily targets.
 

@@ -1,4 +1,4 @@
-import { managesOperations } from "../../types";
+import { can } from "../../lib/permissions";
 import {ProductPhoto} from '../../components/ProductPhoto'
 import {PageHeader} from '../../components/PageHeader'
 import { EmptyState, ListRow } from '../../components/ui/List';
@@ -62,11 +62,21 @@ export const CashFlow: React.FC = () => {
   const [selectedProduct, setSelectedProduct] = useState('');
   const [saleQty, setSaleQty] = useState('');
   const [activeReceipt, setActiveReceipt] = useState<any>(null);
-  const canManage = managesOperations(user?.role);
+  const sells = can(user,'sales.record');
+  const reverses = can(user,'sales.reverse');
+
+  const handleReverse = async (id: string) => {
+    if (!window.confirm(t('deleteThisSale') + '?')) return;
+    try {
+      await storage.rpc('reverse_sale', { sale_id: id });
+    } catch (e: any) {
+      alert(e.message || t('syncError'));
+    }
+  };
 
   const handleSale = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isLocked || !selectedProduct || !Number.isInteger(Number(saleQty)) || Number(saleQty)<1) return;
+    if (!sells || isLocked || !selectedProduct || !Number.isInteger(Number(saleQty)) || Number(saleQty)<1) return;
 
     const product = confirmedProducts.find(p => p.id === selectedProduct);
     if (!product || product.qty < parseInt(saleQty)) {
@@ -143,7 +153,7 @@ export const CashFlow: React.FC = () => {
                       <div
                         key={p.id}
                         onClick={() => {
-                          if (!isLocked && !isActive) {
+                          if (sells && !isLocked && !isActive) {
                             vibrateShort();
                             setSelectedProduct(p.id);
                             setSaleQty('');
@@ -215,7 +225,7 @@ export const CashFlow: React.FC = () => {
         </div>
 
         {/* History Section for Owner */}
-        {canManage && (
+        {can(user,'sales.history') && (
           <section className="panel">
             <div className="section-head"><h2>{t('historyLog')} <small>{t('today')}</small></h2></div>
             {salesRecords.length === 0 ? (
@@ -228,10 +238,16 @@ export const CashFlow: React.FC = () => {
                     title={sale.product_type}
                     meta={<>
                       <p>{sale.qty} {t('units')} × {t('etb')} {sale.unit_price}</p>
-                      <p>Sold by: {sale.seller_name || (sale.sold_by === user?.id ? user.name : t('staff'))}</p>
+                      <p>Sold by: {sale.seller_name || (sale.sold_by === user?.id ? user?.name : t('staff'))}</p>
                     </>}
                     value={<>{t('etb')} {sale.total.toLocaleString()}</>}
-                  />
+                  >
+                    {reverses && !sale.order_id && !sale.queued && !isLocked && (
+                      <button type="button" className="icon-button danger" title={t('deleteThisSale')} aria-label={t('deleteThisSale') + ' ' + sale.product_type} onClick={() => handleReverse(sale.id)}>
+                        <span className="material-symbols-outlined" aria-hidden>undo</span>
+                      </button>
+                    )}
+                  </ListRow>
                 ))}
               </div>
             )}

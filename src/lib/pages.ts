@@ -1,5 +1,6 @@
 import type { User } from "../context/AuthContext";
 import type { TranslationContent } from "../translations";
+import { can } from "./permissions";
 
 export const pages = {
   orders: ["shopping_bag", "orders"],
@@ -17,18 +18,11 @@ export const pages = {
 
 export type Page = keyof typeof pages;
 export const pageNames = Object.keys(pages) as Page[];
-// Used for pre-upgrade installations. Migrated profiles carry their own list.
-const defaults: Record<User["role"], Page[]> = {
-  Owner: pageNames,
-  Manager: pageNames,
-  Baker: ["production","orders","waste","products","inventory","stock","dailyhub"],
-  Salesperson: ["cashier","orders","stock","waste","expenses","dailyhub"],
-};
 
 export function canOpen(user: User | null, path: string) {
   if (!user) return false;
   if (path === "dashboard" || path === "settings") return true;
-  if (path === "staff" || path === "permissions") return user.role === "Owner";
-  return pageNames.includes(path as Page) &&
-    (user.role === "Owner" || (user.page_access ?? defaults[user.role]).includes(path as Page));
+  if (path === "permissions") return user.role === "Owner";
+  if (path === "staff") return can(user, "staff.manage");
+  return pageNames.includes(path as Page) && can(user, path as Page);
 }

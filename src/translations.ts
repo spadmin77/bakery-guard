@@ -171,8 +171,6 @@ export interface TranslationContent {
   categoryCookiesBiscuits: string;
   categoryOther: string;
   allCategories: string;
-  notificationsEnabledHint: string;
-  notificationsDisabledHint: string;
   close: string;
   minStock: string;
   newPrice: string;
@@ -199,7 +197,6 @@ export interface TranslationContent {
   items: string;
   permissions: string;
   pageAccess: string;
-  reviewBatches: string;
   pendingApprovals: string;
   noPendingApprovals: string;
   changeRequests: string;
@@ -261,6 +258,70 @@ export interface TranslationContent {
   deleteThisBatch: string;
   deleteThisSale: string;
   etb: string;
+  yes: string;
+  no: string;
+  action: string;
+  page: string;
+  features: string;
+  byRole: string;
+  byPerson: string;
+  needs: string;
+  pageOff: string;
+  person: string;
+  roleSetting: string;
+  changed: string;
+  useRoleSettings: string;
+  permissionHint: string;
+  permissionNote: string;
+  personHint: string;
+  noStaffYet: string;
+  permissionsUpgrade: string;
+  priceNotAllowed: string;
+  submitBatch: string;
+  materialsUsed: string;
+  inStock: string;
+  approvedToday: string;
+  targetsMet: string;
+  cannotSubmit: string;
+  summary: string;
+  unitsSold: string;
+  wasteValue: string;
+  type: string;
+  soldBy: string;
+  created: string;
+  exportReport: string;
+  exportSheet: string;
+  exportPdf: string;
+  fromDate: string;
+  toDate: string;
+  loadingReport: string;
+  noReportRecords: string;
+  exportUnsynced: string;
+  accountHint: string;
+  displaySection: string;
+  displayHint: string;
+  languageLabel: string;
+  notificationsHint: string;
+  notificationsSwitch: string;
+  notificationsOn: string;
+  notificationsOff: string;
+  popups: string;
+  popupsBlocked: string;
+  businessSection: string;
+  businessHint: string;
+  businessName: string;
+  saveName: string;
+  nameUpdated: string;
+  businessLogo: string;
+  uploadLogo: string;
+  resetLogo: string;
+  logoUpdated: string;
+  logoRestored: string;
+  timeAndCurrency: string;
+  teamSection: string;
+  teamHint: string;
+  helpSection: string;
+  sending: string;
   navDaily: string;
   navStock: string;
   noEntries: string;
@@ -270,6 +331,70 @@ export interface TranslationContent {
 export const translations: Record<Language, TranslationContent> = {
   en: {
     dashboard: "Dashboard",
+    yes: "Yes",
+    no: "No",
+    action: "Action",
+    page: "Page",
+    features: "Features",
+    byRole: "By role",
+    byPerson: "By person",
+    needs: "Needs",
+    pageOff: "Page off",
+    person: "Person",
+    roleSetting: "Role setting",
+    changed: "Changed",
+    useRoleSettings: "Use role settings",
+    permissionHint: "Select Yes or No to change it. Changes save immediately.",
+    permissionNote: "The owner always has full access. Home and Settings are open to everyone. Only the owner can open Permissions.",
+    personHint: "A change here applies to this person only and stays when the role setting changes.",
+    noStaffYet: "Add staff to set permissions for one person.",
+    permissionsUpgrade: "Run 20270107000100_permissions.sql in the Supabase SQL Editor to manage permissions here.",
+    priceNotAllowed: "You cannot change prices",
+    submitBatch: "Submit batch",
+    materialsUsed: "Materials used",
+    inStock: "in stock",
+    approvedToday: "Approved today",
+    targetsMet: "Targets met",
+    cannotSubmit: "You can view this page but not submit batches.",
+    summary: "Summary",
+    unitsSold: "Units sold",
+    wasteValue: "Waste value",
+    type: "Type",
+    soldBy: "Sold by",
+    created: "Created",
+    exportReport: "Export report",
+    exportSheet: "Excel (CSV)",
+    exportPdf: "Print or save as PDF",
+    fromDate: "From",
+    toDate: "To",
+    loadingReport: "Loading records…",
+    noReportRecords: "No records for these dates",
+    exportUnsynced: "This includes saved or unsent entries. Reconnect for final figures.",
+    accountHint: "Your photo, name and role",
+    displaySection: "Display and language",
+    displayHint: "How the app looks on this device",
+    languageLabel: "Language",
+    notificationsHint: "Alerts for orders, batches, stock, waste and chat",
+    notificationsSwitch: "Notifications on this device",
+    notificationsOn: "On. New alerts appear under the bell.",
+    notificationsOff: "Off. This device shows no alerts.",
+    popups: "Pop-ups while the app is in the background",
+    popupsBlocked: "Your browser is blocking pop-ups. Allow notifications for this site in its settings.",
+    businessSection: "Business",
+    businessHint: "Shown on the sign-in page and receipts",
+    businessName: "Business name",
+    saveName: "Save name",
+    nameUpdated: "Name updated.",
+    businessLogo: "Business logo",
+    uploadLogo: "Upload logo",
+    resetLogo: "Reset logo",
+    logoUpdated: "Logo updated.",
+    logoRestored: "Default logo restored.",
+    timeAndCurrency: "Time zone and currency",
+    teamSection: "Team",
+    teamHint: "Staff accounts and what each person can do",
+    helpSection: "Help",
+    sending: "Sending…",
     navDaily: "Daily work",
     navStock: "Stock and menu",
     noEntries: "No entries yet",
@@ -344,7 +469,7 @@ export const translations: Record<Language, TranslationContent> = {
     rejected: "Rejected",
     lockDay: "Lock day",
     unlockDay: "Unlock day",
-    confirmLockDay: "Lock the day? Only the owner can unlock it.",
+    confirmLockDay: "Lock the day? You cannot unlock it yourself.",
     dayLocked: "This day is locked",
     needsOtherReviewer: "Someone else must approve your batch",
     priceLocked: "Day closed. Only the owner can change prices.",
@@ -443,8 +568,6 @@ export const translations: Record<Language, TranslationContent> = {
     categoryCookiesBiscuits: "Cookies & Biscuits",
     categoryOther: "Other",
     allCategories: "All Categories",
-    notificationsEnabledHint: "Browser notifications are enabled. You will receive alerts even when the app is in the background.",
-    notificationsDisabledHint: "Enable browser notifications to receive real-time alerts for orders and low stock.",
     close: "Close",
     minStock: "Min stock",
     newPrice: "New Price",
@@ -471,7 +594,6 @@ export const translations: Record<Language, TranslationContent> = {
     items: "items",
     permissions: "Permissions",
     pageAccess: "Page access",
-    reviewBatches: "Approve or decline batches",
     pendingApprovals: "Approvals",
     noPendingApprovals: "No pending approvals.",
     changeRequests: "Change Requests",
@@ -536,6 +658,70 @@ export const translations: Record<Language, TranslationContent> = {
   },
   am: {
     dashboard: "ዳሽቦርድ",
+    yes: "አዎ",
+    no: "አይ",
+    action: "ተግባር",
+    page: "ገጽ",
+    features: "ተግባራት",
+    byRole: "በሥራ ድርሻ",
+    byPerson: "በሰው",
+    needs: "የሚያስፈልገው",
+    pageOff: "ገጹ ተዘግቷል",
+    person: "ሰው",
+    roleSetting: "የሥራ ድርሻ ቅንብር",
+    changed: "ተቀይሯል",
+    useRoleSettings: "የሥራ ድርሻውን ቅንብር ተጠቀም",
+    permissionHint: "ለመቀየር አዎ ወይም አይ ይምረጡ። ለውጡ ወዲያውኑ ይቀመጣል።",
+    permissionNote: "ባለቤቱ ሁልጊዜ ሙሉ መዳረሻ አለው። ዋና ገጽና ቅንብሮች ለሁሉም ክፍት ናቸው። ፈቃዶችን መክፈት የሚችለው ባለቤቱ ብቻ ነው።",
+    personHint: "እዚህ የሚደረግ ለውጥ ለዚህ ሰው ብቻ ነው፤ የሥራ ድርሻው ቅንብር ቢቀየርም ይቆያል።",
+    noStaffYet: "ለአንድ ሰው ፈቃድ ለመስጠት መጀመሪያ ሠራተኛ ይጨምሩ።",
+    permissionsUpgrade: "ፈቃዶችን እዚህ ለማስተዳደር 20270107000100_permissions.sql በSupabase SQL Editor ያስኪዱ።",
+    priceNotAllowed: "ዋጋ መቀየር አይችሉም",
+    submitBatch: "ዙሩን አስገባ",
+    materialsUsed: "ጥቅም ላይ የዋለ ጥሬ ዕቃ",
+    inStock: "በክምችት",
+    approvedToday: "ዛሬ የጸደቀ",
+    targetsMet: "የተሟሉ ግቦች",
+    cannotSubmit: "ይህን ገጽ ማየት ይችላሉ፤ ዙር ማስገባት ግን አይችሉም።",
+    summary: "ማጠቃለያ",
+    unitsSold: "የተሸጡ ብዛት",
+    wasteValue: "የብክነት ዋጋ",
+    type: "ዓይነት",
+    soldBy: "የሸጠው",
+    created: "የተዘጋጀበት",
+    exportReport: "ሪፖርት አውርድ",
+    exportSheet: "Excel (CSV)",
+    exportPdf: "አትም ወይም እንደ PDF አስቀምጥ",
+    fromDate: "ከ",
+    toDate: "እስከ",
+    loadingReport: "መዝገቦች በመጫን ላይ…",
+    noReportRecords: "ለእነዚህ ቀናት መዝገብ የለም",
+    exportUnsynced: "ይህ የተቀመጡ ወይም ያልተላኩ ግቤቶችን ያካትታል። ለመጨረሻ ቁጥሮች እንደገና ይገናኙ።",
+    accountHint: "ፎቶዎ፣ ስምዎና የሥራ ድርሻዎ",
+    displaySection: "ገጽታና ቋንቋ",
+    displayHint: "መተግበሪያው በዚህ መሣሪያ ላይ የሚታይበት ሁኔታ",
+    languageLabel: "ቋንቋ",
+    notificationsHint: "ስለ ትዕዛዝ፣ ምርት፣ ክምችት፣ ብክነትና መልዕክት ማሳወቂያ",
+    notificationsSwitch: "በዚህ መሣሪያ ላይ ማሳወቂያዎች",
+    notificationsOn: "በርቷል። አዲስ ማሳወቂያዎች በደወሉ ስር ይታያሉ።",
+    notificationsOff: "ጠፍቷል። ይህ መሣሪያ ማሳወቂያ አያሳይም።",
+    popups: "መተግበሪያው ከበስተጀርባ ሲሆን የሚታዩ ማሳወቂያዎች",
+    popupsBlocked: "ብሮውዘርዎ ማሳወቂያዎችን እየከለከለ ነው። በቅንብሮቹ ውስጥ ለዚህ ድረ-ገጽ ይፍቀዱ።",
+    businessSection: "ንግድ",
+    businessHint: "በመግቢያ ገጹና በደረሰኞች ላይ ይታያል",
+    businessName: "የንግዱ ስም",
+    saveName: "ስሙን አስቀምጥ",
+    nameUpdated: "ስሙ ተቀይሯል።",
+    businessLogo: "የንግዱ ሎጎ",
+    uploadLogo: "ሎጎ ጫን",
+    resetLogo: "ሎጎውን መልስ",
+    logoUpdated: "ሎጎው ተቀይሯል።",
+    logoRestored: "ነባሩ ሎጎ ተመልሷል።",
+    timeAndCurrency: "የሰዓት ሰቅና ገንዘብ",
+    teamSection: "ቡድን",
+    teamHint: "የሠራተኞች መለያና የእያንዳንዱ ፈቃድ",
+    helpSection: "እገዛ",
+    sending: "በመላክ ላይ…",
     navDaily: "የዕለት ሥራ",
     navStock: "ክምችት እና ምርቶች",
     noEntries: "እስካሁን ምንም መዝገብ የለም",
@@ -610,7 +796,7 @@ export const translations: Record<Language, TranslationContent> = {
     rejected: "ተቀባይነት የሌለው",
     lockDay: "ቀኑን ዝጋ",
     unlockDay: "ቀኑን ክፈት",
-    confirmLockDay: "ቀኑ ይዘጋ? መልሶ መክፈት የሚችለው ባለቤቱ ብቻ ነው።",
+    confirmLockDay: "ቀኑ ይዘጋ? እርስዎ መልሰው መክፈት አይችሉም።",
     dayLocked: "ይህ ቀን ተዘግቷል",
     needsOtherReviewer: "ያስገቡትን ምርት ሌላ ሰው ማጽደቅ አለበት",
     priceLocked: "ቀኑ ተዘግቷል። ዋጋ መቀየር የሚችለው ባለቤቱ ብቻ ነው።",
@@ -709,8 +895,6 @@ export const translations: Record<Language, TranslationContent> = {
     categoryCookiesBiscuits: "ኩኪስ እና ብስኩት",
     categoryOther: "ሌላ",
     allCategories: "ሁሉም",
-    notificationsEnabledHint: "በዚህ መሣሪያ ላይ ማሳወቂያዎች ተፈቅደዋል።",
-    notificationsDisabledHint: "ማሳወቂያዎች በዚህ ብሮውዘር ላይ ተከልክለዋል ወይም አይሰሩም።",
     close: "ዝጋ",
     minStock: "ዝቅተኛ ክምችት",
     newPrice: "አዲስ ዋጋ",
@@ -737,7 +921,6 @@ export const translations: Record<Language, TranslationContent> = {
     items: "ምርቶች",
     permissions: "ፈቃዶች",
     pageAccess: "የገጽ መዳረሻ",
-    reviewBatches: "የምርት ዙሮችን አጽድቅ ወይም ውድቅ አድርግ",
     pendingApprovals: "እንዲረጋገጡ የሚጠብቁ",
     noPendingApprovals: "ምንም የሚረጋገጥ የለም።",
     changeRequests: "የለውጥ ጥያቄዎች",
@@ -802,6 +985,70 @@ export const translations: Record<Language, TranslationContent> = {
   },
   om: {
     dashboard: "Daashibordii",
+    yes: "Eeyyee",
+    no: "Lakki",
+    action: "Gocha",
+    page: "Fuula",
+    features: "Hojiiwwan",
+    byRole: "Gahee hojiitiin",
+    byPerson: "Namaan",
+    needs: "Barbaachisa",
+    pageOff: "Fuulli cufaadha",
+    person: "Nama",
+    roleSetting: "Qindaa’ina gahee",
+    changed: "Jijjiirame",
+    useRoleSettings: "Qindaa’ina gahee fayyadami",
+    permissionHint: "Jijjiiruuf Eeyyee ykn Lakki filadhu. Jijjiiramni battalumatti kuufama.",
+    permissionNote: "Abbaan qabeenyaa yeroo hunda hayyama guutuu qaba. Manaa fi Qindaa’inni hundaaf banaadha. Hayyamoota banuu kan danda’u abbaa qabeenyaa qofa.",
+    personHint: "Jijjiiramni asitti godhamu nama kana qofaaf; yoo qindaa’inni gahee jijjiiramellee ni tura.",
+    noStaffYet: "Nama tokkoof hayyama kennuuf hojjetaa dabali.",
+    permissionsUpgrade: "Hayyamoota asitti bulchuuf 20270107000100_permissions.sql Supabase SQL Editor keessatti hojjechiisi.",
+    priceNotAllowed: "Gatii jijjiiruu hin dandeessu",
+    submitBatch: "Oomisha galchi",
+    materialsUsed: "Meeshaalee fayyadaman",
+    inStock: "kuusaa keessa",
+    approvedToday: "Har’a kan mirkanaa’e",
+    targetsMet: "Galmoota guutaman",
+    cannotSubmit: "Fuula kana ilaaluu dandeessa, oomisha galchuu garuu hin dandeessu.",
+    summary: "Cuunfaa",
+    unitsSold: "Baay’ina gurgurame",
+    wasteValue: "Gatii qisaasamaa",
+    type: "Gosa",
+    soldBy: "Kan gurgure",
+    created: "Kan qophaa’e",
+    exportReport: "Gabaasa baasi",
+    exportSheet: "Excel (CSV)",
+    exportPdf: "Maxxansi ykn PDF gochuun kuusi",
+    fromDate: "Irraa",
+    toDate: "Hanga",
+    loadingReport: "Galmeewwan fe’amaa jiru…",
+    noReportRecords: "Guyyoota kanaaf galmeen hin jiru",
+    exportUnsynced: "Kun galmeewwan kuufaman ykn hin ergamin of keessaa qaba. Lakkoofsa xumuraaf deebi’ii wal qunnami.",
+    accountHint: "Suuraa, maqaa fi gahee hojii kee",
+    displaySection: "Bifa fi afaan",
+    displayHint: "Akkaataa appiin meeshaa kana irratti mul’atu",
+    languageLabel: "Afaan",
+    notificationsHint: "Beeksisa ajajaa, oomishaa, kuusaa, qisaasamaa fi ergaa",
+    notificationsSwitch: "Beeksisa meeshaa kana irratti",
+    notificationsOn: "Banaadha. Beeksisni haaraan bilbila jalatti mul’ata.",
+    notificationsOff: "Cufaadha. Meeshaan kun beeksisa hin agarsiisu.",
+    popups: "Beeksisa yeroo appiin duubaan jiru",
+    popupsBlocked: "Browserri kee beeksisa dhorkaa jira. Qindaa’ina isaa keessatti marsariitii kanaaf hayyami.",
+    businessSection: "Daldala",
+    businessHint: "Fuula seensaa fi nagahee irratti mul’ata",
+    businessName: "Maqaa daldalaa",
+    saveName: "Maqaa kuusi",
+    nameUpdated: "Maqaan haaromfameera.",
+    businessLogo: "Mallattoo daldalaa",
+    uploadLogo: "Mallattoo fe’i",
+    resetLogo: "Mallattoo deebisi",
+    logoUpdated: "Mallattoon haaromfameera.",
+    logoRestored: "Mallattoon durtii deebi’eera.",
+    timeAndCurrency: "Sa’aatii fi maallaqa",
+    teamSection: "Garee",
+    teamHint: "Akkaawuntii hojjettootaa fi hayyama tokkoon tokkoon isaanii",
+    helpSection: "Gargaarsa",
+    sending: "Ergaa jira…",
     navDaily: "Hojii guyyaa",
     navStock: "Kuusaa fi oomishaalee",
     noEntries: "Hanga ammaatti galmeen hin jiru",
@@ -876,7 +1123,7 @@ export const translations: Record<Language, TranslationContent> = {
     rejected: "Kufaa",
     lockDay: "Guyyaa Cufi",
     unlockDay: "Guyyaa Bani",
-    confirmLockDay: "Guyyaan haa cufamuu? Deebisee banuu kan danda'u abbaa qabeenyaa qofa.",
+    confirmLockDay: "Guyyaan haa cufamuu? Ofii keetii deebistee banuu hin dandeessu.",
     dayLocked: "Guyyaan kun cufameera",
     needsOtherReviewer: "Oomisha keessan namni biraa mirkaneessuu qaba",
     priceLocked: "Guyyaan cufameera. Gatii jijjiiruu kan danda'u abbaa qabeenyaa qofa.",
@@ -975,8 +1222,6 @@ export const translations: Record<Language, TranslationContent> = {
     categoryCookiesBiscuits: "Kuukiisii fi Biskutii",
     categoryOther: "Kan biroo",
     allCategories: "Hundaa",
-    notificationsEnabledHint: "Beeksisi moobaayila kee irratti banameera.",
-    notificationsDisabledHint: "Beeksisi browser kana irratti cufameera ykn hin hojjetu.",
     close: "Cufi",
     minStock: "Kuusaa Xiqqaa",
     newPrice: "Gatii Haaraa",
@@ -1003,7 +1248,6 @@ export const translations: Record<Language, TranslationContent> = {
     items: "Meeshaalee",
     permissions: "Hayyamoota",
     pageAccess: "Hayyama fuulaa",
-    reviewBatches: "Oomisha mirkaneessi ykn didi",
     pendingApprovals: "Mirkaneessa Eeggachaa",
     noPendingApprovals: "Mirkaneessa Eeggachaa Hin Jiru",
     changeRequests: "Gaaffii Jijjiiramaa",
